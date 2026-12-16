@@ -1958,6 +1958,9 @@ var online = {
   busy: false,
   pendingId: null,
   pendingTimer: null,
+  lastStateMsg: null,       // ostatni stan wysłany przez gospodarza (do ponownej wysyłki)
+  resendTimer: null,
+  resendLeft: 0,
   joinTimer: null,
   cycleTimer: null,
   pingTimer: null,
@@ -3366,7 +3369,11 @@ function onlineTopic(role){
   return "stosy-online/v1/" + online.code + (role === "host" ? "/h" : "/g");
 }
 function onlinePublish(msg){
-  if (!online.client || !online.connected) return false;
+  /* Nie odrzucamy wiadomości przy chwilowym rozłączeniu: MQTT.js
+     kolejkuje publikacje QoS 1 i wysyła je po ponownym połączeniu.
+     Wcześniej ruch wykonany w momencie zerwania połączenia przepadał
+     na zawsze i druga osoba nie widziała aktualizacji stołu. */
+  if (!online.client) return false;
   try {
     online.client.publish(onlineTopic(online.role), JSON.stringify(msg), { qos: 1 });
     return true;
@@ -3429,6 +3436,7 @@ function startOnlineCreate(){
     online.code = onlineRandomCode();
     online.started = false; online.waiting = true; online.joining = false;
     online.guestSeatId = null; online.processed = {}; online.seq = 0;
+    online.lastStateMsg = null; online.resendLeft = 0;
     online.brokerIdx = 0; online.peerOnline = false;
     showOnlineWait("Pokój utworzony",
       "Wyślij drugiej osobie link do tej strony i podaj jej ten kod. Po otwarciu linku wybiera ona „Online we dwoje”, wpisuje imię i kod w „Dołącz do pokoju” — karty rozdają się same i zaczynasz Ty.",
@@ -3486,7 +3494,7 @@ function cancelOnlineLobby(){
   closeOnlineLobby();
 }
 function disconnectOnline(){
-  ["joinTimer", "cycleTimer", "pingTimer", "pendingTimer"].forEach(function(k){
+  ["joinTimer", "cycleTimer", "pingTimer", "pendingTimer", "resendTimer"].forEach(function(k){
     if (online[k]){ clearTimeout(online[k]); clearInterval(online[k]); online[k] = null; }
   });
   if (online.client){
@@ -3510,7 +3518,8 @@ function leaveOnline(notify){
 function startOnlinePing(){
   clearInterval(online.pingTimer);
   online.pingTimer = setInterval(function(){
-    onlinePublish({ t: "ping", from: online.role, gid: online.guestId });
+    onlinePublish({ t: "ping", from: online.role, gid: online.guestId,
+                    seq: online.role === "host" ? online.seq : online.lastSeq });
     var isOn = Date.now() - online.lastPeerPing < 11000;
     if (isOn !== online.peerOnline){
       online.peerOnline = isOn;
@@ -3537,7 +3546,11 @@ function connectOnline(){
       clientId: onlineRandomId("stosy"),
       clean: true,
       connectTimeout: 8000,
-      reconnectPeriod: online.joining ? 0 : 3000,
+      /* Gość też musi łączyć się ponownie sam: przy reconnectPeriod 0
+         jedno zerwanie połączenia w trakcie partii zostawiało go
+         na starym stole na zawsze, bez kolejnych ruchów i zmiany tury.
+         Szukanie gospodarza na obu brokerach nadal robi cycleTimer. */
+      reconnectPeriod: 2500,
       keepalive: 30
     });
   } catch (e){
@@ -3554,7 +3567,7 @@ function connectOnline(){
         startOnlinePing();
         if (online.role === "host"){
           setOnlineConn(online.started ? "Połączono." : "Połączono — czekam na drugą osobę.", true);
-          if (online.started) broadcastOnline(null);
+          if (online.started) resendOnlineState();
         } else {
           setOnlineConn("Połączono — szukam gospodarza partii…", true);
           sendOnlineJoin();
@@ -3586,13 +3599,14 @@ function connectOnline(){
     if (online.client !== client) return;
     if (!online.started) setOnlineConn("Problem z połączeniem — próbuję dalej…", false);
   });
-  /* Gospodarz, któremu pierwszy kanał nie działa, przechodzi na zapasowy
-     i tam zostaje; gość szuka gospodarza na obu kanałach po kolei. */
+  /* Gospodarz, któremu kanał nie działa, przechodzi na zapasowy i wraca,
+     aż któryś zadziała (jednostronne przejście mogło zostawić go na
+     martwym brokerze na zawsze); gość szuka gospodarza na obu po kolei. */
   clearTimeout(online.cycleTimer);
   if (online.role === "host" && online.waiting && !online.started){
     online.cycleTimer = setTimeout(function(){
-      if (online.waiting && !online.started && !online.connected && online.brokerIdx === 0){
-        online.brokerIdx = 1;
+      if (online.waiting && !online.started && !online.connected){
+        online.brokerIdx = (online.brokerIdx + 1) % ONLINE_BROKERS.length;
         connectOnline();
       }
     }, 9000);
@@ -3613,7 +3627,34 @@ function broadcastOnline(event, extra){
               names: online.names, state: maskStateFor(G, 1),
               event: event || null };
   if (extra) for (var k in extra) msg[k] = extra[k];
+  online.lastStateMsg = msg;
   onlinePublish(msg);
+  /* Dopóki gość nie potwierdzi odbioru tego stanu, wysyłamy go ponownie
+     co 3 sekundy (ten sam seq — gość odrzuca duplikaty). Jedna zgubiona
+     aktualizacja nie zostawia już gościa na starym stole. Po wyczerpaniu
+     prób dalszą synchronizację zapewniają pingi z numerem seq i prośba
+     o sync po ponownym połączeniu gościa. */
+  online.resendLeft = 10;
+  scheduleOnlineResend();
+}
+function scheduleOnlineResend(){
+  clearTimeout(online.resendTimer);
+  online.resendTimer = setTimeout(function(){
+    online.resendTimer = null;
+    if (online.role !== "host" || !online.started || !online.lastStateMsg) return;
+    if (online.resendLeft <= 0) return;
+    online.resendLeft--;
+    onlinePublish(online.lastStateMsg);
+    scheduleOnlineResend();
+  }, 3000);
+}
+function resendOnlineState(){
+  // Ponowna wysyłka ostatniego stanu bez nowego seq: gość, który już go
+  // ma, odrzuci duplikat i tylko potwierdzi odbiór; gość, któremu stan
+  // przepadł, dostanie aktualny stół wraz ze zmianą tury.
+  if (online.role !== "host" || !G) return;
+  if (online.lastStateMsg) onlinePublish(online.lastStateMsg);
+  else broadcastOnline(null);
 }
 function dealOnline(starter){
   gameToken++;
@@ -3740,22 +3781,26 @@ function onlineLocalMove(move){
   online.busy = true; online.pendingId = id;
   selected = null;
   onlinePublish({ t: "move", gid: online.guestId, id: id, move: move });
-  var resent = false;
+  /* Wysyłamy ruch ponownie co 4 sekundy, aż gospodarz potwierdzi go
+     stanem z tym samym id (duplikaty odrzuca po id). Jedna próba
+     ponowienia nie wystarczała przy zerwanym połączeniu. */
+  var tries = 0;
   clearTimeout(online.pendingTimer);
-  online.pendingTimer = setTimeout(function(){
-    if (online.pendingId !== id) return;
-    if (!resent){
-      resent = true;
-      onlinePublish({ t: "move", gid: online.guestId, id: id, move: move });
-      online.pendingTimer = setTimeout(function(){
-        if (online.pendingId !== id) return;
+  (function resendMove(){
+    online.pendingTimer = setTimeout(function(){
+      if (online.pendingId !== id) return;
+      tries++;
+      if (tries <= 6){
+        onlinePublish({ t: "move", gid: online.guestId, id: id, move: move });
+        resendMove();
+      } else {
         online.busy = false; online.pendingId = null;
         setStatus("Ruch nie dotarł na stół.",
           "Sprawdź, czy gospodarz ma grę otwartą, i spróbuj jeszcze raz.", true);
         render();
-      }, 4000);
-    }
-  }, 4000);
+      }
+    }, 4000);
+  })();
   render();
 }
 function requestOnlineNewGame(){
@@ -3765,15 +3810,23 @@ function requestOnlineNewGame(){
   online.busy = true; online.pendingId = id;
   onlinePublish({ t: "newGame", gid: online.guestId, id: id });
   setStatus("Prośba o rewanż wysłana…", "", true);
+  var tries = 0;
   clearTimeout(online.pendingTimer);
-  online.pendingTimer = setTimeout(function(){
-    if (online.pendingId === id){
-      online.busy = false; online.pendingId = null;
-      setStatus("Gospodarz nie odpowiedział.",
-        "Sprawdź, czy ma grę otwartą, i spróbuj jeszcze raz.", true);
-      render();
-    }
-  }, 6000);
+  (function resendNewGame(){
+    online.pendingTimer = setTimeout(function(){
+      if (online.pendingId !== id) return;
+      tries++;
+      if (tries <= 5){
+        onlinePublish({ t: "newGame", gid: online.guestId, id: id });
+        resendNewGame();
+      } else {
+        online.busy = false; online.pendingId = null;
+        setStatus("Gospodarz nie odpowiedział.",
+          "Sprawdź, czy ma grę otwartą, i spróbuj jeszcze raz.", true);
+        render();
+      }
+    }, 4000);
+  })();
   render();
 }
 function hostHandleOnline(msg){
@@ -3782,6 +3835,10 @@ function hostHandleOnline(msg){
     if (msg.gid === online.guestSeatId){
       online.lastPeerPing = Date.now();
       if (!online.peerOnline){ online.peerOnline = true; if (online.started) render(); }
+      // Gość jest w tyle z numerem stanu — dosyłamy mu ostatni stół.
+      if (online.started && online.lastStateMsg &&
+          typeof msg.seq === "number" && msg.seq < online.lastStateMsg.seq)
+        onlinePublish(online.lastStateMsg);
     }
     return;
   }
@@ -3789,7 +3846,7 @@ function hostHandleOnline(msg){
     var name = String(msg.name || "").trim().slice(0, 24) || "Gość";
     if (msg.gid && msg.gid === online.guestSeatId){
       online.lastPeerPing = Date.now(); online.peerOnline = true;
-      if (online.started) broadcastOnline(null);
+      if (online.started) resendOnlineState();
       return;
     }
     var seatStale = online.guestSeatId && Date.now() - online.lastPeerPing > 15000;
@@ -3816,11 +3873,11 @@ function hostHandleOnline(msg){
   if (!msg.gid || msg.gid !== online.guestSeatId) return;
   online.lastPeerPing = Date.now(); online.peerOnline = true;
   if (msg.t === "move" && msg.move){
-    if (msg.id && online.processed[msg.id]){ broadcastOnline(null, { moveId: msg.id }); return; }
+    if (msg.id && online.processed[msg.id]){ resendOnlineState(); return; }
     if (msg.id) online.processed[msg.id] = true;
     if (online.started) hostApplyOnlineMove(1, msg.move, msg.id);
   } else if (msg.t === "newGame"){
-    if (msg.id && online.processed[msg.id]){ broadcastOnline(null); return; }
+    if (msg.id && online.processed[msg.id]){ resendOnlineState(); return; }
     if (msg.id) online.processed[msg.id] = true;
     if (online.started){
       dealOnline(1 - online.starter);
@@ -3832,8 +3889,16 @@ function hostHandleOnline(msg){
     setStatus(whoName(1) + " opuszcza partię.",
       "Kod " + online.code + " nadal działa — może dołączyć jeszcze raz.", true);
     render();
+  } else if (msg.t === "ack"){
+    // Gość potwierdził odbiór stanu — koniec ponownej wysyłki.
+    if (online.lastStateMsg && typeof msg.seq === "number" &&
+        msg.seq >= online.lastStateMsg.seq){
+      clearTimeout(online.resendTimer);
+      online.resendTimer = null;
+      online.resendLeft = 0;
+    }
   } else if (msg.t === "sync"){
-    if (online.started) broadcastOnline(null);
+    if (online.started) resendOnlineState();
   }
 }
 function guestHandleOnline(msg){
@@ -3842,6 +3907,9 @@ function guestHandleOnline(msg){
   if (msg.t === "ping"){
     online.lastPeerPing = Date.now();
     if (!online.peerOnline){ online.peerOnline = true; if (online.started) render(); }
+    // Gospodarz ma nowszy stan niż my — prosimy o dosłanie stołu.
+    if (online.started && typeof msg.seq === "number" && msg.seq > online.lastSeq)
+      onlinePublish({ t: "sync", gid: online.guestId });
     return;
   }
   if (msg.t === "busy"){
@@ -3870,6 +3938,7 @@ function guestHandleOnline(msg){
     return;
   }
   if (msg.t === "state" && msg.state){
+    onlinePublish({ t: "ack", gid: online.guestId, seq: msg.seq });
     if (typeof msg.seq === "number" && msg.seq <= online.lastSeq) return;
     if (typeof msg.seq === "number") online.lastSeq = msg.seq;
     online.lastPeerPing = Date.now(); online.peerOnline = true;
@@ -4040,6 +4109,25 @@ function onPileClick(action, idx, el){
   }
 }
 
+/* Menu trybów gry. Musi być poza init(): woła je też kod online
+   (dealOnline, guestHandleOnline). Gdy było zdefiniowane wewnątrz
+   init(), każde rozdanie online kończyło się błędem
+   "updateModeMenu is not defined" i handler przerywał się przed
+   odświeżeniem stołu — stąd brak aktualizacji u drugiej osoby. */
+var DIFF_LABEL = { easy: "łatwy", normal: "neutralny", hard: "trudny", pvp: "gracz na gracz", online: "online we dwoje" };
+function updateModeMenu(){
+  var items = $("diff-menu").querySelectorAll("[data-diff]");
+  for (var i = 0; i < items.length; i++){
+    var v = items[i].getAttribute("data-diff");
+    items[i].setAttribute("aria-checked",
+      String(isOnline() ? v === "online" : isPvP() ? v === "pvp" : v === difficulty));
+  }
+  var label = isOnline() ? "Tryb gry: online we dwoje, kod pokoju " + online.code
+            : isPvP() ? "Tryb gry: gracz na gracz" : "Poziom trudności: " + DIFF_LABEL[difficulty];
+  $("btn-difficulty").setAttribute("aria-label", label + " — dotknij, aby zmienić");
+  $("btn-difficulty").title = label;
+}
+
 function init(){
   $("board").addEventListener("click", function(e){
     var el = e.target.closest("[data-action]");
@@ -4194,19 +4282,6 @@ function init(){
     cardSound("pick");
   });
 
-  var DIFF_LABEL = { easy: "łatwy", normal: "neutralny", hard: "trudny", pvp: "gracz na gracz", online: "online we dwoje" };
-  function updateModeMenu(){
-    var items = $("diff-menu").querySelectorAll("[data-diff]");
-    for (var i = 0; i < items.length; i++){
-      var v = items[i].getAttribute("data-diff");
-      items[i].setAttribute("aria-checked",
-        String(isOnline() ? v === "online" : isPvP() ? v === "pvp" : v === difficulty));
-    }
-    var label = isOnline() ? "Tryb gry: online we dwoje, kod pokoju " + online.code
-              : isPvP() ? "Tryb gry: gracz na gracz" : "Poziom trudności: " + DIFF_LABEL[difficulty];
-    $("btn-difficulty").setAttribute("aria-label", label + " — dotknij, aby zmienić");
-    $("btn-difficulty").title = label;
-  }
   function closeDiffMenu(){
     $("diff-menu").hidden = true;
     $("btn-difficulty").setAttribute("aria-expanded", "false");
@@ -4331,7 +4406,7 @@ function init(){
     else {
       resumeGameClock();
       if (online.started && online.connected){
-        if (online.role === "host") broadcastOnline(null);
+        if (online.role === "host") resendOnlineState();
         else onlinePublish({ t: "sync", gid: online.guestId });
       }
     }
