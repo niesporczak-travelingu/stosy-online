@@ -662,6 +662,32 @@ body {
   .score .pname{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .score .presence-dot{width:7px;height:7px;border-radius:999px;background:rgba(38,64,48,.35);flex:0 0 auto;}
   .score .presence-dot.online{background:#1e7d46;}
+  /* ---------- statystyki online ---------- */
+  .end-stats{
+    margin:14px 0 0;padding:12px 14px;border:1px solid rgba(38,64,48,.18);
+    border-radius:14px;background:rgba(255,253,246,.72);font-weight:800;line-height:1.45;
+  }
+  .stats-subtitle{color:#5a6d5e;font-weight:700;margin-top:2px;}
+  .stats-profiles{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+  .stats-profiles[hidden]{display:none;}
+  .sheet button.ctl.stats-profile-btn{width:auto;height:38px;padding:0 14px;border-radius:999px;font-size:14px;}
+  .sheet button.ctl.stats-profile-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);}
+  .stats-summary{
+    margin:14px 0;padding:13px 15px;border:1px solid rgba(38,64,48,.18);
+    border-radius:14px;background:rgba(255,253,246,.72);font-weight:800;line-height:1.5;
+  }
+  .stats-list{display:grid;gap:9px;margin:12px 0 4px;}
+  .stats-row{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;
+    padding:12px 14px;border:1px solid rgba(38,64,48,.16);border-radius:14px;
+    background:rgba(255,253,246,.58);
+  }
+  .stats-name{font-weight:900;overflow-wrap:anywhere;}
+  .stats-meta{color:#5a6d5e;font-size:13px;font-weight:700;line-height:1.4;margin-top:2px;}
+  .stats-record{text-align:right;font-weight:900;white-space:nowrap;line-height:1.35;}
+  .stats-record small{display:block;color:#5a6d5e;font-size:12px;font-weight:800;}
+  .stats-empty{padding:16px;border:1px dashed rgba(38,64,48,.3);border-radius:14px;color:#5a6d5e;font-weight:700;line-height:1.5;}
+  .stats-note{color:#5a6d5e;font-size:13px;font-weight:650;line-height:1.5;}
     </style>
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
   </head>
@@ -736,7 +762,10 @@ body {
         <input id="online-code-input" class="code-input" aria-label="Kod pokoju od drugiej osoby" placeholder="ABCDE" autocapitalize="characters" autocomplete="off" autocorrect="off" maxlength="5"></label>
       <button type="button" class="ctl online-big" id="btn-online-join">Dołącz do pokoju</button>
       <p class="online-error" id="online-error" role="alert" hidden></p>
-      <div class="row-btns"><button class="ctl" id="btn-online-cancel" type="button">Anuluj</button></div>
+      <div class="row-btns">
+        <button class="ctl" id="btn-online-stats" type="button">Statystyki online</button>
+        <button class="ctl" id="btn-online-cancel" type="button">Anuluj</button>
+      </div>
     </div>
     <div id="online-wait" hidden>
       <h2 id="online-wait-title" style="text-align:center">Pokój utworzony</h2>
@@ -847,9 +876,25 @@ body {
     <div class="big-emoji" id="end-emoji">🏆</div>
     <h2 id="end-title">Wygrana!</h2>
     <p id="end-text"></p>
+    <p class="end-stats" id="end-stats" hidden></p>
     <div class="row-btns" style="justify-content:center;">
       <button class="ctl primary" id="btn-again" type="button">Zagraj jeszcze raz</button>
+      <button class="ctl" id="btn-end-stats" type="button" hidden>Statystyki</button>
       <button class="ctl" id="btn-end-close" type="button">Zobacz stół</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="stats-overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+    <h2 id="stats-title">Statystyki online</h2>
+    <p class="stats-subtitle" id="stats-subtitle"></p>
+    <div class="stats-profiles" id="stats-profiles" aria-label="Wybierz gracza" hidden></div>
+    <div class="stats-summary" id="stats-summary"></div>
+    <div class="stats-list" id="stats-list"></div>
+    <p class="stats-note">Statystyki zapisują się tylko na tym telefonie, osobno dla Twojej nazwy gracza i każdego przeciwnika. Liczą się wyłącznie ukończone partie online.</p>
+    <div class="row-btns">
+      <button class="ctl primary" id="btn-stats-close" type="button">Zamknij</button>
     </div>
   </div>
 </div>
@@ -1967,8 +2012,266 @@ var online = {
   lastPeerPing: 0,
   peerOnline: false,
   endedGameId: null,
+  statsRecordedId: null,    // partia już policzona w statystykach online
   prevMode: "solo"
 };
+/* ---------- statystyki online per gracz ----------
+   Zapis lokalny w przeglądarce tego telefonu. Profil jest osobny dla
+   własnej nazwy gracza, a w profilu każdy przeciwnik ma własny bilans,
+   więc partie np. PJ–mama i PJ–Małgorzata nie mieszają się ze sobą.
+   Identyfikator partii chroni przed podwójnym policzeniem wyniku po
+   odświeżeniu strony / ponownym dołączeniu do zakończonej partii. */
+var ONLINE_STATS_KEY = "stosy-online-statystyki-v1";
+var onlineStatsProfileKey = null;
+function normalizeStatsName(name){
+  return String(name == null ? "" : name).trim().replace(/\s+/g, " ");
+}
+function statsNameKey(name){
+  var normalized = normalizeStatsName(name);
+  var lowered = normalized.toLocaleLowerCase
+    ? normalized.toLocaleLowerCase("pl-PL") : normalized.toLowerCase();
+  return "gracz:" + lowered;
+}
+function emptyOnlineStats(){
+  return { version: 1, profiles: {}, recorded: {} };
+}
+function loadOnlineStats(){
+  try {
+    var raw = window.localStorage.getItem(ONLINE_STATS_KEY);
+    if (!raw) return emptyOnlineStats();
+    var parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return emptyOnlineStats();
+    if (!parsed.profiles || typeof parsed.profiles !== "object" ||
+        Array.isArray(parsed.profiles)) parsed.profiles = {};
+    if (!parsed.recorded || typeof parsed.recorded !== "object" ||
+        Array.isArray(parsed.recorded)) parsed.recorded = {};
+    parsed.version = 1;
+    return parsed;
+  } catch (e) {
+    return emptyOnlineStats();
+  }
+}
+function saveOnlineStats(stats){
+  try {
+    window.localStorage.setItem(ONLINE_STATS_KEY, JSON.stringify(stats));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+function statsCount(value){
+  var n = parseInt(value, 10);
+  return isNaN(n) || n < 0 ? 0 : n;
+}
+function getOnlineStatsProfile(stats, ownName, create){
+  var key = statsNameKey(ownName);
+  var profile = stats.profiles[key];
+  if (!profile && create){
+    profile = { name: ownName, opponents: {}, lastPlayed: 0 };
+    stats.profiles[key] = profile;
+  }
+  if (!profile) return null;
+  if (!profile.opponents || typeof profile.opponents !== "object" ||
+      Array.isArray(profile.opponents)) profile.opponents = {};
+  if (!profile.name) profile.name = ownName;
+  return { key: key, profile: profile };
+}
+function getOnlineStatsOpponent(profile, opponentName, create){
+  var key = statsNameKey(opponentName);
+  var opponent = profile.opponents[key];
+  if (!opponent && create){
+    opponent = { name: opponentName, games: 0, wins: 0, losses: 0,
+                 draws: 0, lastPlayed: 0, lastResult: null };
+    profile.opponents[key] = opponent;
+  }
+  if (!opponent) return null;
+  opponent.games = statsCount(opponent.games);
+  opponent.wins = statsCount(opponent.wins);
+  opponent.losses = statsCount(opponent.losses);
+  opponent.draws = statsCount(opponent.draws);
+  if (!opponent.name) opponent.name = opponentName;
+  return { key: key, opponent: opponent };
+}
+function onlineStatsSummary(ownName, opponentName, opponent, saved){
+  if (!opponent) return null;
+  return {
+    ownName: ownName,
+    opponentName: opponentName,
+    games: statsCount(opponent.games),
+    wins: statsCount(opponent.wins),
+    losses: statsCount(opponent.losses),
+    draws: statsCount(opponent.draws),
+    lastResult: opponent.lastResult || null,
+    saved: saved !== false
+  };
+}
+function recordOnlineResult(result){
+  if (!isOnline() || !G) return null;
+  var ownName = normalizeStatsName(online.names[online.seat] || online.name) ||
+    ("Gracz " + (online.seat + 1));
+  var opponentName = normalizeStatsName(online.names[1 - online.seat]) ||
+    whoName(1 - online.seat);
+  var gameId = G.onlineGameId || currentGameId || "";
+  var guardId = gameId
+    ? gameId + "|" + statsNameKey(ownName) + "|" + statsNameKey(opponentName)
+    : "";
+  var stats = loadOnlineStats();
+  var profileEntry = getOnlineStatsProfile(stats, ownName, true);
+  var opponentEntry = getOnlineStatsOpponent(
+    profileEntry.profile, opponentName, true);
+  var opponent = opponentEntry.opponent;
+
+  if ((guardId && online.statsRecordedId === guardId) ||
+      (guardId && stats.recorded["partia:" + guardId])){
+    online.statsRecordedId = guardId;
+    return onlineStatsSummary(ownName, opponentName, opponent, true);
+  }
+  if (!guardId && online.statsRecordedId){
+    return onlineStatsSummary(ownName, opponentName, opponent, true);
+  }
+
+  opponent.games++;
+  if (result === "win") opponent.wins++;
+  else if (result === "loss") opponent.losses++;
+  else opponent.draws++;
+  opponent.lastPlayed = Date.now();
+  opponent.lastResult = result;
+  profileEntry.profile.lastPlayed = opponent.lastPlayed;
+
+  if (guardId){
+    stats.recorded["partia:" + guardId] = opponent.lastPlayed;
+    var recordedKeys = Object.keys(stats.recorded);
+    if (recordedKeys.length > 300){
+      recordedKeys.sort(function(a, b){
+        return statsCount(stats.recorded[a]) - statsCount(stats.recorded[b]);
+      });
+      recordedKeys.slice(0, recordedKeys.length - 300).forEach(function(key){
+        delete stats.recorded[key];
+      });
+    }
+  }
+  online.statsRecordedId = guardId || ("bez-id-" + Date.now());
+  return onlineStatsSummary(
+    ownName, opponentName, opponent, saveOnlineStats(stats));
+}
+function polishCountWord(n, one, few, many){
+  if (n === 1) return one;
+  var last = n % 10, lastTwo = n % 100;
+  return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? few : many;
+}
+function onlineStatsRecordText(summary){
+  return summary.games + " " +
+    polishCountWord(summary.games, "partia", "partie", "partii") + " · " +
+    summary.wins + " " +
+    polishCountWord(summary.wins, "wygrana", "wygrane", "wygranych") + " · " +
+    summary.losses + " " +
+    polishCountWord(summary.losses, "przegrana", "przegrane", "przegranych") +
+    " · " + summary.draws + " " +
+    polishCountWord(summary.draws, "remis", "remisy", "remisów");
+}
+function onlineStatsResultLabel(result){
+  return result === "win" ? "wygrana"
+    : result === "loss" ? "przegrana"
+    : result === "draw" ? "remis" : "brak wyniku";
+}
+function renderOnlineStats(preferredName, preferredKey){
+  var stats = loadOnlineStats();
+  var profiles = Object.keys(stats.profiles).map(function(key){
+    var profile = stats.profiles[key] || {};
+    return { key: key, profile: profile,
+             name: normalizeStatsName(profile.name) || "Gracz",
+             lastPlayed: statsCount(profile.lastPlayed) };
+  }).sort(function(a, b){
+    return b.lastPlayed - a.lastPlayed ||
+      a.name.localeCompare(b.name, "pl");
+  });
+  var wantedKey = preferredKey ||
+    (preferredName ? statsNameKey(preferredName) : onlineStatsProfileKey);
+  var selected = null;
+  profiles.forEach(function(entry){
+    if (entry.key === wantedKey) selected = entry;
+  });
+  if (!selected && !wantedKey && profiles.length) selected = profiles[0];
+  onlineStatsProfileKey = selected ? selected.key : wantedKey;
+
+  var profilesEl = $("stats-profiles");
+  profilesEl.hidden = profiles.length <= 1;
+  profilesEl.innerHTML = profiles.map(function(entry){
+    return '<button type="button" class="ctl stats-profile-btn" ' +
+      'data-stats-profile="' + esc(entry.key) + '" aria-pressed="' +
+      String(!!selected && entry.key === selected.key) + '">' +
+      esc(entry.name) + '</button>';
+  }).join("");
+
+  if (!selected){
+    var wantedName = normalizeStatsName(preferredName);
+    $("stats-subtitle").textContent = wantedName
+      ? "Bilans gracza: " + wantedName
+      : "Brak zapisanych profili na tym telefonie.";
+    $("stats-summary").textContent = "Brak ukończonych partii online.";
+    $("stats-list").innerHTML = '<div class="stats-empty">' +
+      (wantedName
+        ? "Dla gracza " + esc(wantedName) +
+          " nie ma jeszcze statystyk. Pojawią się po zakończeniu pierwszej partii online."
+        : "Statystyki pojawią się po zakończeniu pierwszej partii online.") +
+      '</div>';
+    return;
+  }
+
+  var opponents = Object.keys(selected.profile.opponents || {}).map(function(key){
+    var raw = selected.profile.opponents[key] || {};
+    return {
+      name: normalizeStatsName(raw.name) || "Przeciwnik",
+      games: statsCount(raw.games), wins: statsCount(raw.wins),
+      losses: statsCount(raw.losses), draws: statsCount(raw.draws),
+      lastPlayed: statsCount(raw.lastPlayed),
+      lastResult: raw.lastResult || null
+    };
+  }).sort(function(a, b){
+    return b.games - a.games || b.lastPlayed - a.lastPlayed ||
+      a.name.localeCompare(b.name, "pl");
+  });
+  var totals = { games: 0, wins: 0, losses: 0, draws: 0 };
+  opponents.forEach(function(opponent){
+    totals.games += opponent.games;
+    totals.wins += opponent.wins;
+    totals.losses += opponent.losses;
+    totals.draws += opponent.draws;
+  });
+
+  $("stats-subtitle").textContent = "Bilans gracza: " + selected.name;
+  $("stats-summary").textContent = totals.games
+    ? "Razem: " + onlineStatsRecordText(totals) + "."
+    : "Brak ukończonych partii online.";
+  $("stats-list").innerHTML = opponents.length ? opponents.map(function(opponent){
+    var winRate = opponent.games
+      ? Math.round(opponent.wins * 100 / opponent.games) : 0;
+    var last = opponent.lastPlayed
+      ? "Ostatnia partia: " +
+        new Date(opponent.lastPlayed).toLocaleDateString("pl-PL") +
+        " (" + onlineStatsResultLabel(opponent.lastResult) + ")"
+      : "Ostatnia partia: brak daty";
+    return '<div class="stats-row"><div>' +
+      '<div class="stats-name">' + esc(selected.name) + ' – ' +
+        esc(opponent.name) + '</div>' +
+      '<div class="stats-meta">' + esc(last) + '</div></div>' +
+      '<div class="stats-record">' + opponent.wins + '–' + opponent.losses +
+        '–' + opponent.draws +
+      '<small>' + opponent.games + ' ' +
+        polishCountWord(opponent.games, "partia", "partie", "partii") +
+        ' · wygrane ' + winRate + '%</small></div></div>';
+  }).join("") : '<div class="stats-empty">Brak ukończonych partii online dla tego gracza.</div>';
+}
+function openOnlineStats(){
+  var typedName = $("online-name") ? $("online-name").value : "";
+  var preferredName = isOnline() && online.names[online.seat]
+    ? online.names[online.seat]
+    : normalizeStatsName(typedName) || online.name;
+  renderOnlineStats(preferredName);
+  $("stats-overlay").hidden = false;
+}
+function closeOnlineStats(){ $("stats-overlay").hidden = true; }
+
 /* Ekran nie wygasza się podczas otwartej sesji online (lobby i partia),
    żeby telefon nie usypiał w trakcie gry. Wake Lock zwalnia się sam po
    schowaniu strony, więc po powrocie na ekran bierzemy go jeszcze raz
@@ -3282,6 +3585,7 @@ function endGame(){
   cpuHighlight = null;
   cpuHighlightHandIdx = null;
   var title, text, emoji;
+  var onlineResult = null, onlineStatsSummary = null;
   if (isOnline()){
     var myStock = G.players[online.seat].stock.length;
     var oppStock = G.players[1 - online.seat].stock.length;
@@ -3293,13 +3597,17 @@ function endGame(){
         text = "Karty się skończyły, ale Twój stos jest mniejszy: " + myStock + " do " + oppStock + "."; }
       else { emoji = "🃏"; title = oppName + " wygrywa";
         text = "Karty się skończyły, a stos gracza " + oppName + " jest mniejszy: " + oppStock + " do " + myStock + "."; }
+      onlineResult = myStock < oppStock ? "win"
+        : myStock > oppStock ? "loss" : "draw";
       cardSound(myStock <= oppStock ? "win" : "lose");
     } else if (G.winner === online.seat){
+      onlineResult = "win";
       emoji = "🏆"; title = "Wygrana!";
       text = "Zszedłeś ze wszystkich 20 kart w " + G.turnCount + " turach. Graczowi " +
         oppName + " zostało " + oppStock + " kart w stosie.";
       cardSound("win");
     } else {
+      onlineResult = "loss";
       emoji = "🃏"; title = oppName + " wygrywa";
       text = oppName + " schodzi ze swojego stosu w " + G.turnCount +
         " turach. Tobie zostało " + myStock + " kart. Rewanż?";
@@ -3350,11 +3658,23 @@ function endGame(){
       durationSeconds: durationSeconds
     });
   }
+  if (isOnline() && onlineResult)
+    onlineStatsSummary = recordOnlineResult(onlineResult);
   text += " Czas partii: " + formatGameDuration(durationSeconds) + ".";
   setStatus(title, text);
   $("end-emoji").textContent = emoji;
   $("end-title").textContent = title;
   $("end-text").textContent = text;
+  $("btn-end-stats").hidden = !isOnline();
+  if (onlineStatsSummary){
+    $("end-stats").textContent = "Statystyki online: " +
+      onlineStatsSummary.ownName + " – " + onlineStatsSummary.opponentName +
+      ": " + onlineStatsRecordText(onlineStatsSummary) + ".";
+    $("end-stats").hidden = false;
+  } else {
+    $("end-stats").textContent = "";
+    $("end-stats").hidden = true;
+  }
   render();
   setTimeout(function(){ $("end-overlay").hidden = false; }, 650);
 }
@@ -3546,6 +3866,7 @@ function leaveOnline(notify){
   online.role = null; online.started = false;
   online.waiting = false; online.joining = false;
   online.peerOnline = false; online.endedGameId = null;
+  online.statsRecordedId = null;
   updateWakeLock();
   closeOnlineLobby();
 }
@@ -3697,6 +4018,7 @@ function dealOnline(starter){
   updateWakeLock();
   online.starter = starter;
   online.endedGameId = null;
+  online.statsRecordedId = null;
   currentGameId = makeGameId();
   resultRecorded = false;
   startGameClock();
@@ -4000,6 +4322,7 @@ function guestHandleOnline(msg){
       currentGameId = G.onlineGameId || makeGameId();
       resultRecorded = false;
       online.endedGameId = null;
+      online.statsRecordedId = null;
       startGameClock();
       undoStack = []; cpuHighlight = null; cpuHighlightHandIdx = null;
       updateModeMenu();
@@ -4030,6 +4353,15 @@ function initOnlineLobby(){
   $("btn-online-create").addEventListener("click", startOnlineCreate);
   $("btn-online-join").addEventListener("click", startOnlineJoin);
   $("btn-online-cancel").addEventListener("click", closeOnlineLobby);
+  $("btn-online-stats").addEventListener("click", openOnlineStats);
+  $("btn-stats-close").addEventListener("click", closeOnlineStats);
+  $("stats-overlay").addEventListener("click", function(e){
+    if (e.target === this) closeOnlineStats();
+  });
+  $("stats-profiles").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-stats-profile]");
+    if (btn) renderOnlineStats(null, btn.getAttribute("data-stats-profile"));
+  });
   $("btn-online-cancel-wait").addEventListener("click", cancelOnlineLobby);
   $("btn-online-copy").addEventListener("click", function(){
     var done = function(){
@@ -4246,6 +4578,7 @@ function init(){
   });
   $("btn-again").addEventListener("click", startGame);
   $("btn-end-close").addEventListener("click", function(){ $("end-overlay").hidden = true; });
+  $("btn-end-stats").addEventListener("click", openOnlineStats);
   $("btn-rules").addEventListener("click", function(){ $("rules-overlay").hidden = false; });
   $("btn-rules-close").addEventListener("click", function(){ $("rules-overlay").hidden = true; });
   $("rules-overlay").addEventListener("click", function(e){ if (e.target === this) this.hidden = true; });
@@ -4433,7 +4766,7 @@ function init(){
     if (!$("color-menu").hidden && !e.target.closest("#color-menu") && !e.target.closest("#score")) closeColorMenu();
   });
   document.addEventListener("keydown", function(e){
-    if (e.key === "Escape"){ closeDiffMenu(); closeColorMenu(); pendingMode = null; $("new-overlay").hidden = true; $("backs-overlay").hidden = true; $("bg-overlay").hidden = true; }
+    if (e.key === "Escape"){ closeDiffMenu(); closeColorMenu(); closeOnlineStats(); pendingMode = null; $("new-overlay").hidden = true; $("backs-overlay").hidden = true; $("bg-overlay").hidden = true; }
   });
 
   /* Zegar partii wstrzymuje się, gdy gra znika z ekranu. */
