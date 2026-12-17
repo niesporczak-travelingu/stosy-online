@@ -729,7 +729,7 @@ body {
       <h2 id="online-title">Gra online we dwoje</h2>
       <p>Każdy gra na swoim telefonie, przy wspólnym stole. Jedna osoba tworzy pokój i dostaje <b>pięcioznakowy kod</b> — wysyła drugiej osobie <b>link do tej strony</b> i podaje jej kod. Druga otwiera link, wpisuje kod i karty rozdają się same.</p>
       <label class="online-field" for="online-name"><span>Twoje imię przy stole</span>
-        <input id="online-name" aria-label="Twoje imię przy stole" placeholder="np. Paweł" autocomplete="name" maxlength="24"></label>
+        <input id="online-name" aria-label="Twoje imię przy stole" placeholder="Niesporczak" autocomplete="name"></label>
       <button type="button" class="ctl primary online-big" id="btn-online-create">Utwórz pokój</button>
       <div class="online-divider">albo dołącz</div>
       <label class="online-field" for="online-code-input"><span>Kod pokoju od drugiej osoby</span>
@@ -1969,6 +1969,30 @@ var online = {
   endedGameId: null,
   prevMode: "solo"
 };
+/* Ekran nie wygasza się podczas otwartej sesji online (lobby i partia),
+   żeby telefon nie usypiał w trakcie gry. Wake Lock zwalnia się sam po
+   schowaniu strony, więc po powrocie na ekran bierzemy go jeszcze raz
+   (visibilitychange). Brak wsparcia/zgody nie przeszkadza w grze. */
+var wakeLockSentinel = null;
+function updateWakeLock(){
+  var wanted = online.started || online.waiting || online.joining;
+  if (!wanted){
+    if (wakeLockSentinel){
+      var s = wakeLockSentinel; wakeLockSentinel = null;
+      try { s.release(); } catch (e){ /* już zwolniony */ }
+    }
+    return;
+  }
+  if (wakeLockSentinel || document.hidden ||
+      !navigator.wakeLock || !navigator.wakeLock.request) return;
+  navigator.wakeLock.request("screen").then(function(sentinel){
+    wakeLockSentinel = sentinel;
+    sentinel.addEventListener("release", function(){
+      if (wakeLockSentinel === sentinel) wakeLockSentinel = null;
+    });
+    if (!(online.started || online.waiting || online.joining)) updateWakeLock();
+  }).catch(function(){ /* nieobsługiwane albo brak zgody — gra działa dalej */ });
+}
 var pendingMode = null;     // tryb wybrany w menu, czeka na potwierdzenie nowej gry
 var currentGameId = null;   // identyfikator bieżącej partii (zapis wyniku jest idempotentny)
 var resultRecorded = false; // wynik bieżącej partii zapisany dokładnie raz
@@ -2640,13 +2664,19 @@ function renderBoard(){
   /* wynik / postęp */
   if (isOnline()){
     var oppSeat = 1 - online.seat;
-    $("score").innerHTML =
-      '<span class="side"><span class="dot" style="background:' + playerColor(0).solid + '"></span><span class="pname">' + esc(whoName(0)) + '</span><span class="num">' + G.players[0].stock.length + '</span></span>' +
-      '<span class="side cpu"><span class="dot" style="background:' + playerColor(1).solid + '"></span><span class="pname">' + esc(whoName(1)) + '</span><span class="presence-dot' + (online.peerOnline ? " online" : "") + '" aria-hidden="true"></span><span class="num">' + G.players[1].stock.length + '</span></span>' +
+    var sideHTML = function(idx){
+      return '<span class="side' + (idx === 1 ? " cpu" : "") + '">' +
+        '<span class="dot" style="background:' + playerColor(idx).solid + '"></span>' +
+        '<span class="pname" style="color:' + playerColor(idx).solid + '">' + esc(whoName(idx)) + '</span>' +
+        (idx === oppSeat
+          ? '<span class="presence-dot' + (online.peerOnline ? " online" : "") + '" aria-hidden="true"></span>'
+          : '') +
+        '</span>';
+    };
+    $("score").innerHTML = sideHTML(0) + sideHTML(1) +
       '<span class="turn">tura ' + G.turnCount + ' · kod ' + esc(online.code) + '</span>';
     $("score").setAttribute("aria-label",
-      "Stos gracza " + whoName(0) + ": " + G.players[0].stock.length + " kart. Stos gracza " +
-      whoName(1) + ": " + G.players[1].stock.length + " kart. " +
+      "Gracze: " + whoName(0) + " i " + whoName(1) + ". " +
       (online.peerOnline ? whoName(oppSeat) + " ma grę otwartą. " : whoName(oppSeat) + " nie ma teraz gry otwartej. ") +
       "Tura " + G.turnCount + ", kod pokoju " + online.code + ". Dotknij, aby wybrać kolory graczy.");
   } else if (isPvP()){
@@ -3418,7 +3448,7 @@ function showOnlineWait(title, note, status, warn, showCopy){
   setOnlineConn("Łączę…");
 }
 function readOnlineName(){
-  var name = $("online-name").value.trim().slice(0, 24);
+  var name = $("online-name").value.trim();
   if (!name){
     onlineLobbyError("Wpisz swoje imię — druga osoba zobaczy je przy stole.");
     return null;
@@ -3444,6 +3474,7 @@ function startOnlineCreate(){
       "Trzymaj grę otwartą i nie odświeżaj strony — partia będzie trzymać się na Twoim telefonie.",
       true);
     connectOnline();
+    updateWakeLock();
   }).catch(function(){
     onlineLobbyError("Nie udało się wczytać połączenia. Sprawdź internet i spróbuj jeszcze raz.");
   });
@@ -3469,6 +3500,7 @@ function startOnlineJoin(){
       "Nie odświeżaj strony w trakcie partii — po odświeżeniu trzeba dołączyć jeszcze raz tym samym kodem.",
       false);
     connectOnline();
+    updateWakeLock();
     clearInterval(online.joinTimer);
     var waited = 0;
     online.joinTimer = setInterval(function(){
@@ -3491,6 +3523,7 @@ function cancelOnlineLobby(){
   else if (online.role === "guest") onlinePublish({ t: "leave", gid: online.guestId });
   disconnectOnline();
   online.role = null; online.waiting = false; online.joining = false;
+  updateWakeLock();
   closeOnlineLobby();
 }
 function disconnectOnline(){
@@ -3513,6 +3546,7 @@ function leaveOnline(notify){
   online.role = null; online.started = false;
   online.waiting = false; online.joining = false;
   online.peerOnline = false; online.endedGameId = null;
+  updateWakeLock();
   closeOnlineLobby();
 }
 function startOnlinePing(){
@@ -3660,6 +3694,7 @@ function dealOnline(starter){
   gameToken++;
   gameMode = "online";
   online.started = true; online.waiting = false;
+  updateWakeLock();
   online.starter = starter;
   online.endedGameId = null;
   currentGameId = makeGameId();
@@ -3949,6 +3984,7 @@ function guestHandleOnline(msg){
     G = msg.state;
     gameMode = "online";
     online.started = true; online.joining = false;
+    updateWakeLock();
     clearInterval(online.joinTimer); online.joinTimer = null;
     clearTimeout(online.cycleTimer); online.cycleTimer = null;
     closeOnlineLobby();
@@ -4405,6 +4441,7 @@ function init(){
     if (document.hidden) pauseGameClock();
     else {
       resumeGameClock();
+      updateWakeLock();
       if (online.started && online.connected){
         if (online.role === "host") resendOnlineState();
         else onlinePublish({ t: "sync", gid: online.guestId });
