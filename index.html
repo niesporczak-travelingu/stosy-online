@@ -560,6 +560,19 @@ body {
   .lobby-version{display:flex;align-items:center;justify-content:space-between;gap:10px;
     margin-top:16px;font-size:13px;font-weight:700;color:#5a6d5e;}
   .lobby-version button.ctl{width:auto;height:38px;padding:0 14px;border-radius:999px;font-size:14px;}
+  /* wybór trybu gry (zwykła / Turbo) w oknie zakładania pokoju */
+  .lobby-mode{margin-top:18px;}
+  .lobby-mode-row{display:flex;gap:10px;}
+  .lobby-mode-btn{
+    flex:1;font:inherit;color:inherit;background:var(--panel);border:2px solid var(--panel-line);
+    border-radius:14px;padding:10px 8px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:16px;font-weight:900;line-height:1.15;text-align:center;
+  }
+  .lobby-mode-btn small{font-size:12px;font-weight:700;color:#5a6d5e;line-height:1.2;}
+  .lobby-mode-btn[aria-pressed="true"]{border-color:var(--accent);background:rgba(201,106,18,.12);}
+  .lobby-mode-btn:active{transform:translateY(1px);}
+  .lobby-mode-note{margin:8px 0 0;font-size:13px;font-weight:650;color:#5a6d5e;line-height:1.45;}
   .changelog-entry{margin-top:16px;}
   .changelog-entry h3{margin:0 0 5px;font-size:16px;}
   .changelog-entry h3 .changelog-date{color:#5a6d5e;font-weight:700;font-size:13px;}
@@ -782,6 +795,14 @@ body {
       <p>Każdy gra na swoim telefonie, przy wspólnym stole. Jedna osoba tworzy pokój i dostaje <b>pięcioznakowy kod</b> — wysyła drugiej osobie <b>link do tej strony</b> i podaje jej kod. Druga otwiera link, wpisuje kod i karty rozdają się same.</p>
       <label class="online-field" for="online-name"><span>Twoje imię przy stole</span>
         <input id="online-name" aria-label="Twoje imię przy stole" placeholder="Niesporczak" autocomplete="name"></label>
+      <div class="lobby-mode" role="group" aria-label="Tryb gry">
+        <div class="lobby-backs-label">Tryb gry</div>
+        <div class="lobby-mode-row" id="lobby-mode-row">
+          <button type="button" class="lobby-mode-btn" data-online-mode="normal" aria-pressed="true">Zwykła gra<small>stos 20 kart · 8 jokerów</small></button>
+          <button type="button" class="lobby-mode-btn" data-online-mode="turbo" aria-pressed="false">Turbo<small>stos 10 kart · 12 jokerów</small></button>
+        </div>
+        <p class="lobby-mode-note">Tryb wybiera osoba zakładająca pokój — gość zobaczy go po dołączeniu do partii. Rewanż gra się w tym samym trybie.</p>
+      </div>
       <button type="button" class="ctl primary online-big" id="btn-online-create">Utwórz pokój</button>
       <div class="online-divider">albo dołącz</div>
       <label class="online-field" for="online-code-input"><span>Kod pokoju od drugiej osoby</span>
@@ -805,6 +826,7 @@ body {
       <h2 id="online-wait-title" style="text-align:center">Pokój utworzony</h2>
       <p class="online-note" id="online-wait-note">Wyślij drugiej osobie link do tej strony i podaj jej ten kod. Po otwarciu linku wpisuje go w „Dołącz do pokoju” i siadacie przy wspólnym stole.</p>
       <div class="online-code" id="online-code-big" aria-label="Kod pokoju"></div>
+      <p class="online-note" id="online-wait-mode"></p>
       <button type="button" class="ctl online-big" id="btn-online-copy">Kopiuj kod</button>
       <p class="online-note" id="online-wait-status" role="status">Czekam na drugą osobę…</p>
       <p class="online-note" id="online-wait-warn">Trzymaj grę otwartą i nie odświeżaj strony — partia trzyma się na telefonie gospodarza pokoju.</p>
@@ -884,7 +906,7 @@ body {
     <h3>Gra z drugą osobą</h3>
     <p>W menu trybów (ikona słupków u góry) są dwa tryby dla dwóch żywych osób. <b>„Gracz na gracz”</b> to gra na <b>jednym telefonie</b>: gracz, który ma ruch, widzi swoje karty na dole stołu, a ręka przeciwnika u góry jest zakryta. Po zakończeniu ruchu karty grającego zakrywają się, a karty przeciwnika <b>nie odkrywają się same</b> — dopiero gdy telefon trafi do drugiej osoby i <b>dotknie ona swoich zakrytych kart</b>, karty się pokazują i zaczyna się jej ruch. Dzięki temu kończący ruch nie zobaczy kart przeciwnika.</p>
     <p><b>„Online we dwoje”</b> to wspólna partia na <b>dwóch telefonach</b>. Jedna osoba wybiera ten tryb, wpisuje imię i dotyka <b>„Utwórz pokój”</b> — dostaje <b>pięcioznakowy kod</b>. Wysyła drugiej osobie <b>link do tej strony</b> i podaje jej kod. Druga osoba otwiera link u siebie, wybiera „Online we dwoje”, wpisuje imię i kod w <b>„Dołącz do pokoju”</b> — karty rozdają się same, zaczyna gospodarz pokoju i gracie przy wspólnym stole: każdy widzi tylko swoje karty, ręka przeciwnika jest zakryta, a ruchy widać na żywo po obu stronach. Zielona kropka przy imieniu przeciwnika pokazuje, czy ma grę otwartą.</p>
-    <p>Partię trzyma telefon <b>gospodarza</b> (osoby, która utworzyła pokój), więc gospodarz musi mieć grę otwartą przez całą rozgrywkę. <b>Gość nie może odświeżyć strony w trakcie partii</b> — po odświeżeniu trzeba dołączyć jeszcze raz tym samym kodem. Po partii przycisk <b>„Zagraj jeszcze raz”</b> (albo plus u góry) rozdaje karty od nowa tym samym dwóm osobom — zaczyna ten, kto nie zaczynał poprzedniej partii. Wyjście z gry online to wybór innego trybu w menu słupków.</p>
+    <p>Partię trzyma telefon <b>gospodarza</b> (osoby, która utworzyła pokój), więc gospodarz musi mieć grę otwartą przez całą rozgrywkę. <b>Gość nie może odświeżyć strony w trakcie partii</b> — po odświeżeniu trzeba dołączyć jeszcze raz tym samym kodem. Po partii przycisk <b>„Zagraj jeszcze raz”</b> (albo plus u góry) rozdaje karty od nowa tym samym dwóm osobom — zaczyna ten, kto nie zaczynał poprzedniej partii. Wyjście z gry online to wybór innego trybu w menu słupków. Przy zakładaniu pokoju gospodarz wybiera też <b>tryb gry</b>: <b>zwykłą grę</b> (stos 20 kart, 8 jokerów) albo <b>Turbo</b> — szybką partię ze <b>stosem 10 kart i 12 jokerami</b>. Gość widzi wybrany tryb po dołączeniu do partii, a rewanż gra się w tym samym trybie. Statystyki online liczą partie Turbo osobno.</p>
     <h3>Obsługa</h3>
     <p>Dotknij kartę, a potem miejsce, na które ma trafić. Podświetlone miejsca to dozwolone ruchy. Podwójne dotknięcie karty wykłada ją na środek automatycznie, jeśli to możliwe. <b>Nowo dobrane karty mają subtelną pomarańczową obwódkę, która przez 3 sekundy stopniowo gaśnie</b>, żeby było widać, które właśnie doszły. Zielona obwódka oznacza kartę, którą możesz od razu położyć na środek, a musztardowa — wybraną kartę i miejsca, na które możesz ją położyć. W lewym górnym rogu wskaźniki graczy stoją <b>pionowo, jeden pod drugim</b> (G1 nad G2, pod nimi numer tury), a ich dotknięcie otwiera wybór koloru każdego gracza. Ikony u góry, od lewej: słupki — tryb gry (po dotknięciu wybierasz: łatwy, neutralny, trudny, gracz na gracz albo online we dwoje), karta — wygląd kart (dotychczasowe albo klasyczne z dużymi indeksami) i galeria koszulek, obrazek — galeria teł stołu (jednolity, ciemny drewniany stół z widocznym usłojeniem, obrus, sukno, jasna zieleń i tło losowe; tam też włączysz lub ukryjesz podświetlenie kolumn, czyli prostokąty pod kolumnami), strzałka — cofnij, nuta — dźwięk, „i” — zasady, plus — nowa gra (gra najpierw zapyta, czy na pewno).</p>
     <p>To pierwsza wersja mechaniki — jeśli u Ciebie grało się w coś inaczej (liczba kart, dobieranie, rola jokera), powiedz, a dopracujemy zasady.</p>
@@ -1021,6 +1043,7 @@ function initStosy(rootEl, hooks, initialSettings){
    Stosy — wariant Pawła:
    2 talie A–K + 8 jokerów, stos 20 kart, 4 kolumny wyłożone na starcie,
    4 stosy środkowe A→K, joker zastępuje wszystko oprócz asa.
+   Tryb Turbo (tylko online): stos 10 kart i 12 jokerów.
    ============================================================ */
 
 var SUITS = [
@@ -1040,13 +1063,13 @@ function mulberry32(seed){
   };
 }
 
-function buildDeck(rng){
+function buildDeck(rng, jokers){
   var deck = [], id = 0, d, suit, rank, j;
   for (d = 0; d < 2; d++)
     for (suit = 0; suit < 4; suit++)
       for (rank = 1; rank <= 13; rank++)
         deck.push({ id: id++, rank: rank, suit: suit, joker: false });
-  for (j = 0; j < 8; j++)
+  for (j = 0; j < (jokers == null ? 8 : jokers); j++)
     deck.push({ id: id++, rank: 0, suit: -1, joker: true });
   shuffle(deck, rng);
   return deck;
@@ -1059,17 +1082,20 @@ function shuffle(arr, rng){
   return arr;
 }
 
-function newGame(seed){
+function newGame(seed, mode){
+  var turbo = mode === "turbo";
   var rng = mulberry32(seed == null ? (Math.random() * 1e9) : seed);
-  var deck = buildDeck(rng);
+  var deck = buildDeck(rng, turbo ? 12 : 8);
   function take(n){ var out = []; for (var i = 0; i < n; i++) out.push(deck.pop()); return out; }
-  // Kolejność rozdania: najpierw stosy po 20 kart, potem po jednej
-  // karcie na każdą z czterech kolumn, a dopiero na końcu ręka (5 kart).
-  var stock0 = take(20), stock1 = take(20);
+  // Kolejność rozdania: najpierw stosy (20 kart, w Turbo 10), potem po
+  // jednej karcie na każdą z czterech kolumn, a na końcu ręka (5 kart).
+  var stockSize = turbo ? 10 : 20;
+  var stock0 = take(stockSize), stock1 = take(stockSize);
   var cols0 = [take(1), take(1), take(1), take(1)];
   var cols1 = [take(1), take(1), take(1), take(1)];
   var hand0 = take(5), hand1 = take(5);
   var state = {
+    mode: turbo ? "turbo" : "normal",
     rngState: null,
     players: [
       { stock: stock0, hand: hand0, discards: cols0 },
@@ -2028,6 +2054,7 @@ var gameMode = "solo";      // solo (z komputerem) | pvp (gracz na gracz, jeden 
    na GitHub Pages. */
 var online = {
   role: null,               // host | guest
+  mode: "normal",           // normal | turbo — ustala gospodarz pokoju
   seat: 0,
   names: ["", ""],
   name: "",
@@ -2136,15 +2163,44 @@ function getOnlineStatsOpponent(profile, opponentName, create){
   if (!opponent.name) opponent.name = opponentName;
   return { key: key, opponent: opponent };
 }
-function onlineStatsSummary(ownName, opponentName, opponent, saved){
+function emptyModeStats(){
+  return { games: 0, wins: 0, losses: 0, draws: 0 };
+}
+/* Bilans per tryb gry. Partie sprzed v1.6 (bez pola modes) były zwykłe,
+   więc przy pierwszym zapisie ich suma ląduje w koszyku "normal". */
+function ensureOpponentModes(opponent){
+  if (!opponent.modes || typeof opponent.modes !== "object" ||
+      Array.isArray(opponent.modes)){
+    opponent.modes = {
+      normal: { games: statsCount(opponent.games),
+                wins: statsCount(opponent.wins),
+                losses: statsCount(opponent.losses),
+                draws: statsCount(opponent.draws) },
+      turbo: emptyModeStats()
+    };
+  }
+  ["normal", "turbo"].forEach(function(mode){
+    var bucket = opponent.modes[mode];
+    if (!bucket || typeof bucket !== "object" || Array.isArray(bucket))
+      bucket = opponent.modes[mode] = emptyModeStats();
+    bucket.games = statsCount(bucket.games);
+    bucket.wins = statsCount(bucket.wins);
+    bucket.losses = statsCount(bucket.losses);
+    bucket.draws = statsCount(bucket.draws);
+  });
+  return opponent.modes;
+}
+function onlineStatsSummary(ownName, opponentName, opponent, saved, mode){
   if (!opponent) return null;
+  var bucket = mode ? ensureOpponentModes(opponent)[mode] : opponent;
   return {
     ownName: ownName,
     opponentName: opponentName,
-    games: statsCount(opponent.games),
-    wins: statsCount(opponent.wins),
-    losses: statsCount(opponent.losses),
-    draws: statsCount(opponent.draws),
+    mode: mode || null,
+    games: statsCount(bucket.games),
+    wins: statsCount(bucket.wins),
+    losses: statsCount(bucket.losses),
+    draws: statsCount(bucket.draws),
     lastResult: opponent.lastResult || null,
     saved: saved !== false
   };
@@ -2164,20 +2220,24 @@ function recordOnlineResult(result){
   var opponentEntry = getOnlineStatsOpponent(
     profileEntry.profile, opponentName, true);
   var opponent = opponentEntry.opponent;
+  var mode = (G.mode === "turbo" || online.mode === "turbo")
+    ? "turbo" : "normal";
 
   if ((guardId && online.statsRecordedId === guardId) ||
       (guardId && stats.recorded["partia:" + guardId])){
     online.statsRecordedId = guardId;
-    return onlineStatsSummary(ownName, opponentName, opponent, true);
+    return onlineStatsSummary(ownName, opponentName, opponent, true, mode);
   }
   if (!guardId && online.statsRecordedId){
-    return onlineStatsSummary(ownName, opponentName, opponent, true);
+    return onlineStatsSummary(ownName, opponentName, opponent, true, mode);
   }
 
+  var bucket = ensureOpponentModes(opponent)[mode];
   opponent.games++;
-  if (result === "win") opponent.wins++;
-  else if (result === "loss") opponent.losses++;
-  else opponent.draws++;
+  bucket.games++;
+  if (result === "win"){ opponent.wins++; bucket.wins++; }
+  else if (result === "loss"){ opponent.losses++; bucket.losses++; }
+  else { opponent.draws++; bucket.draws++; }
   opponent.lastPlayed = Date.now();
   opponent.lastResult = result;
   profileEntry.profile.lastPlayed = opponent.lastPlayed;
@@ -2196,7 +2256,7 @@ function recordOnlineResult(result){
   }
   online.statsRecordedId = guardId || ("bez-id-" + Date.now());
   return onlineStatsSummary(
-    ownName, opponentName, opponent, saveOnlineStats(stats));
+    ownName, opponentName, opponent, saveOnlineStats(stats), mode);
 }
 function polishCountWord(n, one, few, many){
   if (n === 1) return one;
@@ -2264,10 +2324,12 @@ function renderOnlineStats(preferredName, preferredKey){
 
   var opponents = Object.keys(selected.profile.opponents || {}).map(function(key){
     var raw = selected.profile.opponents[key] || {};
+    var modes = ensureOpponentModes(raw);
     return {
       name: normalizeStatsName(raw.name) || "Przeciwnik",
       games: statsCount(raw.games), wins: statsCount(raw.wins),
       losses: statsCount(raw.losses), draws: statsCount(raw.draws),
+      normal: modes.normal, turbo: modes.turbo,
       lastPlayed: statsCount(raw.lastPlayed),
       lastResult: raw.lastResult || null
     };
@@ -2295,10 +2357,16 @@ function renderOnlineStats(preferredName, preferredKey){
         new Date(opponent.lastPlayed).toLocaleDateString("pl-PL") +
         " (" + onlineStatsResultLabel(opponent.lastResult) + ")"
       : "Ostatnia partia: brak daty";
+    var modeLine = opponent.turbo.games
+      ? '<div class="stats-meta">Zwykła: ' + opponent.normal.wins + '–' +
+        opponent.normal.losses + '–' + opponent.normal.draws +
+        ' · Turbo: ' + opponent.turbo.wins + '–' +
+        opponent.turbo.losses + '–' + opponent.turbo.draws + '</div>'
+      : "";
     return '<div class="stats-row"><div>' +
       '<div class="stats-name">' + esc(selected.name) + ' – ' +
         esc(opponent.name) + '</div>' +
-      '<div class="stats-meta">' + esc(last) + '</div></div>' +
+      '<div class="stats-meta">' + esc(last) + '</div>' + modeLine + '</div>' +
       '<div class="stats-record">' + opponent.wins + '–' + opponent.losses +
         '–' + opponent.draws +
       '<small>' + opponent.games + ' ' +
@@ -2688,8 +2756,12 @@ function renderLobbyBacks(){
   row.innerHTML = html;
 }
 /* ---------- wersja gry i historia zmian ---------- */
-var GAME_VERSION = "1.5";
+var GAME_VERSION = "1.6";
 var CHANGELOG = [
+  { version: "1.6", date: "17 grudnia 2026", changes: [
+    "Tryb Turbo w grze online — szybka partia: stos do zejścia 10 kart zamiast 20 i 12 jokerów zamiast 8. Tryb wybiera osoba zakładająca pokój w oknie zakładania gry, gość widzi go po dołączeniu, a rewanż gra się w tym samym trybie.",
+    "Statystyki online liczą partie Turbo osobno — w bilansie z każdym przeciwnikiem widać podział na grę zwykłą i Turbo."
+  ]},
   { version: "1.5", date: "17 grudnia 2026", changes: [
     "Koszulki kart przeciwnika obrócone w jego stronę — tak jak karta trzymana przez osobę siedzącą naprzeciwko. Dotyczy zdjęć i wzorów."
   ]},
@@ -2713,6 +2785,34 @@ var CHANGELOG = [
     "Pierwsza wersja gry online we dwoje — pokoje z pięcioznakowym kodem, gospodarz trzyma partię na swoim telefonie."
   ]}
 ];
+/* Wybór trybu gry w lobby: zwykła gra albo Turbo. Wybór ma znaczenie
+   przy zakładaniu pokoju (gospodarz ustala tryb partii) i zapisuje się
+   na telefonie, jak koszulka kart. */
+var MODE_STORAGE_KEY = "stosy-online-tryb-v1";
+var lobbyMode = "normal";
+try {
+  if (window.localStorage.getItem(MODE_STORAGE_KEY) === "turbo")
+    lobbyMode = "turbo";
+} catch (e) { /* brak localStorage — zostaje zwykła gra */ }
+function renderLobbyMode(){
+  var row = $("lobby-mode-row");
+  if (!row) return;
+  var btns = row.querySelectorAll("[data-online-mode]");
+  for (var i = 0; i < btns.length; i++)
+    btns[i].setAttribute("aria-pressed",
+      String(btns[i].getAttribute("data-online-mode") === lobbyMode));
+}
+function applyLobbyMode(mode){
+  lobbyMode = mode === "turbo" ? "turbo" : "normal";
+  try { window.localStorage.setItem(MODE_STORAGE_KEY, lobbyMode); }
+  catch (e) { /* zapis niedostępny — wybór działa do odświeżenia */ }
+  renderLobbyMode();
+}
+function onlineModeLabel(mode){
+  return mode === "turbo"
+    ? "Turbo — stosy po 10 kart, 12 jokerów"
+    : "zwykła gra — stosy po 20 kart, 8 jokerów";
+}
 function renderChangelog(){
   var label = $("lobby-version-label");
   if (label) label.textContent = "Stosy online v" + GAME_VERSION;
@@ -3740,7 +3840,8 @@ function endGame(){
     } else if (G.winner === online.seat){
       onlineResult = "win";
       emoji = "🏆"; title = "Wygrana!";
-      text = "Zszedłeś ze wszystkich 20 kart w " + G.turnCount + " turach. Graczowi " +
+      text = "Zszedłeś ze wszystkich " + (G.mode === "turbo" ? 10 : 20) +
+        " kart w " + G.turnCount + " turach. Graczowi " +
         oppName + " zostało " + oppStock + " kart w stosie.";
       cardSound("win");
     } else {
@@ -3804,7 +3905,8 @@ function endGame(){
   $("end-text").textContent = text;
   $("btn-end-stats").hidden = !isOnline();
   if (onlineStatsSummary){
-    $("end-stats").textContent = "Statystyki online: " +
+    $("end-stats").textContent = "Statystyki online" +
+      (onlineStatsSummary.mode === "turbo" ? " (Turbo)" : "") + ": " +
       onlineStatsSummary.ownName + " – " + onlineStatsSummary.opponentName +
       ": " + onlineStatsRecordText(onlineStatsSummary) + ".";
     $("end-stats").hidden = false;
@@ -3886,6 +3988,7 @@ function openOnlineLobby(){
   }
   online.prevMode = gameMode;
   onlineLobbyError("");
+  renderLobbyMode();
   $("online-lobby-main").hidden = false;
   $("online-wait").hidden = true;
   $("online-name").value = online.name || "";
@@ -3919,6 +4022,7 @@ function startOnlineCreate(){
   if (!name) return;
   ensureMqttLib().then(function(){
     online.role = "host"; online.seat = 0;
+    online.mode = lobbyMode;
     online.names = [name, ""];
     online.code = onlineRandomCode();
     online.started = false; online.waiting = true; online.joining = false;
@@ -3930,6 +4034,7 @@ function startOnlineCreate(){
       "Czekam na drugą osobę…",
       "Trzymaj grę otwartą i nie odświeżaj strony — partia będzie trzymać się na Twoim telefonie.",
       true);
+    $("online-wait-mode").textContent = "Tryb gry: " + onlineModeLabel(online.mode) + ".";
     connectOnline();
     updateWakeLock();
   }).catch(function(){
@@ -3946,6 +4051,7 @@ function startOnlineJoin(){
   }
   ensureMqttLib().then(function(){
     online.role = "guest"; online.seat = 1;
+    online.mode = "normal";   // prawdziwy tryb przyjdzie ze stanem od gospodarza
     online.names = ["", name];
     online.code = code;
     online.guestId = onlineRandomId("g");
@@ -3956,6 +4062,8 @@ function startOnlineJoin(){
       "Czekam na gospodarza partii…",
       "Nie odświeżaj strony w trakcie partii — po odświeżeniu trzeba dołączyć jeszcze raz tym samym kodem.",
       false);
+    $("online-wait-mode").textContent =
+      "Tryb gry ustala gospodarz pokoju — zobaczysz go po dołączeniu.";
     connectOnline();
     updateWakeLock();
     clearInterval(online.joinTimer);
@@ -4116,7 +4224,8 @@ function broadcastOnline(event, extra){
   if (online.role !== "host" || !G) return;
   online.seq++;
   var msg = { t: "state", to: online.guestSeatId, seq: online.seq,
-              names: online.names, state: maskStateFor(G, 1),
+              names: online.names, mode: online.mode,
+              state: maskStateFor(G, 1),
               event: event || null };
   if (extra) for (var k in extra) msg[k] = extra[k];
   online.lastStateMsg = msg;
@@ -4159,7 +4268,7 @@ function dealOnline(starter){
   currentGameId = makeGameId();
   resultRecorded = false;
   startGameClock();
-  G = newGame();
+  G = newGame(null, online.mode);
   G.starter = starter;
   G.turn = starter;
   G.turnInfo = { player: starter, batchSize: 5, handPlayedToCenter: 0, usedColumn: false };
@@ -4171,15 +4280,18 @@ function dealOnline(starter){
   markNewlyDrawn(G.players[0].hand.slice());
   $("end-overlay").hidden = true;
   closeOnlineLobby();
-  addLog("Nowa partia online — stosy i kolumny wyłożone, karty rozdane. Zaczyna " +
+  addLog("Nowa partia online (" + onlineModeLabel(online.mode) +
+         ") — stosy i kolumny wyłożone, karty rozdane. Zaczyna " +
          esc(whoName(starter)) + ".");
   setStatus(starter === online.seat
       ? "Partia z graczem " + whoName(1) + " — zaczynasz Ty."
       : "Partia z graczem " + whoName(1) + " — zaczyna " + whoName(starter) + ".",
-    "Kolumny są już wyłożone, a Ty masz 5 kart na ręce. Ruchy widać na żywo po obu stronach stołu.", true);
+    "Tryb gry: " + onlineModeLabel(online.mode) +
+    ". Kolumny są już wyłożone, a Ty masz 5 kart na ręce. Ruchy widać na żywo po obu stronach stołu.", true);
   cardSound("draw");
   broadcastOnline({ kind: "new", by: starter,
-                    desc: "Nowa partia. Zaczyna " + whoName(starter) + "." });
+                    desc: "Nowa partia (" + onlineModeLabel(online.mode) +
+                          "). Zaczyna " + whoName(starter) + "." });
   updateModeMenu();
   render();
 }
@@ -4441,6 +4553,8 @@ function guestHandleOnline(msg){
     var before = (!first && !isNew && G) ? handIdSet(online.seat) : null;
     online.names = msg.names || online.names;
     G = msg.state;
+    online.mode = msg.mode === "turbo" || G.mode === "turbo"
+      ? "turbo" : "normal";
     gameMode = "online";
     online.started = true; online.joining = false;
     updateWakeLock();
@@ -4476,8 +4590,9 @@ function guestHandleOnline(msg){
       cardSound("draw");
       applyOnlineEventUI(null, null, true);
       setStatus("Dołączasz do partii gracza " + whoName(0) + ".",
-        G.turn === online.seat ? "Zaczynasz Ty — masz 5 kart na ręce, kolumny są wyłożone."
-                               : "Zaczyna " + whoName(0) + ". Twoje karty czekają na dole stołu.", true);
+        "Tryb gry: " + onlineModeLabel(online.mode) + ". " +
+        (G.turn === online.seat ? "Zaczynasz Ty — masz 5 kart na ręce, kolumny są wyłożone."
+                               : "Zaczyna " + whoName(0) + ". Twoje karty czekają na dole stołu."), true);
       render();
       return;
     }
@@ -4491,6 +4606,12 @@ function initOnlineLobby(){
   $("btn-online-join").addEventListener("click", startOnlineJoin);
   $("btn-online-cancel").addEventListener("click", closeOnlineLobby);
   $("btn-online-stats").addEventListener("click", openOnlineStats);
+  $("lobby-mode-row").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-online-mode]");
+    if (!btn) return;
+    applyLobbyMode(btn.getAttribute("data-online-mode"));
+    cardSound("pick");
+  });
   $("lobby-backs-row").addEventListener("click", function(e){
     var tile = e.target.closest("[data-lobby-back]");
     if (!tile) return;
