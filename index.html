@@ -692,6 +692,9 @@ body {
   .online-divider{display:flex;align-items:center;gap:12px;margin:20px 0 2px;color:#5a6d5e;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.08em;}
   .online-divider::before,.online-divider::after{content:"";flex:1;height:1px;background:rgba(38,64,48,.2);}
   .online-error{color:#c0272d;font-weight:700;line-height:1.45;margin:12px 0 0;}
+  .online-saved{margin:16px 0 4px;padding:14px;border:2px solid rgba(30,125,70,.45);border-radius:16px;background:rgba(30,125,70,.08);}
+  .online-saved h3{margin:0 0 6px;font-size:17px;}
+  .online-saved p{margin:0;line-height:1.5;color:#405448;font-weight:600;}
   .online-code{text-align:center;font-size:clamp(52px,16vw,76px);font-weight:900;letter-spacing:.16em;line-height:1.05;margin:8px 0 2px;}
   .online-note{text-align:center;color:#5a6d5e;font-weight:600;line-height:1.55;}
   .online-conn{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;color:#5a6d5e;font-weight:800;font-size:13.5px;margin:12px 0 0;min-height:20px;}
@@ -756,6 +759,9 @@ body {
       <button class="ctl" id="btn-rules" type="button" aria-label="Zasady gry" title="Zasady gry">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
       </button>
+      <button class="ctl" id="btn-changelog-top" type="button" aria-label="Historia zmian" title="Historia zmian">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      </button>
       <button class="ctl primary" id="btn-end-turn" type="button" aria-label="Zakończ turę" title="Zakończ turę" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg>
       </button>
@@ -802,6 +808,12 @@ body {
           <button type="button" class="lobby-mode-btn" data-online-mode="turbo" aria-pressed="false">Turbo<small>stos 10 kart · 12 jokerów</small></button>
         </div>
         <p class="lobby-mode-note">Tryb wybiera osoba zakładająca pokój — gość zobaczy go po dołączeniu do partii. Rewanż gra się w tym samym trybie.</p>
+      </div>
+      <div class="online-saved" id="online-saved" hidden>
+        <h3>Zapisana partia online</h3>
+        <p id="online-saved-text"></p>
+        <button type="button" class="ctl primary online-big" id="btn-online-restore">Przywróć partię</button>
+        <button type="button" class="ctl online-big" id="btn-online-delete-save">Usuń zapis</button>
       </div>
       <button type="button" class="ctl primary online-big" id="btn-online-create">Utwórz pokój</button>
       <div class="online-divider">albo dołącz</div>
@@ -890,7 +902,7 @@ body {
       <li>Karty na środek możesz kłaść z ręki, ze swojego stosu 20 kart oraz z wierzchu swoich kolumn — tyle, ile się da, ale żaden taki ruch nie jest obowiązkowy.</li>
       <li><b>Joker zastępuje każdą kartę oprócz asa</b> — nie może otworzyć stosu, ale może zastąpić dwójkę, trójkę … aż do króla. Po położeniu na stosie joker <b>zamienia się w kartę, którą zastępuje</b> — np. położony na dziesiątkę pokazuje się jako walet, tylko <b>szary i z gwiazdką ★</b>, żeby było widać, że to joker.</li>
       <li>Ruchy na środek <b>nie są obowiązkowe</b> — asa możesz wyłożyć, jeśli go masz, ale nie musisz.</li>
-      <li><b>Wszystkie cztery kolumny muszą być wypełnione, zanim zakończysz turę.</b> Jeśli wyłożysz na środek ostatnią kartę z którejś kolumny, pustą kolumnę musisz uzupełnić kartą z ręki — ale <b>w dowolnym momencie tury</b>, niekoniecznie od razu. Możesz najpierw grać dalej na środek i uzupełnić ją dopiero pod koniec. Uzupełnienie <b>nie kończy tury</b> — na koniec musisz dodatkowo położyć jeszcze jedną kartę z ręki na kolumnę.</li>
+      <li><b>Na koniec tury wszystkie cztery kolumny muszą być wypełnione i musi leżeć karta kończąca — kolejność jest dowolna.</b> Jeśli wyłożysz na środek ostatnią kartę z którejś kolumny, pustą kolumnę musisz uzupełnić kartą z ręki — ale <b>w dowolnym momencie tury</b>, niekoniecznie od razu. Możesz najpierw grać dalej na środek, możesz też najpierw położyć kartę kończącą na inną kolumnę, a pustą uzupełnić dopiero potem. Uzupełnienie samo <b>nie kończy tury</b>; tura kończy się sama, gdy karta kończąca leży i wszystkie cztery kolumny są pełne.</li>
       <li>Tura kończy się położeniem <b>dowolnej karty z ręki</b> na <b>dowolną ze swoich czterech kolumn</b>. Karta, na którą położyłeś, zostaje widoczna pod spodem w kaskadzie. Kolory nie mają znaczenia, a zakładanie kolumn jest całkowicie dowolne — nie trzeba zachowywać żadnej kolejności ani układu.</li>
     </ul>
     <h3>Strategia komputera</h3>
@@ -906,7 +918,7 @@ body {
     <h3>Gra z drugą osobą</h3>
     <p>W menu trybów (ikona słupków u góry) są dwa tryby dla dwóch żywych osób. <b>„Gracz na gracz”</b> to gra na <b>jednym telefonie</b>: gracz, który ma ruch, widzi swoje karty na dole stołu, a ręka przeciwnika u góry jest zakryta. Po zakończeniu ruchu karty grającego zakrywają się, a karty przeciwnika <b>nie odkrywają się same</b> — dopiero gdy telefon trafi do drugiej osoby i <b>dotknie ona swoich zakrytych kart</b>, karty się pokazują i zaczyna się jej ruch. Dzięki temu kończący ruch nie zobaczy kart przeciwnika.</p>
     <p><b>„Online we dwoje”</b> to wspólna partia na <b>dwóch telefonach</b>. Jedna osoba wybiera ten tryb, wpisuje imię i dotyka <b>„Utwórz pokój”</b> — dostaje <b>pięcioznakowy kod</b>. Wysyła drugiej osobie <b>link do tej strony</b> i podaje jej kod. Druga osoba otwiera link u siebie, wybiera „Online we dwoje”, wpisuje imię i kod w <b>„Dołącz do pokoju”</b> — karty rozdają się same, zaczyna gospodarz pokoju i gracie przy wspólnym stole: każdy widzi tylko swoje karty, ręka przeciwnika jest zakryta, a ruchy widać na żywo po obu stronach. Zielona kropka przy imieniu przeciwnika pokazuje, czy ma grę otwartą.</p>
-    <p>Partię trzyma telefon <b>gospodarza</b> (osoby, która utworzyła pokój), więc gospodarz musi mieć grę otwartą przez całą rozgrywkę. <b>Gość nie może odświeżyć strony w trakcie partii</b> — po odświeżeniu trzeba dołączyć jeszcze raz tym samym kodem. Po partii przycisk <b>„Zagraj jeszcze raz”</b> (albo plus u góry) rozdaje karty od nowa tym samym dwóm osobom — zaczyna ten, kto nie zaczynał poprzedniej partii. Wyjście z gry online to wybór innego trybu w menu słupków. Przy zakładaniu pokoju gospodarz wybiera też <b>tryb gry</b>: <b>zwykłą grę</b> (stos 20 kart, 8 jokerów) albo <b>Turbo</b> — szybką partię ze <b>stosem 10 kart i 12 jokerami</b>. Gość widzi wybrany tryb po dołączeniu do partii, a rewanż gra się w tym samym trybie. Statystyki online liczą partie Turbo osobno.</p>
+    <p>Partię trzyma telefon <b>gospodarza</b> (osoby, która utworzyła pokój). Gospodarz nie musi już trzymać gry otwartej bez przerwy: po każdym ruchu partia <b>zapisuje się automatycznie na jego telefonie</b>. Po zamknięciu lub odświeżeniu strony i ponownym wejściu karty leżą na stole tak jak przed wyjściem, a pokój otwiera się ponownie <b>tym samym kodem</b> — gość dołącza jeszcze raz tym samym kodem i gracie dalej z tego samego układu. Zapis znika po zakończeniu partii albo gdy gospodarz świadomie wyjdzie z gry online, wybierając inny tryb. <b>Gość po odświeżeniu strony</b> też dołącza jeszcze raz tym samym kodem. Po partii przycisk <b>„Zagraj jeszcze raz”</b> (albo plus u góry) rozdaje karty od nowa tym samym dwóm osobom — zaczyna ten, kto nie zaczynał poprzedniej partii. Wyjście z gry online to wybór innego trybu w menu słupków. Przy zakładaniu pokoju gospodarz wybiera też <b>tryb gry</b>: <b>zwykłą grę</b> (stos 20 kart, 8 jokerów) albo <b>Turbo</b> — szybką partię ze <b>stosem 10 kart i 12 jokerami</b>. Gość widzi wybrany tryb po dołączeniu do partii, a rewanż gra się w tym samym trybie. Statystyki online liczą partie Turbo osobno.</p>
     <h3>Obsługa</h3>
     <p>Dotknij kartę, a potem miejsce, na które ma trafić. Podświetlone miejsca to dozwolone ruchy. Podwójne dotknięcie karty wykłada ją na środek automatycznie, jeśli to możliwe. <b>Nowo dobrane karty mają subtelną pomarańczową obwódkę, która przez 3 sekundy stopniowo gaśnie</b>, żeby było widać, które właśnie doszły. Zielona obwódka oznacza kartę, którą możesz od razu położyć na środek, a musztardowa — wybraną kartę i miejsca, na które możesz ją położyć. W lewym górnym rogu wskaźniki graczy stoją <b>pionowo, jeden pod drugim</b> (G1 nad G2, pod nimi numer tury), a ich dotknięcie otwiera wybór koloru każdego gracza. Ikony u góry, od lewej: słupki — tryb gry (po dotknięciu wybierasz: łatwy, neutralny, trudny, gracz na gracz albo online we dwoje), karta — wygląd kart (dotychczasowe albo klasyczne z dużymi indeksami) i galeria koszulek, obrazek — galeria teł stołu (jednolity, ciemny drewniany stół z widocznym usłojeniem, obrus, sukno, jasna zieleń i tło losowe; tam też włączysz lub ukryjesz podświetlenie kolumn, czyli prostokąty pod kolumnami), strzałka — cofnij, nuta — dźwięk, „i” — zasady, plus — nowa gra (gra najpierw zapyta, czy na pewno).</p>
     <p>To pierwsza wersja mechaniki — jeśli u Ciebie grało się w coś inaczej (liczba kart, dobieranie, rola jokera), powiedz, a dopracujemy zasady.</p>
@@ -1173,7 +1185,7 @@ function drawFiveMidTurn(state, playerIdx){
    rękę do pięciu. W trakcie tury ręki się nie uzupełnia. */
 function startTurn(state, playerIdx){
   state.turn = playerIdx;
-  state.turnInfo = { player: playerIdx, batchSize: 0, handPlayedToCenter: 0, usedColumn: false };
+  state.turnInfo = { player: playerIdx, batchSize: 0, handPlayedToCenter: 0, usedColumn: false, endingPlaced: false };
   var d = drawUpToFive(state, playerIdx);
   state.turnInfo.batchSize = state.players[playerIdx].hand.length;
   return d;
@@ -1184,8 +1196,11 @@ function ensureTurnInfo(state, playerIdx){
       player: playerIdx,
       batchSize: state.players[playerIdx].hand.length,
       handPlayedToCenter: 0,
-      usedColumn: false
+      usedColumn: false,
+      endingPlaced: false
     };
+  if (state.turnInfo.endingPlaced === undefined)
+    state.turnInfo.endingPlaced = false;
   return state.turnInfo;
 }
 /* Cztery kolumny muszą być wypełnione, zanim gracz zakończy turę.
@@ -1201,6 +1216,17 @@ function emptyColumns(state, playerIdx){
 function pendingColumn(state, playerIdx){
   var empty = emptyColumns(state, playerIdx);
   return empty.length ? empty[0] : null;
+}
+/* Koniec tury w dowolnej kolejności (jak w Stosy VR, 23.12.2026):
+   karta kończąca może leżeć na kolumnie, zanim pusta kolumna zostanie
+   uzupełniona. Tura kończy się dopiero, gdy oba warunki są spełnione:
+   karta kończąca położona ORAZ wszystkie cztery kolumny wypełnione. */
+function endingPlaced(state, playerIdx){
+  return !!(state.turnInfo && state.turnInfo.player === playerIdx &&
+            state.turnInfo.endingPlaced);
+}
+function markEndingPlaced(state, playerIdx){
+  ensureTurnInfo(state, playerIdx).endingPlaced = true;
 }
 /* Awaryjnie: gdy przy kończeniu tury ręka jest pusta, a kolumna nadal
    czeka na uzupełnienie, nie ma karty z ręki — wtedy kolumnę uzupełnia
@@ -1327,6 +1353,8 @@ function onlineApplyMove(state, seat, move){
   function validPile(i){ return i === 0 || i === 1 || i === 2 || i === 3; }
 
   if (move.type === "play"){
+    if (endingPlaced(state, seat))
+      return { error: "Karta kończąca już leży — uzupełnij jeszcze pustą kolumnę, a tura skończy się sama." };
     if (!validPile(move.pile)) return { error: "Nie ma takiego stosu." };
     var card = null;
     if (move.source === "stock") card = topOf(p.stock);
@@ -1351,20 +1379,49 @@ function onlineApplyMove(state, seat, move){
     if (!validPile(move.pile)) return { error: "Nie ma takiej kolumny." };
     if (!p.hand[move.handIdx]) return { error: "Tej karty już nie ma na ręce." };
     if (!p.discards[move.pile].length){
-      // Karta z ręki na pustą kolumnę to uzupełnienie — nie kończy tury.
+      // Karta z ręki na pustą kolumnę to uzupełnienie — nie kończy tury,
+      // chyba że karta kończąca już leży i to była ostatnia pusta kolumna.
       var r = executeColumnRefill(state, seat, move.handIdx, move.pile);
       result.card = r.card; result.cardId = r.card.id;
       result.kind = "soft"; result.refill = true;
+      if (endingPlaced(state, seat)){
+        if (pendingColumn(state, seat) !== null && p.hand.length === 0){
+          var restR = emptyColumns(state, seat);
+          for (var ri = 0; ri < restR.length; ri++){
+            var fillR = executeColumnRefillFromDeck(state, seat, restR[ri]);
+            if (!fillR) break;
+            result.fills.push({ pile: restR[ri], card: fillR.card });
+            if (fillR.reshuffled) result.reshuffled = true;
+          }
+        }
+        if (pendingColumn(state, seat) === null) onlineSwitchTurn(state, result);
+      }
       return result;
     }
-    if (pendingColumn(state, seat) !== null)
-      return { error: "Nie możesz jeszcze zakończyć tury — najpierw uzupełnij pustą kolumnę kartą z ręki." };
+    if (endingPlaced(state, seat))
+      return { error: "Karta kończąca już leży — uzupełnij jeszcze pustą kolumnę, a tura skończy się sama." };
+    // Kolejność dowolna: karta kończąca może leżeć, zanim pusta
+    // kolumna zostanie uzupełniona. Tura kończy się, gdy oba
+    // warunki są spełnione.
     result.card = executeDiscard(state, seat, move.handIdx, move.pile);
+    markEndingPlaced(state, seat);
     result.cardId = result.card.id; result.kind = "soft";
-    onlineSwitchTurn(state, result);
+    if (pendingColumn(state, seat) !== null && p.hand.length === 0){
+      var restD = emptyColumns(state, seat);
+      for (var di = 0; di < restD.length; di++){
+        var fillD = executeColumnRefillFromDeck(state, seat, restD[di]);
+        if (!fillD) break;
+        result.fills.push({ pile: restD[di], card: fillD.card });
+        if (fillD.reshuffled) result.reshuffled = true;
+      }
+    }
+    if (pendingColumn(state, seat) === null) onlineSwitchTurn(state, result);
+    else result.endingPlaced = true;
     return result;
   }
   if (move.type === "draw"){
+    if (endingPlaced(state, seat))
+      return { error: "Karta kończąca już leży — uzupełnij jeszcze pustą kolumnę, a tura skończy się sama." };
     if (!canDrawMidTurn(state, seat))
       return { error: p.hand.length
         ? "Dobierzesz pięć kart, gdy wyłożysz wszystkie karty z ręki i nie zakończysz jeszcze tury."
@@ -2756,8 +2813,17 @@ function renderLobbyBacks(){
   row.innerHTML = html;
 }
 /* ---------- wersja gry i historia zmian ---------- */
-var GAME_VERSION = "1.6";
+var GAME_VERSION = "1.8";
 var CHANGELOG = [
+  { version: "1.8", date: "23 grudnia 2026", changes: [
+    "Koniec tury w dowolnej kolejności, jak w Stosy VR: kartę kończącą możesz położyć na kolumnę także wtedy, gdy inna kolumna jest jeszcze pusta. Tura kończy się sama, gdy karta kończąca leży i wszystkie cztery kolumny są wypełnione — nie trzeba już najpierw uzupełniać pustej kolumny.",
+    "Zapis partii online u gospodarza działa także po wyjściu z gry: po każdym ruchu partia zapisuje się automatycznie na telefonie osoby, która utworzyła pokój. Po zamknięciu strony i ponownym wejściu karty leżą tak jak przed wyjściem, pokój otwiera się tym samym kodem, a druga osoba dołącza tym samym kodem i gracie dalej z tego samego układu.",
+    "Mała zakładka „Historia zmian” w górnym pasku stołu, obok zasad gry — nie trzeba już wchodzić do lobby online, żeby zobaczyć, co zmieniło się w kolejnych wersjach."
+  ]},
+  { version: "1.7", date: "23 grudnia 2026", changes: [
+    "Zapis partii online u gospodarza — po każdym ruchu gra zapisuje się automatycznie na telefonie osoby, która utworzyła pokój. Po zamknięciu lub odświeżeniu strony i ponownym wejściu karty leżą na stole tak jak przed wyjściem, pokój otwiera się tym samym kodem, a druga osoba dołącza tym samym kodem i partia toczy się dalej z tego samego układu.",
+    "W lobby online jest też przycisk „Przywróć partię” dla zapisanej gry oraz możliwość usunięcia zapisu. Zapis znika po zakończeniu partii albo po świadomym wyjściu gospodarza do innego trybu gry."
+  ]},
   { version: "1.6", date: "17 grudnia 2026", changes: [
     "Tryb Turbo w grze online — szybka partia: stos do zejścia 10 kart zamiast 20 i 12 jokerów zamiast 8. Tryb wybiera osoba zakładająca pokój w oknie zakładania gry, gość widzi go po dołączeniu, a rewanż gra się w tym samym trybie.",
     "Statystyki online liczą partie Turbo osobno — w bilansie z każdym przeciwnikiem widać podział na grę zwykłą i Turbo."
@@ -3495,6 +3561,13 @@ function playerPlay(pileIdx){
     return;
   }
   var idx = activeIdx();
+  if (endingPlaced(G, idx)){
+    cardSound("invalid");
+    setStatus("Karta kończąca już leży — uzupełnij jeszcze: " + emptyColsLabel(idx) + ".",
+              "Na środek nie grasz już w tej turze. Gdy wszystkie kolumny będą wypełnione, tura skończy się sama.");
+    render();
+    return;
+  }
   undoStack.push(cloneState(G));
   var ev = executePlay(G, idx, selected.source, selected.sourceIdx, pileIdx);
   setFx(ev.card.id);
@@ -3528,6 +3601,7 @@ function playerDraw(){
   if (isOnline()){ onlineLocalMove({ type: "draw" }); return; }
   var idx = activeIdx();
   if (G.phase !== "player" || !canDrawMidTurn(G, idx)) return;
+  if (endingPlaced(G, idx)) return;
   undoStack.push(cloneState(G));
   var beforeDraw = handIdSet(idx);
   var d = drawFiveMidTurn(G, idx);
@@ -3563,9 +3637,40 @@ function playerColumnRefill(pileIdx){
          ". To nie koniec tury.");
   cardSound("soft");
   var pending = pendingColumn(G, idx);
+  if (endingPlaced(G, idx) && pending === null){
+    undoStack = [];
+    addLog(whoName(idx) + ": wszystkie kolumny wypełnione, karta kończąca leży. Koniec tury.");
+    clearNewlyDrawn();
+    if (isPvP()) beginHandover(1 - idx); else beginCpuTurn();
+    return;
+  }
+  if (endingPlaced(G, idx) && r.handEmpty){
+    // Ręka pusta, karta kończąca leży — resztę pustych kolumn
+    // uzupełnia talia i tura się kończy.
+    var rest = emptyColumns(G, idx);
+    for (var fi = 0; fi < rest.length; fi++){
+      var fill = executeColumnRefillFromDeck(G, idx, rest[fi]);
+      if (!fill) break;
+      setFx(fill.card.id);
+      addLog(whoName(idx) + ": pustą kolumnę " + (rest[fi] + 1) + " uzupełniono kartą " +
+             esc(cardName(fill.card)) + " z talii, bo ręka była pusta.");
+    }
+    if (pendingColumn(G, idx) === null){
+      undoStack = [];
+      addLog(whoName(idx) + ": koniec tury.");
+      clearNewlyDrawn();
+      if (isPvP()) beginHandover(1 - idx); else beginCpuTurn();
+      return;
+    }
+    pending = pendingColumn(G, idx);
+  }
   if (pending !== null){
-    setStatus("Do uzupełnienia przed końcem tury: " + emptyColsLabel(idx) + ".",
-              r.handEmpty
+    setStatus(endingPlaced(G, idx)
+                ? "Karta kończąca już leży — uzupełnij jeszcze: " + emptyColsLabel(idx) + "."
+                : "Do uzupełnienia przed końcem tury: " + emptyColsLabel(idx) + ".",
+              endingPlaced(G, idx)
+                ? "Uzupełnij pustą kolumnę kartą z ręki, a tura skończy się sama. Na środek nie grasz już w tej turze."
+                : r.handEmpty
                 ? (canDrawMidTurn(G, idx)
                     ? "Ręka jest pusta — dotknij talii na środku stołu, żeby dobrać pięć kart, albo graj dalej ze stosu i kolumn."
                     : "Ręka jest pusta i nie ma kart do dobrania — możesz jeszcze grać ze stosu i kolumn, a przy zakończeniu tury przyciskiem pusta kolumna zostanie uzupełniona kartą z talii.")
@@ -3585,13 +3690,14 @@ function playerColumnRefill(pileIdx){
 function playerDiscard(pileIdx){
   var idx = activeIdx();
   // Karta z ręki na pustą kolumnę to uzupełnienie (nie kończy tury).
-  // Na niepustą kolumnę karta kończy turę — ale tylko, gdy wszystkie
-  // kolumny są już wypełnione.
+  // Na niepustą kolumnę to karta kończąca — kolejność dowolna: może
+  // leżeć, zanim pusta kolumna zostanie uzupełniona. Tura kończy się,
+  // gdy karta kończąca leży ORAZ wszystkie cztery kolumny są pełne.
   if (!G.players[idx].discards[pileIdx].length){ playerColumnRefill(pileIdx); return; }
-  if (pendingColumn(G, idx) !== null){
+  if (endingPlaced(G, idx)){
     cardSound("invalid");
-    setStatus("Nie możesz jeszcze zakończyć tury — do uzupełnienia: " + emptyColsLabel(idx) + ".",
-              "Pustą kolumnę uzupełnij kartą z ręki w dowolnym momencie, ale przed zakończeniem tury. Na środek możesz grać dalej.");
+    setStatus("Karta kończąca już leży — uzupełnij jeszcze: " + emptyColsLabel(idx) + ".",
+              "Drugiej karty kończącej nie trzeba. Uzupełnij pustą kolumnę kartą z ręki, a tura skończy się sama.");
     render();
     return;
   }
@@ -3600,14 +3706,36 @@ function playerDiscard(pileIdx){
     return;
   }
   if (!isPvP()) observePlayerDiscard(G, selected.sourceIdx, pileIdx);
+  undoStack.push(cloneState(G));
   var card = executeDiscard(G, idx, selected.sourceIdx, pileIdx);
+  markEndingPlaced(G, idx);
   setFx(card.id);
   selected = null;
-  undoStack = [];
-  addLog(whoName(idx) + ": " + esc(cardName(card)) + " na kolumnę " + (pileIdx + 1) + ". Koniec tury.");
   cardSound("soft");
-  clearNewlyDrawn();
-  if (isPvP()) beginHandover(1 - idx); else beginCpuTurn();
+  var pending = pendingColumn(G, idx);
+  if (pending !== null && G.players[idx].hand.length === 0){
+    var rest = emptyColumns(G, idx);
+    for (var fi = 0; fi < rest.length; fi++){
+      var fill = executeColumnRefillFromDeck(G, idx, rest[fi]);
+      if (!fill) break;
+      setFx(fill.card.id);
+      addLog(whoName(idx) + ": pustą kolumnę " + (rest[fi] + 1) + " uzupełniono kartą " +
+             esc(cardName(fill.card)) + " z talii, bo ręka była pusta.");
+    }
+    pending = pendingColumn(G, idx);
+  }
+  if (pending === null){
+    undoStack = [];
+    addLog(whoName(idx) + ": " + esc(cardName(card)) + " na kolumnę " + (pileIdx + 1) + ". Koniec tury.");
+    clearNewlyDrawn();
+    if (isPvP()) beginHandover(1 - idx); else beginCpuTurn();
+    return;
+  }
+  addLog(whoName(idx) + ": " + esc(cardName(card)) + " na kolumnę " + (pileIdx + 1) +
+         " — karta kończąca położona, do uzupełnienia: " + emptyColsLabel(idx) + ".");
+  setStatus("Karta kończąca położona — uzupełnij jeszcze: " + emptyColsLabel(idx) + ".",
+            "Połóż kartę z ręki na pustą kolumnę, a tura skończy się sama. Na środek nie grasz już w tej turze.");
+  render();
 }
 
 /* Tryb gracz na gracz: po skończonym ruchu karty grającego są zakryte,
@@ -3815,6 +3943,7 @@ function beginPlayerTurn(){
 
 function endGame(){
   G.phase = "over";
+  if (isOnline() && online.role === "host") clearOnlineHostSave();
   pauseGameClock();
   var durationSeconds = gameDurationSeconds();
   selected = null;
@@ -3983,15 +4112,23 @@ function openOnlineLobby(){
   if (isOnline()){
     setStatus("Gra online — kod pokoju " + online.code + ".",
       "Gracie z graczem " + whoName(1 - online.seat) + ". Aby wyjść, wybierz inny tryb gry.", true);
+    if (online.role === "host" && online.started && !online.client)
+      ensureMqttLib().then(function(){
+        if (online.role === "host" && online.started && !online.client)
+          connectOnline();
+      }).catch(function(){ /* status wyżej już mówi, co zrobić */ });
     render();
     return;
   }
   online.prevMode = gameMode;
   onlineLobbyError("");
   renderLobbyMode();
+  renderOnlineSaved();
   $("online-lobby-main").hidden = false;
   $("online-wait").hidden = true;
-  $("online-name").value = online.name || "";
+  var savedForName = loadOnlineHostSave();
+  $("online-name").value = online.name ||
+    (savedForName ? savedForName.names[0] : "");
   $("online-overlay").hidden = false;
 }
 function closeOnlineLobby(){ $("online-overlay").hidden = true; }
@@ -4017,6 +4154,187 @@ function readOnlineName(){
   onlineLobbyError("");
   return name;
 }
+
+/* ---------- zapis partii online u gospodarza ----------
+   Gospodarz trzyma pełny stan partii, więc tylko on może ją zapisać.
+   Zapisujemy go automatycznie po rozdaniu i po każdym ruchu (w
+   broadcastOnline) oraz przy chowaniu/zamykaniu strony. Po ponownym
+   wejściu na stronę stół wraca dokładnie taki, jaki był przed
+   wyjściem, a pokój otwiera się tym samym kodem — gość dołącza tym
+   samym kodem i dostaje aktualny układ kart. Zapis żyje tylko na
+   telefonie gospodarza (localStorage tej strony) i znika po końcu
+   partii albo po świadomym wyjściu gospodarza do innego trybu. */
+var ONLINE_HOST_SAVE_KEY = "stosy-online-gospodarz-v1";
+var ONLINE_HOST_SAVE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+function onlineSaveClockMs(){
+  return gameClockElapsedMs +
+    (gameClockRunning && gameClockStartedAt ? Date.now() - gameClockStartedAt : 0);
+}
+function saveOnlineHostGame(){
+  if (online.role !== "host" || !online.started || !G || G.phase === "over")
+    return false;
+  try {
+    var stateCopy = JSON.parse(JSON.stringify(G, function(k, v){
+      return k === "_rng" ? undefined : v;
+    }));
+    if (Array.isArray(stateCopy.log) && stateCopy.log.length > 50)
+      stateCopy.log = stateCopy.log.slice(-50);
+    window.localStorage.setItem(ONLINE_HOST_SAVE_KEY, JSON.stringify({
+      version: 1,
+      savedAt: Date.now(),
+      code: online.code,
+      mode: online.mode,
+      names: online.names.slice(),
+      starter: online.starter,
+      seq: online.seq,
+      guestSeatId: online.guestSeatId,
+      processed: Object.keys(online.processed || {}).slice(-200),
+      currentGameId: currentGameId || G.onlineGameId || null,
+      clockElapsedMs: onlineSaveClockMs(),
+      state: stateCopy
+    }));
+    return true;
+  } catch (e){ return false; }
+}
+function clearOnlineHostSave(){
+  try { window.localStorage.removeItem(ONLINE_HOST_SAVE_KEY); }
+  catch (e){ /* brak localStorage — nie ma czego usuwać */ }
+  renderOnlineSaved();
+}
+function validSavedCard(card, seen){
+  if (!card || typeof card !== "object") return false;
+  if (!Number.isInteger(card.id) || card.id < 0 || seen[card.id]) return false;
+  seen[card.id] = true;
+  if (card.joker) return card.rank === 0 && card.suit === -1;
+  return Number.isInteger(card.rank) && card.rank >= 1 && card.rank <= 13 &&
+         Number.isInteger(card.suit) && card.suit >= 0 && card.suit <= 3;
+}
+function validOnlineHostSave(saved){
+  if (!saved || saved.version !== 1) return false;
+  if (typeof saved.savedAt !== "number" ||
+      Date.now() - saved.savedAt > ONLINE_HOST_SAVE_MAX_AGE_MS) return false;
+  if (!/^[A-Z2-9]{5}$/.test(saved.code || "")) return false;
+  if (saved.mode !== "normal" && saved.mode !== "turbo") return false;
+  if (!Array.isArray(saved.names) || saved.names.length !== 2 ||
+      typeof saved.names[0] !== "string" || !saved.names[0].trim() ||
+      typeof saved.names[1] !== "string") return false;
+  if (saved.starter !== 0 && saved.starter !== 1) return false;
+  if (!Number.isInteger(saved.seq) || saved.seq < 0) return false;
+  var st = saved.state;
+  if (!st || st.mode !== saved.mode || st.phase === "over" ||
+      st.winner != null || st.drawGame) return false;
+  if (st.turn !== 0 && st.turn !== 1) return false;
+  if (!Array.isArray(st.players) || st.players.length !== 2) return false;
+  if (!Array.isArray(st.building) || st.building.length !== 4) return false;
+  if (!Array.isArray(st.draw) || !Array.isArray(st.recycle)) return false;
+  if (!st.turnInfo || typeof st.turnInfo !== "object") return false;
+  var seen = {}, total = 0, ok = true;
+  function takeCard(card){ total++; if (!validSavedCard(card, seen)) ok = false; }
+  function takePile(pile){
+    if (!Array.isArray(pile)){ ok = false; return; }
+    pile.forEach(takeCard);
+  }
+  st.players.forEach(function(pl){
+    if (!pl || !Array.isArray(pl.discards) || pl.discards.length !== 4){
+      ok = false; return;
+    }
+    takePile(pl.stock); takePile(pl.hand);
+    pl.discards.forEach(takePile);
+  });
+  st.building.forEach(function(pile){
+    if (!Array.isArray(pile)){ ok = false; return; }
+    pile.forEach(function(entry){
+      if (!entry || !Number.isInteger(entry.asRank) ||
+          entry.asRank < 1 || entry.asRank > 13){ ok = false; return; }
+      takeCard(entry.card);
+    });
+  });
+  takePile(st.draw); takePile(st.recycle);
+  // Zwykła gra: 2 talie + 8 jokerów = 112 kart; Turbo: 2 talie + 12 = 116.
+  return ok && total === (saved.mode === "turbo" ? 116 : 112);
+}
+function loadOnlineHostSave(){
+  try {
+    var raw = window.localStorage.getItem(ONLINE_HOST_SAVE_KEY);
+    if (!raw) return null;
+    var saved = JSON.parse(raw);
+    if (!validOnlineHostSave(saved)){ clearOnlineHostSave(); return null; }
+    return saved;
+  } catch (e){ return null; }
+}
+function renderOnlineSaved(){
+  var box = $("online-saved");
+  if (!box) return;
+  var saved = isOnline() ? null : loadOnlineHostSave();
+  box.hidden = !saved;
+  if (!saved) return;
+  var when = new Date(saved.savedAt);
+  var whenText = when.toLocaleDateString("pl-PL") + " " +
+    when.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
+  $("online-saved-text").textContent =
+    "Partia z graczem " + (saved.names[1] || "gościem") + " (" +
+    onlineModeLabel(saved.mode) + "), kod pokoju " + saved.code +
+    ", zapisana " + whenText + ". Karty wrócą na stół dokładnie tak, " +
+    "jak leżały przed wyjściem.";
+}
+function restoreOnlineHostGame(saved){
+  saved = saved || loadOnlineHostSave();
+  if (!saved) return false;
+  gameToken++;
+  gameMode = "online";
+  online.role = "host"; online.seat = 0;
+  online.mode = saved.mode;
+  online.names = [saved.names[0], saved.names[1] || ""];
+  online.name = saved.names[0];
+  online.code = saved.code;
+  online.started = true; online.waiting = false; online.joining = false;
+  online.starter = saved.starter;
+  online.guestSeatId = saved.guestSeatId || null;
+  online.processed = {};
+  (Array.isArray(saved.processed) ? saved.processed : []).forEach(function(id){
+    online.processed[id] = true;
+  });
+  online.seq = saved.seq;
+  online.lastStateMsg = null; online.resendLeft = 0;
+  online.brokerIdx = 0; online.peerOnline = false; online.lastPeerPing = 0;
+  online.busy = false; online.pendingId = null;
+  online.endedGameId = null; online.statsRecordedId = null;
+  G = saved.state;
+  G._rng = Math.random;
+  G.phase = G.turn === 0 ? "player" : "cpu";
+  currentGameId = saved.currentGameId || makeGameId();
+  G.onlineGameId = currentGameId;
+  resultRecorded = false;
+  gameClockElapsedMs = typeof saved.clockElapsedMs === "number"
+    ? Math.max(0, saved.clockElapsedMs) : 0;
+  gameClockStartedAt = Date.now();
+  gameClockRunning = !document.hidden;
+  selected = null; undoStack = [];
+  cpuHighlight = null; cpuHighlightHandIdx = null; fxCardId = null;
+  clearNewlyDrawn();
+  $("end-overlay").hidden = true;
+  closeOnlineLobby();
+  addLog("Przywrócono zapisaną partię online — karty leżą tak jak przed wyjściem. Kod pokoju " +
+         esc(online.code) + ".");
+  setStatus("Przywrócona partia online — kod pokoju " + online.code + ".",
+    "Karty leżą na stole dokładnie tak jak przed wyjściem. " +
+    (online.names[1]
+      ? "Gracz " + online.names[1] + " dołącza jeszcze raz tym samym kodem i gracie dalej. "
+      : "Druga osoba dołącza tym samym kodem i gracie dalej. ") +
+    (G.turn === 0 ? "Teraz Twoja tura." : "Teraz tura gracza " + whoName(1) + ".") +
+    " Aby porzucić tę partię, wybierz inny tryb gry w menu słupków.", true);
+  updateModeMenu();
+  updateWakeLock();
+  render();
+  ensureMqttLib().then(function(){
+    if (online.role === "host" && online.started) connectOnline();
+  }).catch(function(){
+    setStatus("Przywrócona partia online — kod pokoju " + online.code + ".",
+      "Karty są na stole, ale nie udało się wczytać połączenia. Sprawdź internet i dotknij „Online we dwoje” w menu słupków, żeby spróbować jeszcze raz.", true);
+    render();
+  });
+  return true;
+}
 function startOnlineCreate(){
   var name = readOnlineName();
   if (!name) return;
@@ -4032,7 +4350,7 @@ function startOnlineCreate(){
     showOnlineWait("Pokój utworzony",
       "Wyślij drugiej osobie link do tej strony i podaj jej ten kod. Po otwarciu linku wybiera ona „Online we dwoje”, wpisuje imię i kod w „Dołącz do pokoju” — karty rozdają się same i zaczynasz Ty.",
       "Czekam na drugą osobę…",
-      "Trzymaj grę otwartą i nie odświeżaj strony — partia będzie trzymać się na Twoim telefonie.",
+      "Partia zapisze się automatycznie na Twoim telefonie. Nawet po zamknięciu strony wrócisz do tego samego układu kart, a pokój otworzy się tym samym kodem.",
       true);
     $("online-wait-mode").textContent = "Tryb gry: " + onlineModeLabel(online.mode) + ".";
     connectOnline();
@@ -4103,6 +4421,9 @@ function disconnectOnline(){
   online.busy = false; online.pendingId = null;
 }
 function leaveOnline(notify){
+  // Świadome wyjście gospodarza do innego trybu kończy zapisaną partię.
+  // Samo zamknięcie/odświeżenie strony zapisu nie kasuje.
+  if (online.role === "host" && online.started) clearOnlineHostSave();
   if (notify){
     if (online.role === "host") onlinePublish({ t: "hostLeft" });
     else if (online.role === "guest") onlinePublish({ t: "leave", gid: online.guestId });
@@ -4229,6 +4550,7 @@ function broadcastOnline(event, extra){
               event: event || null };
   if (extra) for (var k in extra) msg[k] = extra[k];
   online.lastStateMsg = msg;
+  saveOnlineHostGame();
   onlinePublish(msg);
   /* Dopóki gość nie potwierdzi odbioru tego stanu, wysyłamy go ponownie
      co 3 sekundy (ten sam seq — gość odrzuca duplikaty). Jedna zgubiona
@@ -4300,10 +4622,14 @@ function onlineDesc(result, seat){
   if (result.moveType === "play") s = describePlay(who, result.ev, result.pile);
   else if (result.moveType === "discard" && result.refill)
     s = who + ": " + cardName(result.card) + " uzupełnia pustą kolumnę " +
-        (result.pile + 1) + ". To nie koniec tury.";
+        (result.pile + 1) + (result.turnEnded
+          ? ". Wszystkie kolumny pełne, karta kończąca leży — koniec tury."
+          : ". To nie koniec tury.");
   else if (result.moveType === "discard")
     s = who + ": " + cardName(result.card) + " na kolumnę " + (result.pile + 1) +
-        ". Koniec tury.";
+        (result.endingPlaced
+          ? " — karta kończąca położona, do uzupełnienia pusta kolumna."
+          : ". Koniec tury.");
   else if (result.moveType === "draw")
     s = who + " dobiera " + result.drawn + " " + cardsWord(result.drawn) +
         " z talii. Tura trwa dalej." +
@@ -4465,7 +4791,8 @@ function hostHandleOnline(msg){
     online.names[1] = name;
     online.lastPeerPing = Date.now(); online.peerOnline = true;
     if (rejoined){
-      broadcastOnline(null);
+      broadcastOnline({ kind: "restored", by: 0,
+        desc: "Partia przywrócona — karty leżą tak jak przed wyjściem." });
       setStatus(name + " wraca do partii.", "", true);
       render();
     } else {
@@ -4585,14 +4912,19 @@ function guestHandleOnline(msg){
       return;
     }
     if (first){
-      setStatus("Dołączasz do partii gracza " + whoName(0) + ".",
-        G.turn === online.seat ? "Zaczynasz Ty." : "Zaczyna " + whoName(0) + ".", true);
+      var restored = !!(msg.event && msg.event.kind === "restored");
       cardSound("draw");
       applyOnlineEventUI(null, null, true);
-      setStatus("Dołączasz do partii gracza " + whoName(0) + ".",
+      setStatus(restored
+          ? "Wracasz do partii gracza " + whoName(0) + "."
+          : "Dołączasz do partii gracza " + whoName(0) + ".",
         "Tryb gry: " + onlineModeLabel(online.mode) + ". " +
-        (G.turn === online.seat ? "Zaczynasz Ty — masz 5 kart na ręce, kolumny są wyłożone."
-                               : "Zaczyna " + whoName(0) + ". Twoje karty czekają na dole stołu."), true);
+        (restored
+          ? "Karty leżą tak jak przed wyjściem. " +
+            (G.turn === online.seat ? "Teraz Twoja tura."
+                                    : "Teraz tura gracza " + whoName(0) + ".")
+          : (G.turn === online.seat ? "Zaczynasz Ty — masz 5 kart na ręce, kolumny są wyłożone."
+                                    : "Zaczyna " + whoName(0) + ". Twoje karty czekają na dole stołu.")), true);
       render();
       return;
     }
@@ -4603,6 +4935,16 @@ function guestHandleOnline(msg){
 }
 function initOnlineLobby(){
   $("btn-online-create").addEventListener("click", startOnlineCreate);
+  $("btn-online-restore").addEventListener("click", function(){
+    ensureMqttLib().then(function(){ restoreOnlineHostGame(); })
+      .catch(function(){
+        onlineLobbyError("Nie udało się wczytać połączenia. Sprawdź internet i spróbuj jeszcze raz.");
+      });
+  });
+  $("btn-online-delete-save").addEventListener("click", function(){
+    clearOnlineHostSave();
+    onlineLobbyError("");
+  });
   $("btn-online-join").addEventListener("click", startOnlineJoin);
   $("btn-online-cancel").addEventListener("click", closeOnlineLobby);
   $("btn-online-stats").addEventListener("click", openOnlineStats);
@@ -4620,6 +4962,10 @@ function initOnlineLobby(){
       if (BACK_DESIGNS[i].id === id){ applyBack(BACK_DESIGNS[i], id); cardSound("pick"); return; }
   });
   $("btn-changelog").addEventListener("click", function(){
+    renderChangelog();
+    $("changelog-overlay").hidden = false;
+  });
+  $("btn-changelog-top").addEventListener("click", function(){
     renderChangelog();
     $("changelog-overlay").hidden = false;
   });
@@ -4658,8 +5004,12 @@ function initOnlineLobby(){
     else startOnlineCreate();
   });
   window.addEventListener("beforeunload", function(e){
+    // Zapis gospodarza jest już aktualny po każdym ruchu; tu tylko
+    // odświeżamy go na wypadek zamknięcia w trakcie tury.
+    saveOnlineHostGame();
     if (online.started){ e.preventDefault(); e.returnValue = ""; }
   });
+  window.addEventListener("pagehide", function(){ saveOnlineHostGame(); });
 }
 
 /* ---------- obsługa dotyku / kliknięć ---------- */
@@ -4695,8 +5045,10 @@ function onPileClick(action, idx, el){
         var pending = pendingColumn(G, meIdx);
         if (pending !== null)
           setStatus("Wybrana karta: " + cardName(c) + ".",
-            (piles.length ? "Połóż ją na podświetlony stos środkowy albo " : "Na środek teraz nie pasuje — połóż ją ") +
-            "na pustą kolumnę, żeby ją uzupełnić (to nie kończy tury). Do uzupełnienia: " + emptyColsLabel(meIdx) + ".");
+            endingPlaced(G, meIdx)
+              ? "Karta kończąca już leży — połóż tę kartę na pustą kolumnę (" + emptyColsLabel(meIdx) + "), a tura skończy się sama."
+              : (piles.length ? "Połóż ją na podświetlony stos środkowy, na pustą kolumnę, żeby ją uzupełnić, albo na inną kolumnę jako kartę kończącą — kolejność dowolna. " : "Na środek teraz nie pasuje — połóż ją na pustą kolumnę, żeby ją uzupełnić, albo na inną kolumnę jako kartę kończącą — kolejność dowolna. ") +
+                "Do uzupełnienia: " + emptyColsLabel(meIdx) + ". Tura skończy się, gdy karta kończąca będzie leżeć i wszystkie kolumny będą pełne.");
         else
           setStatus("Wybrana karta: " + cardName(c) + ".",
             piles.length ? "Połóż ją na podświetlony stos środkowy albo na dowolną kolumnę, by zakończyć turę — ruch na środek nie jest obowiązkowy."
@@ -5044,7 +5396,7 @@ function init(){
 
   /* Zegar partii wstrzymuje się, gdy gra znika z ekranu. */
   document.addEventListener("visibilitychange", function(){
-    if (document.hidden) pauseGameClock();
+    if (document.hidden){ pauseGameClock(); saveOnlineHostGame(); }
     else {
       resumeGameClock();
       updateWakeLock();
@@ -5061,7 +5413,9 @@ function init(){
   renderChangelog();
   initOnlineLobby();
   updateModeMenu();
-  startGame();
+  // Gospodarz wraca do zapisanej partii od razu po wejściu na stronę:
+  // karty leżą tak jak przed wyjściem, pokój otwiera się tym samym kodem.
+  if (!restoreOnlineHostGame()) startGame();
 }
 
 
