@@ -1647,7 +1647,7 @@ body {
 
   /* ---------- przeciąganie kart palcem ----------
      Karta jest dokładnie pod palcem, w miejscu chwycenia.
-     Zielony obrys nad właściwym miejscem, czerwony i wyraźna
+     Zielony obrys nad właściwym miejscem, czerwony i delikatna
      wizualna wibracja nad złym; upuszczona w złe miejsce sama
      wraca na pierwotne miejsce. */
   #board{user-select:none;-webkit-user-select:none;}
@@ -1701,21 +1701,6 @@ body {
   .options-module .row-btns button.ctl{
     width:auto;height:42px;padding:0 18px;border-radius:999px;font-size:15px;
   }
-  .input-mode-options{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
-  .input-mode-option{
-    font:inherit;color:#1e2b22;text-align:left;cursor:pointer;
-    background:var(--panel);border:2px solid var(--panel-line);
-    border-radius:14px;padding:12px 14px;
-  }
-  .input-mode-option strong{display:block;font-size:16px;font-weight:900;}
-  .input-mode-option small{
-    display:block;margin-top:2px;font-size:13px;font-weight:600;color:#5a6d5e;
-  }
-  .input-mode-option[aria-pressed="true"]{
-    border-color:var(--accent);background:rgba(201,106,18,.12);
-  }
-  .input-mode-option:active{transform:translateY(1px);}
-
   /* Własne emotki w opcjach: pięć miejsc i paleta do wyboru. */
   .emote-slots{display:flex;gap:8px;margin-top:10px;}
   .emote-slot{
@@ -1738,14 +1723,6 @@ body {
     display:inline-flex;align-items:center;justify-content:center;
   }
   .emote-pick:active{transform:translateY(1px);background:rgba(201,106,18,.14);}
-
-  /* Okienko nowej mechaniki po samouczku przeciągania. */
-  .drag-choice-sub{
-    margin:0 0 6px;font-size:19px;font-weight:900;color:#a8540c;
-  }
-  .sheet p.drag-choice-note{
-    margin:14px 0 0;font-size:13px;font-weight:600;color:#5a6d5e;
-  }
 
   /* ---------- cienie rozsuniętej kolumny przeciwnika ----------
      Tak samo jak u gracza, lustrzanie. Karty pod spodem u gracza
@@ -1803,6 +1780,88 @@ body {
      a nie kolejna emotka. */
   .emote-btn.snow-btn{position:relative;}
   .emote-btn.snow-btn .snow-badge{top:-2px;right:-2px;}
+
+  /* ---------- v2.1 ----------
+     Wszystkie karty dokładnie równe (także w kolumnach z wieloma
+     kartami — nic się nie zwęża ani nie ściska), karta pod
+     wierzchnią stosu do zejścia rewersem do góry, cały środek gry
+     wyśrodkowany pionowo między ikonkami a emotkami oraz
+     znacznik miejsca przy ręcznym układaniu ręki. */
+  .cols .pile{width:var(--colw);flex:0 0 var(--colw);}
+  .cascade{width:var(--colw);flex:0 0 var(--colw);}
+  .cascade .casc-item{width:var(--colw);}
+  .cascade .card,.cols .card{
+    --w:var(--colw);width:var(--colw);height:calc(var(--colw)*1.4);
+    flex:0 0 auto;
+  }
+  /* Karta pod wierzchnią kupki do zejścia: koszulka wystająca
+     o kilka pikseli spod wierzchniej karty, tej samej wielkości. */
+  .stackwrap .card.stock-under{
+    position:absolute;inset:0;z-index:0;
+    transform:translate(3px,3px);
+  }
+  .stackwrap .card.stock-card:not(.stock-under){position:relative;z-index:1;}
+  /* Środek gry po środku: cały blok (karty przeciwnika, środek
+     stołu, kolumny i ręka) wyśrodkowany między paskiem ikonek
+     a rzędem emotek, które zostają w swoich miejscach. */
+  #board{justify-content:center;}
+  #board > .zone:nth-child(2){margin-top:0;}
+  #board > .zone:last-child{margin-top:0;}
+  /* Miejsce wstawienia przy układaniu kolejności kart w ręku. */
+  .hand-row .pile.reorder-target .card,
+  .cpu-hand .pile.reorder-target .card{
+    box-shadow:0 0 0 3px var(--good),0 18px 26px rgba(12,24,16,.45);
+  }
+
+  /* ---------- v2.2 ----------
+     Cały układ stołu obniżony i wyśrodkowany jako jedna całość
+     między ikonkami na górze a emotkami na dole oraz nieruchoma
+     kolumna przy podnoszeniu wierzchniej karty. */
+  /* Samo justify-content:center wyśrodkowywało tylko pudełka stref,
+     a nie widoczne karty: nad wachlarzem przeciwnika jest ok. 13 px
+     pustego miejsca w jego rzędzie, a pod wachlarzem gracza razem
+     z marginesem emotek ok. 65 px, więc całość wyglądała na
+     przesuniętą w górę, z dużą luką nad emotkami. Dlatego blok
+     stref dostaje dodatkowe przesunięcie w dół (padding-top planszy
+     przy wyśrodkowaniu przesuwa środek o połowę swojej wartości),
+     dobrane do wolnego miejsca na planszy: zwykle stałe 26 px
+     (tyle brakuje do równych odstępów od ikonek i emotek), a na
+     bardzo niskim ekranie mniej, żeby ręka nie wjechała na emotki.
+     Ikonki i emotki zostają dokładnie w swoich miejscach, a odstępy
+     między strefami rosną z 3 do 6 px, więc przestrzeń przeciwnika
+     nie nachodzi na środek stołu (i symetrycznie środek nie nachodzi
+     na kolumny gracza). --board-free to wolna wysokość planszy:
+     ekran minus pasek ikonek, rząd emotek i marginesy (154 px)
+     minus wysokość stref (pięć rzędów kart, dwie kaskady kolumn
+     i stałe odstępy 132 px). */
+  .stosy-root{
+    --board-free:calc(100dvh
+      - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))
+      - 154px - (var(--colw)*7 + var(--cascade-space)*2 + 132px));
+  }
+  /* Tryb dewelopera rezerwuje 44 px więcej na dole na swój pasek. */
+  .stosy-root.dev-on{
+    --board-free:calc(100dvh
+      - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))
+      - 198px - (var(--colw)*7 + var(--cascade-space)*2 + 132px));
+  }
+  #board{
+    justify-content:center;
+    padding-top:clamp(0px,calc(var(--board-free) + 46px),52px);
+  }
+  .zone{margin-bottom:6px;}
+  /* Karta spod spodu kolumny, odsłonięta po podniesieniu wierzchniej:
+     pokazuje się w całości i stoi nieruchomo — bez uniesienia
+     wybranej karty i bez animacji, więc reszta kolumny ani układ
+     stołu nie przesuwają się przy przeciąganiu. */
+  .cascade .card.drag-under{transform:none;transition:none;}
+  /* Kaskada jest elementem kolumny przycisku, więc dawne
+     flex:0 0 var(--colw) ograniczało jej wysokość do szerokości
+     karty i tacka przeciwnika wyrównywała kolumnę bez wysokości
+     kaskady — karty spod spodu wychodziły pod tackę na środek
+     stołu. Wysokość kaskady (karta plus kroki, ustawiana wprost
+     w stylu przez silnik) ma liczyć się w całości. */
+  .cascade{flex:0 0 auto;}
     </style>
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
   </head>
@@ -1931,19 +1990,8 @@ body {
 
     <section class="options-module" aria-labelledby="options-game-title">
       <h3 id="options-game-title">Opcje gry</h3>
-      <h4>Tryb gry</h4>
-      <div class="input-mode-options" role="group" aria-label="Tryb gry: sposób przenoszenia kart">
-        <button type="button" class="input-mode-option" data-input-mode="drag" aria-pressed="true">
-          <strong>Przeciąganie palcem</strong>
-          <small>Chwytasz kartę palcem i upuszczasz ją tam, gdzie ma leżeć.</small>
-        </button>
-        <button type="button" class="input-mode-option" data-input-mode="click" aria-pressed="false">
-          <strong>Click and point</strong>
-          <small>Dotykasz karty, a potem miejsca, na które ma trafić.</small>
-        </button>
-      </div>
       <button type="button" class="tray-toggle" id="btn-vibration-toggle" aria-pressed="true">
-        <span>Wibracje telefonu<small>Wyraźny, krótki sygnał, gdy przeciągana karta wjedzie na pole, gdzie nie można jej położyć.</small></span>
+        <span>Wibracje telefonu<small>Bardzo subtelny, krótki sygnał, gdy przeciągana karta wjedzie na pole, gdzie nie można jej położyć.</small></span>
         <span class="switch" aria-hidden="true"></span>
       </button>
       <h4>Emotki</h4>
@@ -1980,21 +2028,6 @@ body {
 </div>
 <input type="file" id="custom-back-file" accept="image/*" hidden tabindex="-1" aria-hidden="true">
 
-<!-- Okienko po samouczku przeciągania: nowa mechanika gry
-     i wybór sposobu grania. Wybór zapisuje się w opcjach. -->
-<div class="overlay" id="drag-choice-overlay" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="drag-choice-title" style="text-align:center;">
-    <h2 id="drag-choice-title">Nowa mechanika gry</h2>
-    <p class="drag-choice-sub">Przeciąganie kart</p>
-    <p>Teraz możesz grać palcem: chwytasz kartę i przeciągasz ją na właściwe miejsce, dokładnie tam, gdzie ją upuścisz. Nad złym miejscem karta dostaje czerwony obrys, a upuszczona sama wraca na swoje miejsce.</p>
-    <div class="rematch-options">
-      <button class="ctl primary rematch-option" type="button" data-drag-choice="drag">Przeciąganie palcem<small>chwytasz kartę i upuszczasz ją tam, gdzie ma leżeć</small></button>
-      <button class="ctl rematch-option" type="button" data-drag-choice="click">Click and point<small>dotykasz karty, a potem miejsca, na które ma trafić</small></button>
-    </div>
-    <p class="drag-choice-note">Sposób gry zmienisz w każdej chwili w opcjach, pod zębatką u góry.</p>
-  </div>
-</div>
-
 <div class="overlay" id="rules-overlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rules-title"><button type="button" class="sheet-close-top" data-close-overlay="rules-overlay" aria-label="Zamknij">×</button>
     <h2 id="rules-title">Stosy — zasady gry</h2>
@@ -2005,7 +2038,7 @@ body {
       <li>Rozdanie idzie w tej kolejności: najpierw każdy gracz dostaje stos <b>20 kart do zejścia</b> (widoczna jest tylko wierzchnia).</li>
       <li>Potem <b>cztery kolumny</b> każdego gracza są wypełniane kartami — po jednej karcie na kolumnę. Karty w kolumnach, w ręku i na stosie do zejścia mają tę samą, naturalną wielkość; kolumny stoją w osobnej tacce, a stos do zejścia jest od nich oddzielony, żeby łatwo je odróżnić. Grać można tylko wierzchnią kartą kolumny.</li>
       <li>Karty w kolumnach układają się <b>w kaskadę jak w pasjansie</b> — u Ciebie każda kolejna jest przesunięta w dół, a u komputera <b>w odbiciu lustrzanym, w górę</b>, więc widać wartość kart pod spodem po obu stronach stołu. Im więcej kart zbiera się w kolumnie, tym <b>ciaśniej się zsuwają</b>, żeby długa kolumna nie rozpychała stołu.</li>
-      <li>Dopiero na końcu każdy dostaje <b>5 kart na rękę</b>. Twoje karty w ręku są <b>tylko minimalnie ciemniejsze</b> od kart na stole i mają <b>duży cień</b> — wiszą nad stołem, więc łatwo je odróżnić od kart leżących na stole. Ręka przeciwnika jest widoczna u góry stołu jako <b>wachlarzyk zakrytych kart dokładnie tej samej wielkości co Twoje</b> i widać je w całości — ile ich ma i jak z nich schodzi, ale nie ich wartości. Karty przeciwnika mają <b>dokładnie takie same cienie jak Twoje, tylko w przeciwną stronę</b> — Twoje w dół ekranu, jego w górę — a koszulki są na nich <b>obrócone w stronę przeciwnika</b>, tak jak karty trzymane przez osobę siedzącą naprzeciwko. W opcjach pod zębatką u góry, w module koszulek kart, wybierzesz <b>wygląd kart</b> — dotychczasowe albo <b>klasyczne</b>, czyli normalne karty do gry z dużymi indeksami w rogach, dobrze widocznymi na telefonie — oraz <b>koszulkę</b> zakrytych kart (<b>świąteczna z Mikołajami</b>, <b>klasyczna</b> w stylu dawnych talii albo <b>własne zdjęcie z telefonu</b> — pusta koszulka z plusem „Dodaj zdjęcie”; zdjęcie przycinasz ręcznie do proporcji karty bez rozciągania, przesuwając kadr palcem i powiększając suwakiem albo szczypnięciem, więc twarze zachowują naturalne proporcje i nic nie ucina się wbrew Twojemu wyborowi. Przycięta kopia zapisuje się tylko na tym telefonie i od razu zakłada na karty; w galerii zostaje jako „Twoja” do ponownego wyboru i da się ją usunąć krzyżykiem).</li>
+      <li>Dopiero na końcu każdy dostaje <b>5 kart na rękę</b>. Twoje karty w ręku są <b>tylko minimalnie ciemniejsze</b> od kart na stole i mają <b>duży cień</b> — wiszą nad stołem, więc łatwo je odróżnić od kart leżących na stole. Ręka przeciwnika jest widoczna u góry stołu jako <b>wachlarzyk zakrytych kart dokładnie tej samej wielkości co Twoje</b> i widać je w całości — ile ich ma i jak z nich schodzi, ale nie ich wartości. Karty przeciwnika mają <b>dokładnie takie same cienie jak Twoje, tylko w przeciwną stronę</b> — Twoje w dół ekranu, jego w górę — a koszulki są na nich <b>obrócone w stronę przeciwnika</b>, tak jak karty trzymane przez osobę siedzącą naprzeciwko. W opcjach pod zębatką u góry, w module koszulek kart, wybierzesz <b>wygląd kart</b> — dotychczasowe albo <b>klasyczne</b>, czyli normalne karty do gry z dużymi indeksami w rogach, dobrze widocznymi na telefonie — oraz <b>koszulkę</b> zakrytych kart (<b>klasyczna</b> w stylu dawnych talii albo <b>własne zdjęcie z telefonu</b> — pusta koszulka z plusem „Dodaj zdjęcie”; zdjęcie przycinasz ręcznie do proporcji karty bez rozciągania, przesuwając kadr palcem i powiększając suwakiem albo szczypnięciem, więc twarze zachowują naturalne proporcje i nic nie ucina się wbrew Twojemu wyborowi. Przycięta kopia zapisuje się tylko na tym telefonie i od razu zakłada na karty; w galerii zostaje jako „Twoja” do ponownego wyboru i da się ją usunąć krzyżykiem).</li>
       <li>Na środku są <b>cztery stosy budowania</b> — dokładnie tej samej wielkości co wszystkie pozostałe karty i <b>wyrównane dokładnie nad czterema kolumnami gracza</b>, symetrycznie. Puste miejsce na stos pokazuje tylko <b>dużą, ledwo widoczną szarą literkę A bez ramki</b>, idealnie wyśrodkowaną w miejscu karty. Na rosnącym stosie widać tylko <b>jedną kartę na wierzchu, równo w linii sąsiadów</b> — karty spod spodu nie wystają, a że stos rośnie, pokazuje <b>coraz większy cień równomiernie dookoła niego</b>. Obok stoi <b>talia do dobierania</b> tej samej wielkości co pozostałe karty, jak normalny stosik zakrytych kart, delikatnie przechylona w lewo i stojąca w jednej linii ze stosami do zejścia. Ile kart zostało do pobrania, pokazuje <b>mały licznik obok talii</b> — w czarnej obwódce, mniejszy od licznika kart do zejścia i odsunięty od kart, żeby nie zasłaniał grafiki koszulki. Mała kropka z boku stosu do zejścia pokazuje, czyja jest kolej — ma <b>kolor aktywnego gracza</b>, ten sam co kropka przy <b>G1/G2</b> w lewym górnym rogu. Dotknięcie G1/G2 otwiera <b>wybór koloru każdego gracza</b>; tło pod kolumnami jest wtedy subtelnie pastelowe w odcieniu koloru ich właściciela.</li>
     </ul>
     <h3>Przebieg tury</h3>
@@ -2042,7 +2075,7 @@ body {
     <h3>Rewanż</h3>
     <p>Po partii plansza pokazuje wynik i to, <b>do ilu kart</b> doszliście. <b>Rewanż nie wchodzi sam</b>: najpierw wybierasz tryb — zwykły, z nowym rozdaniem, albo <b>to samo rozdanie z zamianą stron stołu</b> (dostajesz karty przeciwnika i odwrotnie, a kolejność dobierania z talii jest ta sama) — a potem druga strona dostaje zapytanie <b>„pragnie rewanżu. Wchodzisz w to?”</b> z przyciskami <b>„Jasne, lecimy”</b> i <b>„Grzecznie odmów”</b>. Odmowa pokazuje <b>„Opadłem z sił, spróbujemy innym razem”</b> i zamyka planszę po partii. Sprawdźcie, czy to los, czy umiejętności.</p>
     <h3>Obsługa</h3>
-    <p>Domyślnie grasz <b>przeciąganiem palcem</b>: chwytasz kartę i przeciągasz ją dokładnie tam, gdzie ma leżeć — karta jest cały czas dokładnie pod palcem, w tym miejscu, w którym ją chwyciłeś, jak kursor myszy. Nad miejscem, na które karta pasuje, ma zielony obrys; gdy wyraźnie wjedzie na pole, gdzie nie można jej położyć, dostaje <b>czerwony obrys i razem z nim telefon wyraźnie wibruje pod trzymanym palcem</b> — osobno dla każdego takiego pola, za każdym razem, gdy na nie wjedziesz (wibracje wyłączysz w opcjach). Upuszczona w złe miejsce <b>sama wraca na swoje pierwotne miejsce</b>, już bez wibracji. W opcjach pod zębatką wybierzesz też drugi sposób gry, <b>click and point</b>: dotykasz karty, a potem miejsca, na które ma trafić. Podświetlone miejsca to dozwolone ruchy. Podwójne dotknięcie karty wykłada ją na środek automatycznie, jeśli to możliwe. <b>Kolumnę i stos środkowy możesz rozsunąć</b>: działa to po obu stronach stołu, na Twoich kartach i kartach przeciwnika, także gdy nie jest Twoja tura. Dotknięcie poza kartą na wierzchu wysuwa karty spod spodu ku właścicielowi kolumny (Twoje do Ciebie, przeciwnika do niego) tylko tyle, żeby każda pokazała swoje oznaczenie, z mocnym cieniem bloku; cała kolumna rozsuwa się jak wachlarz ku właścicielowi, a karta na wierzchu jedzie razem z rozsunięciem, najdalej ze wszystkich. Dopiero bardzo długa kolumna, która ku właścicielowi się nie mieści, wychodzi też w stronę środkowych stosów. Ponowne dotknięcie poza kartą na wierzchu ściska z powrotem, a dotknięcie samej wierzchniej karty działa jak zwykły ruch. Po aktualizacji łapka raz pokazuje tę mechanikę na przykładowym stole w złotej obwódce z plakietką „Nowa mechanika” — to animacja, nie Twoja partia. Karta położona przez przeciwnika ma <b>jaśniejszą obwódkę, która płynnie gaśnie przez ok. 2 sekundy</b> — po niej poznasz jego ostatni ruch. <b>Nowo dobrane karty mają subtelną pomarańczową obwódkę, która przez 3 sekundy stopniowo gaśnie</b>, żeby było widać, które właśnie doszły. Zielona obwódka oznacza kartę, którą możesz od razu położyć na środek, a musztardowa — wybraną kartę i miejsca, na które możesz ją położyć. W lewym górnym rogu wskaźniki graczy stoją <b>pionowo, jeden pod drugim</b> (G1 nad G2, pod nimi numer tury), a ich dotknięcie otwiera wybór koloru każdego gracza. Ikony u góry, od lewej: słupki — tryb gry (po dotknięciu wybierasz: łatwy, neutralny, trudny, gracz na gracz albo online we dwoje), zębatka — <b>opcje</b> w osobnych modułach: koszulki kart (wygląd kart — dotychczasowe albo klasyczne z dużymi indeksami — oraz koszulki: świąteczna z Mikołajami, klasyczna w stylu dawnych talii i Twoje własne zdjęcie z telefonu z pustej koszulki z plusem „Dodaj zdjęcie”), tła stołu (domyślne <b>matowe bordowe gradientowe</b>, a poza tym jednolity ciemny drewniany stół, obrus, sukno, jasna zieleń i tło losowe; tam też włączysz lub ukryjesz podświetlenie kolumn — bez obwódki i ledwo widoczne) oraz opcje gry (tryb gry: przeciąganie palcem albo click and point, i wibracje telefonu), puchar — statystyki online wygranych i przegranych, nuta — dźwięk, „i” — zasady, lista — <b>historia zmian</b> (pełna, długa lista; po aktualizacji na starcie pokazuje się plansza „Co nowego” z najważniejszymi zmianami wersji, raz, a czerwone wykrzykniki przy ikonach pokazują, gdzie coś się zmieniło, i znikają po wejściu w to miejsce), <b>biała flaga — poddaję się</b> i plus — nowa gra (gra najpierw zapyta, czy na pewno; bez tego partia sama się zapisuje i po wyjściu wraca w to samo miejsce). Numer wersji widać przy liczniku tury w lewym górnym rogu.</p>
+    <p>Grasz <b>przeciąganiem palcem i click and point naraz</b> — oba sposoby działają zawsze, bez wybierania w opcjach. Przeciąganiem chwytasz kartę i przeciągasz ją dokładnie tam, gdzie ma leżeć — karta jest cały czas dokładnie pod palcem, w tym miejscu, w którym ją chwyciłeś, jak kursor myszy. Nad miejscem, na które karta pasuje, ma zielony obrys; gdy wyraźnie wjedzie na pole, gdzie nie można jej położyć, dostaje <b>czerwony obrys i razem z nim telefon delikatnie wibruje pod trzymanym palcem</b> — osobno dla każdego takiego pola, za każdym razem, gdy na nie wjedziesz (wibracje wyłączysz w opcjach). Upuszczona w złe miejsce <b>sama wraca na swoje pierwotne miejsce</b>, już bez wibracji. <b>Click and point</b> działa równolegle: dotykasz karty, a potem miejsca, na które ma trafić. <b>Kolejność kart w ręku układasz ręcznie</b>: przeciągnij kartę z ręki w bok, nad rząd ręki, a wstawi się w nowe miejsce i porządek zostaje zafiksowany — nowo dobierane karty wskakują po kolei za ostatnią kartą w ręku, nie mieszając ułożonego porządku. Podświetlone miejsca to dozwolone ruchy. Podwójne dotknięcie karty wykłada ją na środek automatycznie, jeśli to możliwe. <b>Kolumnę i stos środkowy możesz rozsunąć</b>: działa to po obu stronach stołu, na Twoich kartach i kartach przeciwnika, także gdy nie jest Twoja tura. Dotknięcie poza kartą na wierzchu wysuwa karty spod spodu ku właścicielowi kolumny (Twoje do Ciebie, przeciwnika do niego) tylko tyle, żeby każda pokazała swoje oznaczenie, z mocnym cieniem bloku; cała kolumna rozsuwa się jak wachlarz ku właścicielowi, a karta na wierzchu jedzie razem z rozsunięciem, najdalej ze wszystkich. Dopiero bardzo długa kolumna, która ku właścicielowi się nie mieści, wychodzi też w stronę środkowych stosów. Rozsunięta kolumna <b>zostaje rozsunięta na stałe</b> — możesz rozsunąć dowolną ilość kolumn naraz i każdą zsuwasz ręcznie ponownym dotknięciem poza kartą na wierzchu; dotknięcie samej wierzchniej karty działa jak zwykły ruch i kolumny nie ściska. Po aktualizacji łapka raz pokazuje tę mechanikę na przykładowym stole w złotej obwódce z plakietką „Nowa mechanika” — to animacja, nie Twoja partia. Karta położona przez przeciwnika ma <b>jaśniejszą obwódkę, która płynnie gaśnie przez ok. 2 sekundy</b> — po niej poznasz jego ostatni ruch. <b>Nowo dobrane karty mają subtelną pomarańczową obwódkę, która przez 3 sekundy stopniowo gaśnie</b>, żeby było widać, które właśnie doszły. Zielona obwódka oznacza kartę, którą możesz od razu położyć na środek, a musztardowa — wybraną kartę i miejsca, na które możesz ją położyć. W lewym górnym rogu wskaźniki graczy stoją <b>pionowo, jeden pod drugim</b> (G1 nad G2, pod nimi numer tury), a ich dotknięcie otwiera wybór koloru każdego gracza. Ikony u góry, od lewej: słupki — tryb gry (po dotknięciu wybierasz: łatwy, neutralny, trudny, gracz na gracz albo online we dwoje), zębatka — <b>opcje</b> w osobnych modułach: koszulki kart (wygląd kart — dotychczasowe albo klasyczne z dużymi indeksami — oraz koszulki: klasyczna w stylu dawnych talii i Twoje własne zdjęcie z telefonu z pustej koszulki z plusem „Dodaj zdjęcie”), tła stołu (domyślne <b>matowe bordowe gradientowe</b>, a poza tym jednolity ciemny drewniany stół, obrus, sukno, jasna zieleń i tło losowe; tam też włączysz lub ukryjesz podświetlenie kolumn — bez obwódki i ledwo widoczne) oraz opcje gry (wibracje telefonu i własne emotki), puchar — statystyki wygranych i przegranych, nuta — dźwięk, „i” — zasady, lista — <b>historia zmian</b> (pełna, długa lista; po aktualizacji na starcie pokazuje się plansza „Co nowego” z najważniejszymi zmianami wersji, raz, a czerwone wykrzykniki przy ikonach pokazują, gdzie coś się zmieniło, i znikają po wejściu w to miejsce), <b>biała flaga — poddaję się</b> i plus — nowa gra (gra najpierw zapyta, czy na pewno; bez tego partia sama się zapisuje i po wyjściu wraca w to samo miejsce). Numer wersji widać przy liczniku tury w lewym górnym rogu.</p>
     <p>To pierwsza wersja mechaniki — jeśli u Ciebie grało się w coś inaczej (liczba kart, dobieranie, rola jokera), powiedz, a dopracujemy zasady.</p>
     <div class="row-btns">
       <button class="ctl primary" id="btn-rules-close" type="button">Gramy</button>
@@ -2267,18 +2300,18 @@ var CLASSIC_CARD_URLS = {
   "TH": "data:image/svg+xml;charset=utf-8,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%20standalone%3D%22no%22%3F%3E%0A%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20class%3D%22card%22%20face%3D%22TH%22%20height%3D%223.5in%22%20preserveAspectRatio%3D%22none%22%20viewBox%3D%22-120%20-168%20240%20336%22%20width%3D%222.5in%22%3E%3Cdefs%3E%3Csymbol%20id%3D%22SHT%22%20viewBox%3D%22-600%20-600%201200%201200%22%20preserveAspectRatio%3D%22xMinYMid%22%3E%3Cpath%20d%3D%22M0%20-300C0%20-400%20100%20-500%20200%20-500C300%20-500%20400%20-400%20400%20-250C400%200%200%20400%200%20500C0%20400%20-400%200%20-400%20-250C-400%20-400%20-300%20-500%20-200%20-500C-100%20-500%200%20-400%20-0%20-300Z%22%20fill%3D%22red%22%3E%3C%2Fpath%3E%3C%2Fsymbol%3E%3Csymbol%20id%3D%22VHT%22%20viewBox%3D%22-500%20-500%201000%201000%22%20preserveAspectRatio%3D%22xMinYMid%22%3E%3Cpath%20d%3D%22M-260%20430L-260%20-430M-50%200L-50%20-310A150%20150%200%200%201%20250%20-310L250%20310A150%20150%200%200%201%20-50%20310Z%22%20stroke%3D%22red%22%20stroke-width%3D%2280%22%20stroke-linecap%3D%22square%22%20stroke-miterlimit%3D%221.5%22%20fill%3D%22none%22%3E%3C%2Fpath%3E%3C%2Fsymbol%3E%3C%2Fdefs%3E%3Crect%20width%3D%22239%22%20height%3D%22335%22%20x%3D%22-119.5%22%20y%3D%22-167.5%22%20rx%3D%2212%22%20ry%3D%2212%22%20fill%3D%22white%22%20stroke%3D%22black%22%3E%3C%2Frect%3E%3Cuse%20xlink%3Ahref%3D%22%23VHT%22%20height%3D%2270%22%20width%3D%2270%22%20x%3D%22-122%22%20y%3D%22-156%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SHT%22%20height%3D%2258.558%22%20width%3D%2258.558%22%20x%3D%22-116.279%22%20y%3D%22-81%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SHT%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%22-59.668%22%20y%3D%22-107.668%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SHT%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%2219.668%22%20y%3D%22-107.668%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SHT%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%22-59.668%22%20y%3D%22-49.222%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SHT%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%2219.668%22%20y%3D%22-49.222%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SHT%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%22-20%22%20y%3D%22-78.445%22%3E%3C%2Fuse%3E%3Cg%20transform%3D%22rotate%28180%29%22%3E%3Cuse%20xlink%3Ahref%3D%22%23VHT%22%20height%3D%2270%22%20width%3D%2270%22%20x%3D%22-122%22%20y%3D%22-156%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SHT%22%20height%3D%2258.558%22%20width%3D%2258.558%22%20x%3D%22-116.279%22%20y%3D%22-81%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SHT%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%22-59.668%22%20y%3D%22-107.668%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SHT%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%2219.668%22%20y%3D%22-107.668%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SHT%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%22-59.668%22%20y%3D%22-49.222%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SHT%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%2219.668%22%20y%3D%22-49.222%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SHT%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%22-20%22%20y%3D%22-78.445%22%3E%3C%2Fuse%3E%3C%2Fg%3E%3C%2Fsvg%3E",
   "TS": "data:image/svg+xml;charset=utf-8,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%20standalone%3D%22no%22%3F%3E%0A%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20class%3D%22card%22%20face%3D%22TS%22%20height%3D%223.5in%22%20preserveAspectRatio%3D%22none%22%20viewBox%3D%22-120%20-168%20240%20336%22%20width%3D%222.5in%22%3E%3Cdefs%3E%3Csymbol%20id%3D%22SST%22%20viewBox%3D%22-600%20-600%201200%201200%22%20preserveAspectRatio%3D%22xMinYMid%22%3E%3Cpath%20d%3D%22M0%20-500C100%20-250%20355%20-100%20355%20185A150%20150%200%200%201%2055%20185A10%2010%200%200%200%2035%20185C35%20385%2085%20400%20130%20500L-130%20500C-85%20400%20-35%20385%20-35%20185A10%2010%200%200%200%20-55%20185A150%20150%200%200%201%20-355%20185C-355%20-100%20-100%20-250%200%20-500Z%22%20fill%3D%22black%22%3E%3C%2Fpath%3E%3C%2Fsymbol%3E%3Csymbol%20id%3D%22VST%22%20viewBox%3D%22-500%20-500%201000%201000%22%20preserveAspectRatio%3D%22xMinYMid%22%3E%3Cpath%20d%3D%22M-260%20430L-260%20-430M-50%200L-50%20-310A150%20150%200%200%201%20250%20-310L250%20310A150%20150%200%200%201%20-50%20310Z%22%20stroke%3D%22black%22%20stroke-width%3D%2280%22%20stroke-linecap%3D%22square%22%20stroke-miterlimit%3D%221.5%22%20fill%3D%22none%22%3E%3C%2Fpath%3E%3C%2Fsymbol%3E%3C%2Fdefs%3E%3Crect%20width%3D%22239%22%20height%3D%22335%22%20x%3D%22-119.5%22%20y%3D%22-167.5%22%20rx%3D%2212%22%20ry%3D%2212%22%20fill%3D%22white%22%20stroke%3D%22black%22%3E%3C%2Frect%3E%3Cuse%20xlink%3Ahref%3D%22%23VST%22%20height%3D%2270%22%20width%3D%2270%22%20x%3D%22-122%22%20y%3D%22-156%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SST%22%20height%3D%2258.558%22%20width%3D%2258.558%22%20x%3D%22-116.279%22%20y%3D%22-81%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SST%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%22-59.668%22%20y%3D%22-107.668%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SST%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%2219.668%22%20y%3D%22-107.668%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SST%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%22-59.668%22%20y%3D%22-49.222%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SST%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%2219.668%22%20y%3D%22-49.222%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SST%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%22-20%22%20y%3D%22-78.445%22%3E%3C%2Fuse%3E%3Cg%20transform%3D%22rotate%28180%29%22%3E%3Cuse%20xlink%3Ahref%3D%22%23VST%22%20height%3D%2270%22%20width%3D%2270%22%20x%3D%22-122%22%20y%3D%22-156%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SST%22%20height%3D%2258.558%22%20width%3D%2258.558%22%20x%3D%22-116.279%22%20y%3D%22-81%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SST%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%22-59.668%22%20y%3D%22-107.668%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SST%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%2219.668%22%20y%3D%22-107.668%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SST%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%22-59.668%22%20y%3D%22-49.222%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SST%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%2219.668%22%20y%3D%22-49.222%22%3E%3C%2Fuse%3E%3Cuse%20xlink%3Ahref%3D%22%23SST%22%20height%3D%2240%22%20width%3D%2240%22%20x%3D%22-20%22%20y%3D%22-78.445%22%3E%3C%2Fuse%3E%3C%2Fg%3E%3C%2Fsvg%3E"
 };
-var christmasBackUrl = "data:image/jpeg;base64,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";
-var GAME_VERSION = "2.0";
-/* Rewizja historii w obrębie v2.0: paczka poprawek nie podbija
-   wersji gry, ale plansza „Co nowego” ma się po tej aktualizacji
-   pokazać jeszcze raz na starcie (raz), razem z czerwonymi
-   wykrzyknikami przy ikonach, których dotyczy zmiana. */
-var CHANGELOG_REVISION = "2.0-online-2";
+var GAME_VERSION = "2.2";
+/* Plansza „Co nowego” i wykrzykniki przy ikonach są związane
+   wyłącznie z numerem wersji gry (GAME_VERSION): pokazują się
+   raz po faktycznie nowym buildzie, a po obejrzeniu znikają
+   trwale dla tej wersji. Żadnych rewizji w obrębie wersji —
+   to one sprawiały, że historia wracała przy kolejnych startach. */
 /* Najważniejsze zmiany bieżącej wersji — to pokazuje plansza
-   startowa „Co nowego” i to samo stoi na górze wpisu v2.0
-   w historii zmian w grze. */
-var VERSION_HIGHLIGHTS = [
-  "**Przeciąganie kart palcem** — chwytasz kartę i upuszczasz ją dokładnie tam, gdzie ma leżeć; nad złym miejscem czerwony obrys i wyraźna wibracja telefonu pod trzymanym palcem, a karta sama wraca na swoje miejsce. Click and point czeka w opcjach dla tradycjonalistów.",
+   startowa „Co nowego” i to samo stoi na górze jej wpisu
+   w historii zmian w grze. Dawne najważniejsze zmiany
+   zostają przy wpisach tamtych wersji. */
+var V20_HIGHLIGHTS = [
+  "**Przeciąganie kart palcem** — chwytasz kartę i upuszczasz ją dokładnie tam, gdzie ma leżeć; nad złym miejscem czerwony obrys i delikatna wibracja telefonu pod trzymanym palcem, a karta sama wraca na swoje miejsce. Click and point czeka w opcjach dla tradycjonalistów.",
   "**Opcje pod zębatką** — koszulki, tła i ustawienia gry w jednym miejscu, każde w swoim module; koniec szukania po ikonkach.",
   "**Animacje dobierania i końca partii** — karty lecą do ręki jak od krupiera, a zakończenia zrobiły się epickie, więc nie mrugaj w ostatniej turze.",
   "**Własna koszulka ze zdjęcia** — pusta karta z plusem w galerii, kadr ustawiasz palcem bez rozciągania twarzy, a zdjęcie zostaje na Twoim telefonie.",
@@ -2288,10 +2321,25 @@ var VERSION_HIGHLIGHTS = [
   "**Ukryte niespodzianki** — gdzieś w grze coś się czai."
 ];
 /* Jeden wpis na wersję, wszystkie wersje. Kluczowe zmiany osobno
-   i pogrubione (**...**), kosmetyka zebrana w jeden punkt
-   „mniejsze poprawki plus kosmetyka”. */
+   i pogrubione (**...**), na końcu mniejszą kursywą „plus kosmetyka”. */
+var VERSION_HIGHLIGHTS = [
+  "**Ręczne układanie wachlarza** — przeciągasz karty w wachlarzu w ręku w dowolnej kolejności i porządek zostaje zafiksowany; karty dobierane do wachlarza wskakują po kolei za ostatnią kartą w ręku, niczego nie mieszając.",
+  "**Kolumny rozsunięte na stałe** — klikasz kolumnę i zostaje rozsunięta, aż klikniesz ją jeszcze raz; dowolna ilość naraz, każda zsuwana ręcznie, a ruchy i przeciąganie kart ich nie zsuwają.",
+  "**Przeciąganie i click and point razem** — oba sposoby przenoszenia kart działają zawsze naraz, bez wybierania w opcjach.",
+  "**Cały stół po środku** — przestrzeń przeciwnika, środek stołu, Twoje kolumny, kupka do zejścia, talia do pobrania i wachlarz w ręku stoją jako jedna całość wyśrodkowane między ikonkami a emotkami, bez nachodzenia przeciwnika na środek.",
+  "**Kolumna stoi nieruchomo** — po wzięciu lub przeciągnięciu karty z góry kolumny pozostałe karty nie przesuwają się ani nie podskakują, a karta pod spodem pokazuje się w całości.",
+  "**Wszystkie karty dokładnie równe** — także w kolumnach z wieloma kartami, a pod przeciąganą wierzchnią kartą i w animacji końca partii widać normalne karty, nie puste z samą literą.",
+  "**Zakryta karta pod kupką do zejścia** — tylko tam pod wierzchnią kartą leży koszulka, więc nie widać, co czeka pod spodem; nie pod talią dobierania i nie pod kolumną.",
+  "**Miększe dźwięki** — karty szeleszczą spokojniej, bez ostrych stuków.",
+  "**Koszulki bez świątecznego zdjęcia** — gotowa grafika w czapeczkach zniknęła z galerii koszulek; własną grafikę dodasz sam z telefonu.",
+  "**„Co nowego” tylko raz** — plansza ze zmianami i samouczek pokazują się raz po nowym buildzie, a wykrzyknik przy miejscu zmiany znika trwale po wejściu w to miejsce.",
+  "**Lżejsza gra** — usunięte martwe fragmenty, a zapis partii i ustawień dzieje się tylko przy faktycznej zmianie, więc stół reaguje żwawiej.",
+  "**Ukryte niespodzianki** — gdzieś w grze coś się czai.",
+  "plus kosmetyka"
+];
 var CHANGELOG = [
-  { version: "2.0", date: "24 grudnia 2026", changes: VERSION_HIGHLIGHTS.concat([
+  { version: "2.2", date: "26 grudnia 2026", changes: VERSION_HIGHLIGHTS },
+  { version: "2.0", date: "24 grudnia 2026", changes: V20_HIGHLIGHTS.concat([
     "**Biała flaga** — honorowy odwrót też jest strategią, tylko wyraźnie krótszą. Po poddaniu się bez rewanżu: zerknij na stół, statystyki albo wyjdź z gry.",
     "**Cienie kart w kolumnach** — u Ciebie takie same jak u przeciwnika, lustrzanie po obu stronach stołu; koniec płaskich kolumn i gładkiej płyty z rangami.",
     "**Śnieg z wykrzyknikiem** — pada od pierwszego uruchomienia, a czerwony wykrzyknik przy śnieżynce zdradza, że to przełącznik śniegu, nie emotka; każdy gracz wyłącza go tylko u siebie.",
@@ -2659,6 +2707,17 @@ function onlineApplyMove(state, seat, move){
                  turnStartDrawn: 0, reshuffled: false, drawn: 0, fills: [] };
   function validPile(i){ return i === 0 || i === 1 || i === 2 || i === 3; }
 
+  if (move.type === "reorder"){
+    /* Ręczne układanie wachlarza: tylko kolejność kart w ręku,
+       tura i reszta stołu bez zmian. */
+    if (!Number.isInteger(move.from) || !Number.isInteger(move.to) ||
+        !p.hand[move.from] || move.to < 0 || move.to >= p.hand.length)
+      return { error: "Tej karty już nie ma na ręce." };
+    var moved = p.hand.splice(move.from, 1)[0];
+    p.hand.splice(move.to, 0, moved);
+    result.card = moved; result.cardId = null;
+    return result;
+  }
   if (move.type === "play"){
     if (endingPlaced(state, seat))
       return { error: "Karta kończąca już leży — uzupełnij jeszcze pustą kolumnę, a tura skończy się sama." };
@@ -3190,7 +3249,6 @@ function freshLearnProfile(){
            longChoices: 0, shortChoices: 0 };
 }
 var LEARN = freshLearnProfile();
-function resetLearning(){ LEARN = freshLearnProfile(); }
 function observePlayerDiscard(state, handIdx, pileIdx){
   var p = state.players[0], c = p.hand[handIdx];
   if (!c || c.joker) return; // jokera na kolumnie komputer i tak nigdy nie zakopuje
@@ -3210,17 +3268,6 @@ function observePlayerDiscard(state, handIdx, pileIdx){
     if (col.length === Math.min.apply(null, lens)) LEARN.shortChoices++;
   } else {
     LEARN.onTop++;
-  }
-  if ((LEARN.samples === 6 || LEARN.samples === 15 || LEARN.samples === 30) &&
-      typeof G !== "undefined" && G && G.log && typeof addLog === "function"){
-    var w = learnedWeights(1, "hard");
-    var style = !w ? "Twój styl zakładania kolumn"
-      : w.descRate >= 0.5 ? "kładziesz mniejszą kartę na większą"
-      : w.sameRate >= 0.35 ? "grupujesz te same wartości w jednej kolumnie"
-      : w.ascRate >= 0.5 ? "kładziesz większą kartę na mniejszą"
-      : "Twój styl zakładania kolumn";
-    addLog("Komputer podpatruje Twoje zakładanie kolumn (" + LEARN.samples +
-           " ruchów: " + style + ") i dostosowuje do niego własne zakładanie.");
   }
 }
 /* Wagi wyuczone z obserwacji. Działają dopiero po kilku ruchach gracza
@@ -3363,63 +3410,20 @@ function planDiscard(state, playerIdx, difficulty, onlyPile){
   return best;
 }
 
-/* Symulacja komputer vs komputer (test zakończenia gry). */
-function simulateGame(seed, difficulty){
-  var state = newGame(seed);
-  var guard = 0;
-  while (state.phase !== "over" && guard++ < 20000){
-    var idx = state.turn;
-    startTurn(state, idx);
-    var inner = 0;
-    while (state.phase !== "over" && inner++ < 500){
-      // Pusta ręka w trakcie tury: dobranie kolejnych pięciu kart, tura trwa.
-      if (canDrawMidTurn(state, idx)){ drawFiveMidTurn(state, idx); continue; }
-      var plan = planMove(state, idx, difficulty || "normal");
-      if (!plan){
-        state.passStreak++;
-        if (state.passStreak >= 2){ state.phase = "over"; state.drawGame = true; }
-        break;
-      }
-      if (plan.type === "play"){
-        executePlay(state, idx, plan.source, plan.sourceIdx, plan.pile);
-        // Pusta ręka: pętla dobierze pięć kart z talii i tura trwa dalej;
-        // bez kart w talii planMove zdecyduje o ruchach ze stosu i kolumn.
-      } else if (plan.type === "refillColumn"){
-        // Uzupełnienie nie kończy tury. Nawet przy pustej ręce wolno jeszcze
-        // grać ze stosu i kolumn — planMove zdecyduje o kolejnych ruchach,
-        // a gdy nic nie pasuje, zwróci null i tura się skończy.
-        executeColumnRefill(state, idx, plan.sourceIdx, plan.pile);
-      } else if (plan.type === "refillColumnFromDeck"){
-        if (!executeColumnRefillFromDeck(state, idx, plan.pile)) break;
-      } else {
-        executeDiscard(state, idx, plan.sourceIdx, plan.pile);
-        break;
-      }
-    }
-    state.turn = 1 - state.turn;
-    if (state.turn === 0) state.turnCount++;
-  }
-  return state;
-}
-
 /* ============================================================
    Interfejs
    ============================================================ */
 var G = null;               // stan gry
 var selected = null;        // {source, sourceIdx} — tylko gracz
-var undoStack = [];
 var soundOn = true;
-/* Sposób przenoszenia kart: "drag" = przeciąganie palcem
-   (domyślnie, karta dokładnie pod palcem), "click" = click
-   and point (dotknij kartę, potem miejsce). Wybór w opcjach
-   pod zębatką i w okienku nowej mechaniki po samouczku. */
-var inputMode = "drag";
+/* Przenoszenie kart: przeciąganie palcem i click and point
+   działają zawsze razem, bez wyboru w opcjach. */
 /* Wibracja telefonu, gdy przeciągana karta wjedzie na pole,
-   gdzie nie można jej położyć: wyraźny, krótki sygnał
+   gdzie nie można jej położyć: bardzo subtelny, krótki sygnał
    razem z czerwonym obrysem, osobno dla każdego takiego pola;
    do wyłączenia w opcjach. */
 var vibrationOn = true;
-var defaultsV2 = false; // świąteczne domyślne v2.0 już ustawione
+var defaultsV2 = false; // domyślne v2.0 już ustawione
 var difficulty = "normal";
 var gameMode = "solo";      // solo (z komputerem) | pvp (gracz na gracz, jeden telefon) | online (dwa telefony)
 /* Gra online we dwoje: gospodarz (seat 0) trzyma pełny stan partii
@@ -3859,19 +3863,18 @@ function snapshotSettings(){
     // śnieg nie idzie do ustawień wspólnych: każdy gracz włącza
     // go tylko u siebie (wybór lokalny, patrz SNOW_CHOICE_KEY)
     defaultsV2: defaultsV2,
-    inputMode: inputMode,
     vibrationOn: vibrationOn,
     emotes: playerEmotes.slice()
   };
 }
-/* Opcje gry tego gracza (sposób przenoszenia kart, wibracje,
-   własne emotki) zapisują się lokalnie na tym telefonie — jak
+/* Opcje gry tego gracza (wibracje, własne emotki) zapisują się
+   lokalnie na tym telefonie — jak
    koszulka i tło. Drugi gracz ma własne, niezależne. */
 var LOCAL_OPTIONS_KEY = "stosy-online-opcje-v1";
 function saveLocalOptions(){
   try {
     window.localStorage.setItem(LOCAL_OPTIONS_KEY, JSON.stringify({
-      inputMode: inputMode, vibrationOn: vibrationOn,
+      vibrationOn: vibrationOn,
       emotes: playerEmotes.slice()
     }));
   } catch (e) { /* brak localStorage — opcje działają do odświeżenia */ }
@@ -3880,8 +3883,6 @@ function loadLocalOptions(){
   try {
     var s = JSON.parse(window.localStorage.getItem(LOCAL_OPTIONS_KEY) || "null");
     if (!s) return;
-    if (s.inputMode === "drag" || s.inputMode === "click")
-      inputMode = s.inputMode;
     if (typeof s.vibrationOn === "boolean") vibrationOn = s.vibrationOn;
     if (Array.isArray(s.emotes) && s.emotes.length === 5 &&
         s.emotes.every(function(e){
@@ -3890,10 +3891,17 @@ function loadLocalOptions(){
       playerEmotes = s.emotes.slice();
   } catch (e) { /* uszkodzony zapis — zostają domyślne opcje */ }
 }
+var lastEmittedSettingsJson = "";
 function emitSettings(){
   if (testMode || devMode) return; // testy i tryb dewelopera nie ruszają ustawień
+  // Render planszy woła to po każdym ruchu i kliknięciu — zapis
+  // ustawień tylko przy faktycznej zmianie, nie przy każdym renderze.
+  var settings = snapshotSettings();
+  var json = JSON.stringify(settings);
+  if (json === lastEmittedSettingsJson) return;
+  lastEmittedSettingsJson = json;
   saveLocalOptions();
-  if (hooks.onSettings) hooks.onSettings(snapshotSettings());
+  if (hooks.onSettings) hooks.onSettings(settings);
 }
 function applyInitialSettings(s){
   if (!s) return;
@@ -3920,12 +3928,12 @@ function applyInitialSettings(s){
     rootEl.setAttribute("data-tray", trayHighlight ? "on" : "off");
     $("btn-tray-toggle").setAttribute("aria-pressed", String(trayHighlight));
   }
-  /* Dawne słabe koszulki i losowa zniknęły z galerii — zapisany
-     wybór, którego już nie ma, wraca do domyślnej świątecznej. */
+  /* Dawne koszulki (w tym świąteczne zdjęcie) zniknęły z galerii —
+     zapisany wybór, którego już nie ma, wraca do klasycznej. */
   if (s.backId === "wlasna" && customBack){
     /* Własna koszulka żyje tylko na tym telefonie (localStorage);
        na serwerze zapisuje się sam wybór „wlasna”, bez zdjęcia.
-       Bez zdjęcia na tym urządzeniu zostaje domyślna świąteczna. */
+       Bez zdjęcia na tym urządzeniu zostaje klasyczna. */
     currentBack = customBackDesign(); selectedBackId = "wlasna";
   } else if (s.backId){
     for (var i = 0; i < BACK_DESIGNS.length; i++)
@@ -3940,23 +3948,19 @@ function applyInitialSettings(s){
     applyBg(s.bgId);
   /* Śnieg celowo nie czyta się z ustawień wspólnych (dawne pole
      snowOn): wybór jest lokalny dla każdego gracza z osobna. */
-  if (s.inputMode === "drag" || s.inputMode === "click")
-    inputMode = s.inputMode;
   if (typeof s.vibrationOn === "boolean") vibrationOn = s.vibrationOn;
   if (Array.isArray(s.emotes) && s.emotes.length === 5 &&
       s.emotes.every(function(e){
         return typeof e === "string" && e.length >= 1 && e.length <= 16;
       }))
     playerEmotes = s.emotes.slice();
-  /* Jednorazowo po aktualizacji do v2.0: świąteczna koszulka
-     i bordowe matowe tło gradientowe jako domyślne.
-     Późniejszy wybór gracza jest zapamiętywany jak dotąd. */
+  /* Jednorazowo po aktualizacji do v2.0: bordowe matowe tło
+     gradientowe jako domyślne. Późniejszy wybór gracza jest
+     zapamiętywany jak dotąd. */
   if (s.defaultsV2 === true){
     defaultsV2 = true;
   } else {
     defaultsV2 = true;
-    currentBack = BACK_DESIGNS[0];
-    selectedBackId = "foto-swieta";
     applyBg("bordo");
   }
 }
@@ -3972,6 +3976,7 @@ function applyInitialSettings(s){
    a przycisk nowej gry zastępuje go świeżym rozdaniem. */
 var SAVED_GAME_KEY = "stosy-saved-game-v1";
 var persistSuspended = false; // render przy samym wznowieniu nie odświeża znacznika czasu zapisu
+var lastPersistedKey = ""; // ostatni zapisany układ — render bez zmiany układu nie zapisuje od nowa
 var savedGameCleared = false; // zapis już skasowany — nie wysyłaj kasowania w kółko
 
 function stateForSave(state){
@@ -3994,6 +3999,12 @@ function persistGameState(force){
     return;
   }
   savedGameCleared = false;
+  var stateJson = JSON.stringify(stateForSave(G));
+  var persistKey = currentGameId + "|" + gameMode + "|" + difficulty +
+    "|" + (G.phase === "cpu" ? (cpuStage || "playing") : "") +
+    "|" + Object.keys(spreadColumns).sort().join(",") + "|" + stateJson;
+  if (!force && persistKey === lastPersistedKey) return;
+  lastPersistedKey = persistKey;
   var snapshot = {
     v: 1,
     savedAt: Date.now(),
@@ -4005,10 +4016,8 @@ function persistGameState(force){
     learn: LEARN,
     cpuStage: G.phase === "cpu" ? (cpuStage || "playing") : null,
     initialDeal: initialDeal,
-    state: stateForSave(G),
-    // Cofanie ruchów też wraca po wznowieniu, ale tylko ostatnie
-    // ruchy bieżącej tury, żeby zapis nie rósł bez końca.
-    undo: undoStack.slice(-12).map(stateForSave)
+    spreadColumns: Object.keys(spreadColumns),
+    state: JSON.parse(stateJson)
   };
   var json = JSON.stringify(snapshot);
   try { localStorage.setItem(SAVED_GAME_KEY, json); } catch (e) { /* tryb prywatny / brak miejsca — zostaje kopia serwerowa */ }
@@ -4144,21 +4153,13 @@ function restoreSavedGame(serverJson){
   savedGameCleared = false;
   G = snap.state;
   G.log = [];
+  spreadColumns = {};
+  if (Array.isArray(snap.spreadColumns))
+    snap.spreadColumns.forEach(function(key){
+      if (/^p[01]-[0-3]$/.test(key)) spreadColumns[key] = true;
+    });
+  lastPersistedKey = "";
   G._rng = Math.random;
-  // Cofanie: tylko poprawne migawki; jedna uszkodzona nie kasuje partii.
-  undoStack = [];
-  if (Array.isArray(snap.undo)){
-    for (var ui = 0; ui < snap.undo.length; ui++){
-      var undoSeen = {};
-      if (validSavedState(snap.undo[ui], undoSeen) &&
-          Object.keys(undoSeen).length === 112 &&
-          snap.undo[ui].phase === "player"){
-        snap.undo[ui].log = [];
-        snap.undo[ui]._rng = Math.random;
-        undoStack.push(snap.undo[ui]);
-      }
-    }
-  }
   if (snap.learn && typeof snap.learn === "object" &&
       Number.isFinite(snap.learn.samples) && snap.learn.samples >= 0){
     var fresh = freshLearnProfile(), restoredLearn = {};
@@ -4330,11 +4331,11 @@ function cardsDrawnSince(idx, before){
 }
 
 /* ---------- koszulki kart: galeria ----------
-   Zostają tylko dwie koszulki rysowane/wbudowane w grę: świąteczna
-   z Mikołajami i mocno klasyczna w stylu dawnych talii (czerwony
-   ornament karciany rysowany w kodzie, bez cudzych grafik) — obok
-   własnego zdjęcia gracza i przycisku dodania zdjęcia. Dawne słabe
-   wzory i koszulka losowa usunięte. */
+   Zostaje jedna koszulka wbudowana w grę: mocno klasyczna
+   w stylu dawnych talii (czerwony ornament karciany rysowany
+   w kodzie, bez cudzych grafik) — obok własnego zdjęcia gracza
+   i przycisku dodania zdjęcia. Świąteczne zdjęcie w czapeczkach
+   usunięte z gotowych koszulek: własną grafikę każdy wybiera sam. */
 function classicBackEmblem(){
   var cream = "#f6ead2", gold = "#e3a72f";
   /* Narożny zawijas; cztery narożniki to lustrzane odbicia tego
@@ -4394,11 +4395,6 @@ function classicBackEmblem(){
     '<circle cx="0" cy="19" r="1.8" fill="' + cream + '"/></g></svg>';
 }
 var BACK_DESIGNS = [
-  { id: "foto-swieta", name: "Świąteczna",
-    photo: christmasBackUrl,
-    bg: "linear-gradient(160deg,#57101d,#380912)",
-    border: "#380912", ink: "#fff3dc",
-    emblem: "❄" },
   { id: "klasyczna", name: "Klasyczna",
     bg: "repeating-linear-gradient(45deg, rgba(246,234,210,.13) 0 1.5px, transparent 1.5px 7px)," +
         "repeating-linear-gradient(-45deg, rgba(246,234,210,.13) 0 1.5px, transparent 1.5px 7px)," +
@@ -4412,7 +4408,7 @@ var BACK_DESIGNS = [
    Wybór jest w tym samym menu co koszulki i zapisuje się w ustawieniach. */
 var faceStyle = "stosy";
 var currentBack = BACK_DESIGNS[0];
-var selectedBackId = "foto-swieta";
+var selectedBackId = "klasyczna";
 /* Własna koszulka ze zdjęcia z telefonu: pusta karta z plusem
    w galerii otwiera wybór zdjęcia, kadr przycina się ręcznie do
    proporcji karty (5:7) bez rozciągania — zdjęcie skaluje się
@@ -4446,7 +4442,7 @@ function deleteCustomBack(){
   customBack = null;
   customDeleteArmed = false;
   try { window.localStorage.removeItem(CUSTOM_BACK_KEY); } catch (e) { /* nic */ }
-  if (selectedBackId === "wlasna") applyBack(BACK_DESIGNS[0], "foto-swieta");
+  if (selectedBackId === "wlasna") applyBack(BACK_DESIGNS[0], "klasyczna");
   else renderGallery();
   cardSound("pick");
 }
@@ -4614,7 +4610,8 @@ function loadSavedBack(){
       currentBack = BACK_DESIGNS[i]; selectedBackId = saved.id;
       return;
     }
-  /* Dawne koszulki zniknęły z galerii — zostaje świąteczna. */
+  /* Dawne koszulki (w tym świąteczne zdjęcie) zniknęły z galerii —
+     zapisany wybór, którego już nie ma, zostaje klasyczna. */
 }
 function renderLobbyBacks(){
   var row = $("lobby-backs-row");
@@ -4656,9 +4653,9 @@ function ownBackPayload(done){
         var small = canvas.toDataURL("image/jpeg", 0.8);
         online.ownBackCache = { src: photo, photo: small };
         done({ id: "wlasna", photo: small });
-      } catch (e) { done({ id: "foto-swieta" }); }
+      } catch (e) { done({ id: "klasyczna" }); }
     };
-    img.onerror = function(){ done({ id: "foto-swieta" }); };
+    img.onerror = function(){ done({ id: "klasyczna" }); };
     img.src = photo;
     return;
   }
@@ -4824,7 +4821,20 @@ var gameToken = 0;          // unieważnia asynchroniczną turę komputera
 var cpuHighlight = null;    // np. "cpu-stock", "cpu-discard-2", "cpu-hand"
 var cpuHighlightHandIdx = null; // która zakryta karta z ręki komputera właśnie schodzi
 var spreadPileIdx = null; // rozsunięty stos środkowy albo null
-var spreadColumn = null;  // rozsunięta kolumna właściciela: "p0-2" / "p1-0" albo null
+/* Rozsunięte kolumny: zbiór kluczy "p0-2" / "p1-0". Kolumna
+   zostaje rozsunięta na stałe, aż gracz kliknie ją jeszcze raz —
+   dowolna ilość naraz, każda zsuwana ręcznie. Ruchy, przeciąganie
+   i rozsunięcie innej kolumny niczego nie zsuwają. */
+var spreadColumns = {};
+function isColumnSpread(owner, idx){
+  return !!spreadColumns["p" + owner + "-" + idx];
+}
+function toggleColumnSpread(owner, idx){
+  var key = "p" + owner + "-" + idx;
+  if (spreadColumns[key]) delete spreadColumns[key];
+  else spreadColumns[key] = true;
+}
+function clearSpreadColumns(){ spreadColumns = {}; }
 var fxCardId = null;
 var fxAt = 0;
 /* Karta położona przez przeciwnika ma jaśniejszą obwódkę gasnącą
@@ -4876,7 +4886,7 @@ function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
    szumu i miękkie stuknięcie przy położeniu, zamiast elektronicznych pisków.
    Inny odcień ma położenie na środek, inny odrzut na kolumnę, a dobieranie
    brzmi jak kilka kart przesuwanych jedna po drugiej. */
-var audioCtx = null, noiseBuffer = null;
+var audioCtx = null, noiseBuffer = null, masterGain = null;
 /* Samouczek nowej mechaniki: kliknięcia łapki słychać zawsze,
    także przy wyłączonych dźwiękach gry (force), a dźwięki samej
    gry na czas animacji milczą, żeby nie mieszać pokazu z partią. */
@@ -4884,7 +4894,22 @@ var tutorialRunning = false;
 function ensureAudio(force){
   if (!soundOn && !force) return null;
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!audioCtx){
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      /* Wspólny, miękki tor wyjściowy: lekki filtr dolnoprzepustowy
+         zdejmuje ostre wysokie tony szelestu, a kompresor wyrównuje
+         głośność — dźwięki są miększe i równiejsze. */
+      var soft = audioCtx.createBiquadFilter();
+      soft.type = "lowpass"; soft.frequency.value = 5200; soft.Q.value = 0.4;
+      var comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -24; comp.knee.value = 18;
+      comp.ratio.value = 4; comp.attack.value = 0.004;
+      comp.release.value = 0.18;
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.82;
+      masterGain.connect(soft); soft.connect(comp);
+      comp.connect(audioCtx.destination);
+    }
     if (audioCtx.state === "suspended") audioCtx.resume();
     if (!noiseBuffer){
       noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
@@ -4903,9 +4928,9 @@ function noiseBurst(ctx, t, dur, type, freqFrom, freqTo, q, peak){
   filter.frequency.exponentialRampToValueAtTime(Math.max(40, freqTo), t + dur);
   var g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + dur * 0.35);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + dur * 0.45);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+  src.connect(filter); filter.connect(g); g.connect(masterGain || ctx.destination);
   src.start(t, Math.random() * 0.5);
   src.stop(t + dur + 0.05);
 }
@@ -4915,9 +4940,9 @@ function softThump(ctx, t, freq, peak, dur){
   o.frequency.setValueAtTime(freq, t);
   o.frequency.exponentialRampToValueAtTime(freq * 0.6, t + dur);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + 0.012);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + 0.02);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(ctx.destination);
+  o.connect(g); g.connect(masterGain || ctx.destination);
   o.start(t); o.stop(t + dur + 0.05);
 }
 function cardSound(kind, delay, vol, force){
@@ -4927,45 +4952,45 @@ function cardSound(kind, delay, vol, force){
   var t = ctx.currentTime + (delay || 0), v = vol || 1, i;
   if (kind === "place"){
     // szelest przesuwanej karty i miękkie położenie na stos
-    noiseBurst(ctx, t, 0.16, "bandpass", 700, 2400, 0.7, 0.16 * v);
-    noiseBurst(ctx, t + 0.09, 0.05, "highpass", 2600, 2600, 0.7, 0.045 * v);
-    softThump(ctx, t + 0.09, 170, 0.05 * v, 0.07);
+    noiseBurst(ctx, t, 0.18, "bandpass", 560, 1700, 0.6, 0.11 * v);
+    noiseBurst(ctx, t + 0.1, 0.05, "highpass", 1900, 1900, 0.6, 0.025 * v);
+    softThump(ctx, t + 0.1, 150, 0.035 * v, 0.08);
   } else if (kind === "close"){
     // położenie króla i zsunięcie całego zamkniętego stosu
     cardSound("place", delay || 0, v);
-    noiseBurst(ctx, t + 0.16, 0.24, "bandpass", 600, 1700, 0.7, 0.12 * v);
+    noiseBurst(ctx, t + 0.16, 0.26, "bandpass", 480, 1250, 0.6, 0.085 * v);
     softThump(ctx, t + 0.3, 140, 0.04 * v, 0.09);
   } else if (kind === "soft"){
     // odrzut / uzupełnienie kolumny — niższy, spokojniejszy szelest
-    noiseBurst(ctx, t, 0.14, "bandpass", 500, 1400, 0.7, 0.11 * v);
+    noiseBurst(ctx, t, 0.16, "bandpass", 420, 1050, 0.6, 0.08 * v);
     softThump(ctx, t + 0.08, 140, 0.035 * v, 0.07);
   } else if (kind === "draw"){
     // kilka kart dobieranych jedna po drugiej
     for (i = 0; i < 4; i++)
-      noiseBurst(ctx, t + i * 0.055, 0.09, "bandpass", 800 + i * 160, 2100, 0.8, 0.09 * v);
+      noiseBurst(ctx, t + i * 0.055, 0.1, "bandpass", 620 + i * 120, 1500, 0.65, 0.065 * v);
     softThump(ctx, t + 0.2, 150, 0.03 * v, 0.06);
   } else if (kind === "invalid"){
     // głuchy, miękki odgłos — karta tu nie pasuje
-    noiseBurst(ctx, t, 0.12, "lowpass", 420, 200, 0.7, 0.08 * v);
-    softThump(ctx, t, 105, 0.055 * v, 0.12);
+    noiseBurst(ctx, t, 0.13, "lowpass", 340, 170, 0.6, 0.06 * v);
+    softThump(ctx, t, 96, 0.04 * v, 0.13);
   } else if (kind === "click"){
     // kliknięcie łapki w samouczku, jak klik myszy przy zdalnym
     // zarządzaniu: krótki, wyraźny stuk, zawsze słyszalny
-    noiseBurst(ctx, t, 0.035, "highpass", 2800, 2800, 0.7, 0.14 * v);
-    softThump(ctx, t, 820, 0.06 * v, 0.045);
+    noiseBurst(ctx, t, 0.035, "highpass", 2100, 2100, 0.6, 0.09 * v);
+    softThump(ctx, t, 640, 0.04 * v, 0.05);
   } else if (kind === "pick"){
-    noiseBurst(ctx, t, 0.08, "bandpass", 900, 1800, 0.8, 0.05 * v);
+    noiseBurst(ctx, t, 0.09, "bandpass", 700, 1350, 0.65, 0.038 * v);
   } else if (kind === "win"){
     // kaskada kart, coraz jaśniejsza, z ostatnim położeniem
     for (i = 0; i < 5; i++)
-      noiseBurst(ctx, t + i * 0.09, 0.13, "bandpass", 700 + i * 220, 2400 + i * 200, 0.7, 0.11 * v);
+      noiseBurst(ctx, t + i * 0.09, 0.14, "bandpass", 560 + i * 170, 1750 + i * 150, 0.6, 0.08 * v);
     softThump(ctx, t + 0.48, 190, 0.06 * v, 0.1);
   } else if (kind === "sweep"){
     // jedno szybkie szuśnięcie — pojedynczy szast kart ze stołu
-    noiseBurst(ctx, t, 0.3, "bandpass", 500, 2600, 0.6, 0.15 * v);
+    noiseBurst(ctx, t, 0.32, "bandpass", 420, 1800, 0.55, 0.105 * v);
   } else if (kind === "lose"){
-    noiseBurst(ctx, t, 0.16, "bandpass", 600, 1100, 0.7, 0.09 * v);
-    noiseBurst(ctx, t + 0.2, 0.2, "bandpass", 480, 800, 0.7, 0.08 * v);
+    noiseBurst(ctx, t, 0.17, "bandpass", 480, 880, 0.6, 0.065 * v);
+    noiseBurst(ctx, t + 0.2, 0.21, "bandpass", 400, 660, 0.6, 0.058 * v);
     softThump(ctx, t + 0.34, 110, 0.04 * v, 0.12);
   }
 }
@@ -5006,11 +5031,6 @@ function setStatus(msg, sub, keyTransition){
     toastUntil = 0;
   }
 }
-function addLog(html){
-  G.log.unshift(html);
-  if (G.log.length > 40) G.log.length = 40;
-}
-
 function cloneState(state){
   var copy = JSON.parse(JSON.stringify(state, function(k, v){ return k === "_rng" ? undefined : v; }));
   copy._rng = state._rng;
@@ -5083,11 +5103,19 @@ function stackHTML(innerHTML, count, showBadge, kind){
      cień dookoła (liczba kart trafia do CSS). Talia zachowuje
      dawny lekki nieład: karty spod spodu przesunięte o kilka
      pikseli, jak w prawdziwym stosiku — sama karta ma dokładnie
-     tę samą wielkość co wszystkie pozostałe. */
+     tę samą wielkość co wszystkie pozostałe. Tylko w kupce,
+     z której się schodzi (kind "stock" / "stock-opp"), karta pod
+     wierzchnią leży rewersem do góry: widać koszulkę właściciela,
+     nie to, co pod nią. Nie pod talią dobierania i nie pod kolumną. */
   var plain = kind === "center";
   var ghosts = "";
-  if (!plain && count >= 3) ghosts += '<span class="ghost g2"></span>';
-  if (!plain && count >= 2) ghosts += '<span class="ghost"></span>';
+  if ((kind === "stock" || kind === "stock-opp") && count >= 2)
+    ghosts += backHTML("stock-card stock-under",
+      kind === "stock-opp" && isOnline() ? opponentBackDesign() : null);
+  else {
+    if (!plain && count >= 3) ghosts += '<span class="ghost g2"></span>';
+    if (!plain && count >= 2) ghosts += '<span class="ghost"></span>';
+  }
   var badge = showBadge && count != null ? '<span class="badge">' + count + '</span>' : "";
   var cls = "stackwrap" + (kind ? " " + kind + "-stack" : "");
   var style = kind === "center"
@@ -5186,12 +5214,19 @@ function columnHTML(cards, emptyLabel, mirror, spread){
     ? "min(calc(" + (n - 1) + "*((" + spreadStepCss + ") - (" +
       stepCss + "))),calc(var(--colw)*2.2))"
     : null;
+  /* Wysokość kaskady zawsze wprost w stylu, z liczbą kart jako
+     literałem: zapis z arkusza ((var(--n) - 1) * var(--step))
+     przeglądarka odrzucała, więc tacka przeciwnika wyrównywała
+     kolumnę do dołu bez wysokości kaskady i karty spod spodu
+     wychodziły pod tackę, na środek stołu. Z jawną wysokością
+     kolumna przeciwnika kończy się nad środkiem, symetrycznie
+     do kolumn gracza. */
   var html = '<span class="cascade' + (spreadStepCss ? " spread" : "") +
     '" style="--n:' + n + ';--step:' +
     (spreadStepCss || stepCss) +
+    ';height:calc(var(--colw)*1.4 + ' + (n - 1) + '*(' + stepCss + '))' +
     (spreadStepCss
-      ? ';height:calc(var(--colw)*1.4 + ' + (n - 1) + '*(' + stepCss + '))' +
-        ';--spread-top:' + (mirror ? spreadExtraCss : spreadShiftCss) +
+      ? ';--spread-top:' + (mirror ? spreadExtraCss : spreadShiftCss) +
         ';--spread-bottom:' + (mirror ? spreadShiftCss : spreadExtraCss)
       : "") + '">';
   for (var i = 0; i < n; i++){
@@ -5372,7 +5407,7 @@ function renderBoard(){
   }
   var oppStockTop = topOf(cpu.stock);
   html += pileHTML({
-    inner: cpu.stock.length ? stackHTML(cardFaceHTML(topOf(cpu.stock), "stock-card"), cpu.stock.length, true) : emptySlotHTML("✓", "stock-card"),
+    inner: cpu.stock.length ? stackHTML(cardFaceHTML(topOf(cpu.stock), "stock-card"), cpu.stock.length, true, "stock-opp") : emptySlotHTML("✓", "stock-card"),
     // Tryb dewelopera: stos przeciwnika też jest wybieralny, żeby
     // zejść za niego z kart choćby w jednym ruchu.
     action: devMode && oppStockTop && G.phase !== "over"
@@ -5395,7 +5430,7 @@ function renderBoard(){
   for (i = 0; i < 4; i++){
     var cpuColEmpty = cpu.discards[i].length === 0;
     var cpuColTop = topOf(cpu.discards[i]);
-    var cpuSpread = spreadColumn === "p" + opp + "-" + i && cpu.discards[i].length > 1;
+    var cpuSpread = isColumnSpread(opp, i) && cpu.discards[i].length > 1;
     html += pileHTML({
       inner: columnHTML(cpu.discards[i], "", true, cpuSpread),
       // W trybie dewelopera kolumna przeciwnika jest też celem
@@ -5494,7 +5529,7 @@ function renderBoard(){
   html += '<section class="zone"><div class="row player-row">';
   var stockTop = topOf(me.stock);
   html += pileHTML({
-    inner: stockTop ? stackHTML(cardFaceHTML(stockTop, "stock-card"), me.stock.length, true) : emptySlotHTML("✓", "stock-card"),
+    inner: stockTop ? stackHTML(cardFaceHTML(stockTop, "stock-card"), me.stock.length, true, "stock") : emptySlotHTML("✓", "stock-card"),
     action: myTurn && stockTop ? "stock" : null, idx: 0,
     style: playerColorStyle(view),
     cls: "stockpile " + (isSelected("stock", 0, view) ? "selected " : "") +
@@ -5519,7 +5554,7 @@ function renderBoard(){
                (colEmpty || !myEmpty.length)))) cls += "target ";
     else if (myTurn && mt && (devMode || playablePiles(G, mt).length))
       cls += "playable ";
-    var mySpread = spreadColumn === "p" + view + "-" + i && me.discards[i].length > 1;
+    var mySpread = isColumnSpread(view, i) && me.discards[i].length > 1;
     if (mySpread) cls += "spread ";
     html += pileHTML({
       inner: columnHTML(me.discards[i], "", false, mySpread),
@@ -5684,7 +5719,7 @@ function startGame(swapDeal){
   resumeCovered = false;
   surrenderedBy = null;
   spreadPileIdx = null;
-  spreadColumn = null;
+  clearSpreadColumns();
   startGameClock();
   if (swapDeal && initialDeal){
     G = swappedDealState(initialDeal);
@@ -5695,7 +5730,6 @@ function startGame(swapDeal){
     captureInitialDeal(seed);
   }
   selected = null;
-  undoStack = [];
   cpuHighlight = null;
   cpuHighlightHandIdx = null;
   fxCardId = null;
@@ -5709,9 +5743,6 @@ function startGame(swapDeal){
     G.turn = 0;
     setStatus("Gracz na gracz — zaczyna Gracz 1.",
               "Karty są zakryte. Gracz 1: dotknij swoich kart na dole stołu, aby je odkryć i zacząć ruch.", true);
-    addLog(swapDeal
-      ? "Rewanż z zamianą stron — to samo rozdanie, gracze siedzą po przeciwnych stronach stołu. Zaczyna Gracz 1, jego karty są zakryte do dotknięcia."
-      : "Nowa gra gracz na gracz — stosy i kolumny wyłożone, karty rozdane. Zaczyna Gracz 1, jego karty są zakryte do dotknięcia.");
   } else {
     dealtRevealSeen[0] = true;
     markNewlyDrawn(G.players[0].hand.slice());
@@ -5726,9 +5757,6 @@ function startGame(swapDeal){
         : "Twoja tura. Kolumny są już wyłożone, a Ty masz 5 kart na ręce.",
               "Gdy wyłożysz wszystkie karty z ręki, dobierzesz kolejne pięć, dotykając talii na środku. Asa na środek możesz wyłożyć, ale nie musisz.",
               !!swapDeal);
-    addLog(swapDeal
-      ? "Rewanż z zamianą stron — to samo rozdanie, siadacie po przeciwnych stronach stołu. Zaczynasz Ty, kartami komputera."
-      : "Nowa gra — stosy i kolumny wyłożone, karty na ręce rozdane. Zaczynasz Ty.");
   }
   render();
 }
@@ -5754,7 +5782,6 @@ function playerPlay(pileIdx){
     return;
   }
   spreadPileIdx = null;
-  spreadColumn = null;
   var idx = activeIdx();
   if (endingPlaced(G, idx)){
     cardSound("invalid");
@@ -5763,11 +5790,9 @@ function playerPlay(pileIdx){
     render();
     return;
   }
-  undoStack.push(cloneState(G));
   var ev = executePlay(G, idx, selected.source, selected.sourceIdx, pileIdx);
   setFx(ev.card.id);
   selected = null;
-  addLog(esc(describePlay(whoName(idx), ev, pileIdx)));
   cardSound(ev.closed ? "close" : "place");
   if (ev.won){ render(); endGame(); return; }
   var pending = pendingColumn(G, idx);
@@ -5797,13 +5822,10 @@ function playerDraw(){
   var idx = activeIdx();
   if (G.phase !== "player" || !canDrawMidTurn(G, idx)) return;
   if (endingPlaced(G, idx)) return;
-  undoStack.push(cloneState(G));
   var beforeDraw = handIdSet(idx);
   var d = drawFiveMidTurn(G, idx);
   markNewlyDrawn(cardsDrawnSince(idx, beforeDraw));
   selected = null;
-  addLog(whoName(idx) + (isPvP() ? ": dobiera " : ": dobierasz ") + d.drawn + " " + cardsWord(d.drawn) + " z talii. Tura trwa dalej." +
-         (d.reshuffled ? " Talia przetasowana z zamkniętych stosów." : ""));
   cardSound("draw");
   var pending = pendingColumn(G, idx);
   if (pending !== null)
@@ -5824,17 +5846,12 @@ function playerColumnRefill(pileIdx){
   }
   var idx = activeIdx();
   if (!isPvP() && !isOnline()) observePlayerDiscard(G, selected.sourceIdx, pileIdx);
-  undoStack.push(cloneState(G));
   var r = executeColumnRefill(G, idx, selected.sourceIdx, pileIdx);
   setFx(r.card.id);
   selected = null;
-  addLog(whoName(idx) + ": " + esc(cardName(r.card)) + " uzupełnia pustą kolumnę " + (pileIdx + 1) +
-         ". To nie koniec tury.");
   cardSound("soft");
   var pending = pendingColumn(G, idx);
   if (endingPlaced(G, idx) && pending === null){
-    undoStack = [];
-    addLog(whoName(idx) + ": wszystkie kolumny wypełnione, karta kończąca leży. Koniec tury.");
     clearNewlyDrawn();
     if (isPvP()) beginHandover(1 - idx); else beginCpuTurn();
     return;
@@ -5847,12 +5864,8 @@ function playerColumnRefill(pileIdx){
       var fill = executeColumnRefillFromDeck(G, idx, rest[fi]);
       if (!fill) break;
       setFx(fill.card.id);
-      addLog(whoName(idx) + ": pustą kolumnę " + (rest[fi] + 1) + " uzupełniono kartą " +
-             esc(cardName(fill.card)) + " z talii, bo ręka była pusta.");
     }
     if (pendingColumn(G, idx) === null){
-      undoStack = [];
-      addLog(whoName(idx) + ": koniec tury.");
       clearNewlyDrawn();
       if (isPvP()) beginHandover(1 - idx); else beginCpuTurn();
       return;
@@ -5901,7 +5914,6 @@ function playerDiscard(pileIdx){
     return;
   }
   if (!isPvP()) observePlayerDiscard(G, selected.sourceIdx, pileIdx);
-  undoStack.push(cloneState(G));
   var card = executeDiscard(G, idx, selected.sourceIdx, pileIdx);
   markEndingPlaced(G, idx);
   setFx(card.id);
@@ -5914,20 +5926,14 @@ function playerDiscard(pileIdx){
       var fill = executeColumnRefillFromDeck(G, idx, rest[fi]);
       if (!fill) break;
       setFx(fill.card.id);
-      addLog(whoName(idx) + ": pustą kolumnę " + (rest[fi] + 1) + " uzupełniono kartą " +
-             esc(cardName(fill.card)) + " z talii, bo ręka była pusta.");
     }
     pending = pendingColumn(G, idx);
   }
   if (pending === null){
-    undoStack = [];
-    addLog(whoName(idx) + ": " + esc(cardName(card)) + " na kolumnę " + (pileIdx + 1) + ". Koniec tury.");
     clearNewlyDrawn();
     if (isPvP()) beginHandover(1 - idx); else beginCpuTurn();
     return;
   }
-  addLog(whoName(idx) + ": " + esc(cardName(card)) + " na kolumnę " + (pileIdx + 1) +
-         " — karta kończąca położona, do uzupełnienia: " + emptyColsLabel(idx) + ".");
   setStatus("Karta kończąca położona — uzupełnij jeszcze: " + emptyColsLabel(idx) + ".",
             "Połóż kartę z ręki na pustą kolumnę, a tura skończy się sama. Na środek nie grasz już w tej turze.");
   render();
@@ -5946,7 +5952,6 @@ function beginHandover(nextIdx){
   G.turn = nextIdx;
   selected = null;
   clearNewlyDrawn();
-  undoStack = [];
   cpuHighlight = null;
   cpuHighlightHandIdx = null;
   setStatus("Koniec ruchu — przekaż telefon. Teraz Gracz " + (nextIdx + 1) + ".",
@@ -5970,12 +5975,10 @@ function revealHand(){
   } else {
     markNewlyDrawn(cardsDrawnSince(idx, beforeDraw));
   }
-  undoStack = [];
   selected = null;
   if (d.drawn) cardSound("draw");
   if (!G.players[idx].hand.length){
     G.passStreak++;
-    addLog("Gracz " + (idx + 1) + " nie ma kart na ręce ani w talii — pasuje tę turę.");
     if (G.passStreak >= 2 && !G.draw.length && !G.recycle.length){
       G.phase = "over"; G.drawGame = true;
       render(); endGame(); return;
@@ -5989,7 +5992,6 @@ function revealHand(){
             (d.drawn ? " Dobranie do pięciu: " + d.drawn + " " + cardsWord(d.drawn) + "." : "") +
             (pending !== null ? " Do uzupełnienia przed końcem tury: " + emptyColsLabel(idx) + "." : ""),
             d.reshuffled ? "Talia została przetasowana z zamkniętych stosów." : "");
-  addLog("Ruch gracza " + (idx + 1) + (d.drawn ? " — dobiera " + d.drawn + " " + cardsWord(d.drawn) + " do pięciu." : "."));
   render();
 }
 
@@ -6016,8 +6018,7 @@ async function cpuTurn(token, alreadyDrew){
     dealQueue = cardsDrawnSince(1, cpuBefore).map(function(c){
       return { id: c.id, side: "top" };
     });
-    if (d.drawn){ addLog("Komputer dobiera " + d.drawn + " " + cardsWord(d.drawn) + " do pięciu."); cardSound("draw", 0, 0.7); }
-    if (d.reshuffled) addLog("Talia przetasowana z zamkniętych stosów.");
+    if (d.drawn){ cardSound("draw", 0, 0.7); }
   }
   cpuStage = "playing";
   render();
@@ -6033,8 +6034,6 @@ async function cpuTurn(token, alreadyDrew){
       dealQueue = cardsDrawnSince(1, cpuMidBefore).map(function(c){
         return { id: c.id, side: "top" };
       });
-      addLog("Komputer dobiera " + mid.drawn + " " + cardsWord(mid.drawn) + " z talii. Jego tura trwa dalej." +
-             (mid.reshuffled ? " Talia przetasowana z zamkniętych stosów." : ""));
       cardSound("draw", 0, 0.7);
       setStatus("Komputer dobiera karty z talii…");
       cpuHighlight = "cpu-hand";
@@ -6051,9 +6050,6 @@ async function cpuTurn(token, alreadyDrew){
     if (!plan){
       cpuStage = "done";
       G.passStreak++;
-      addLog(G.players[1].hand.length === 0
-        ? "Komputer kończy turę bez karty na ręce."
-        : "Komputer nie ma kart do zagrania — pasuje.");
       break;
     }
     cpuHighlight = plan.source === "stock" ? "cpu-stock"
@@ -6072,7 +6068,6 @@ async function cpuTurn(token, alreadyDrew){
     if (plan.type === "play"){
       var ev = executePlay(G, 1, plan.source, plan.sourceIdx, plan.pile);
       setFx(ev.card.id, true);
-      addLog(esc(describePlay("Komputer", ev, plan.pile)));
       cardSound(ev.closed ? "close" : "place", 0, 0.8);
       render();
       if (ev.won){ endGame(); return; }
@@ -6080,8 +6075,6 @@ async function cpuTurn(token, alreadyDrew){
     } else if (plan.type === "refillColumn"){
       var refill = executeColumnRefill(G, 1, plan.sourceIdx, plan.pile);
       setFx(refill.card.id, true);
-      addLog("Komputer: " + esc(cardName(refill.card)) + " uzupełnia pustą kolumnę " +
-             (plan.pile + 1) + ". To nie koniec jego tury.");
       cardSound("soft", 0, 0.8);
       setStatus("Tura komputera…");
       render();
@@ -6092,8 +6085,6 @@ async function cpuTurn(token, alreadyDrew){
       var deckFill = executeColumnRefillFromDeck(G, 1, plan.pile);
       if (!deckFill){ cpuStage = "done"; break; }
       setFx(deckFill.card.id, true);
-      addLog("Komputer: pustą kolumnę " + (plan.pile + 1) +
-             " uzupełniono kartą z talii, bo jego ręka była pusta.");
       cardSound("soft", 0, 0.8);
       setStatus("Tura komputera…");
       render();
@@ -6102,7 +6093,6 @@ async function cpuTurn(token, alreadyDrew){
       var card = executeDiscard(G, 1, plan.sourceIdx, plan.pile);
       cpuStage = "done";
       setFx(card.id, true);
-      addLog("Komputer: " + esc(cardName(card)) + " na kolumnę " + (plan.pile + 1) + ".");
       cardSound("soft", 0, 0.8);
       render();
       await wait(430);
@@ -6128,7 +6118,6 @@ function beginPlayerTurn(){
   var beforeDraw = handIdSet(0);
   var d = startTurn(G, 0);
   markNewlyDrawn(cardsDrawnSince(0, beforeDraw));
-  undoStack = [];
   selected = null;
   if (!G.players[0].hand.length){
     G.passStreak++;
@@ -6189,9 +6178,22 @@ function clearSweep(){
   secretTimers.forEach(function(t){ clearTimeout(t); });
   secretTimers = [];
 }
+/* Karta spod spodu kolumny, gdy widać ją w całości (przeciąganie
+   wierzchniej, animacja końca partii), ma wyglądać jak normalna
+   karta — nie pusta z samą literą rangi. Zdejmujemy klasy paska
+   (buried) i dokładki klasycznych indeksów. */
+function makeCardNormal(el){
+  if (!el || !el.classList) return el;
+  var wasBuried = el.classList.contains("buried");
+  el.classList.remove("buried", "buried-up", "buried-down",
+    "spread-buried");
+  if (wasBuried && el.classList.contains("classic-face"))
+    el.querySelectorAll(".corner").forEach(function(c){ c.remove(); });
+  return el;
+}
 /* Kopia karty ustawiona dokładnie na prostokącie oryginału. */
 function fxCloneCard(el, rect, extraClass){
-  var clone = el.cloneNode(true);
+  var clone = makeCardNormal(el.cloneNode(true));
   clone.classList.add("sweep-card");
   if (extraClass) clone.classList.add(extraClass);
   clone.removeAttribute("id");
@@ -6798,7 +6800,6 @@ function enterDevMode(){
     G: cloneState(G),
     selected: selected ? { owner: selected.owner,
       source: selected.source, sourceIdx: selected.sourceIdx } : null,
-    undoStack: undoStack.map(cloneState),
     cpuStage: cpuStage,
     resumeCovered: resumeCovered,
     testMode: testMode,
@@ -6817,7 +6818,7 @@ function enterDevMode(){
     statusMsg: statusMsg,
     statusSub: statusSub,
     spreadPileIdx: spreadPileIdx,
-    spreadColumn: spreadColumn
+    spreadColumns: Object.assign({}, spreadColumns)
   };
   gameToken++; // zatrzymaj asynchroniczną turę komputera
   devMode = true;
@@ -6830,7 +6831,7 @@ function enterDevMode(){
   cpuHighlightHandIdx = null;
   selected = null;
   spreadPileIdx = null;
-  spreadColumn = null;
+  clearSpreadColumns();
   clearSweep();
   $("end-overlay").hidden = true;
   $("rules-overlay").hidden = true;
@@ -6873,7 +6874,6 @@ function exitDevMode(){
   }
   G = snap.G;
   selected = snap.selected;
-  undoStack = snap.undoStack;
   cpuStage = snap.cpuStage;
   resumeCovered = snap.resumeCovered;
   testMode = snap.testMode;
@@ -6887,7 +6887,7 @@ function exitDevMode(){
   dealtRevealSeen = snap.dealtRevealSeen;
   LEARN = snap.learn;
   spreadPileIdx = snap.spreadPileIdx;
-  spreadColumn = snap.spreadColumn;
+  spreadColumns = snap.spreadColumns || {};
   cpuHighlight = null;
   cpuHighlightHandIdx = null;
   fxCardId = null;
@@ -6939,7 +6939,6 @@ function devSelect(owner, source, idx){
 function devAfterMove(owner, card){
   selected = null;
   spreadPileIdx = null;
-  spreadColumn = null;
   if (G.phase === "over" || G.winner !== null){
     render();
     endGame();
@@ -6959,8 +6958,6 @@ function devPlayToCenter(pileIdx){
   var ev = executePlay(G, owner, selected.source,
     selected.sourceIdx, pileIdx);
   setFx(ev.card.id, owner !== viewIdx());
-  addLog("Tryb dewelopera: " + esc(cardName(ev.card)) +
-    " na stos środkowy " + (pileIdx + 1) + ".");
   cardSound(ev.closedPile ? "close" : "place");
   devAfterMove(owner, ev.card);
 }
@@ -6983,8 +6980,6 @@ function devPlaceOnColumn(owner, pileIdx){
   if (!card){ selected = null; render(); return; }
   G.players[owner].discards[pileIdx].push(card);
   setFx(card.id, owner !== viewIdx());
-  addLog("Tryb dewelopera: " + esc(cardName(card)) + " na kolumnę " +
-    (pileIdx + 1) + " (" + devOwnerName(owner) + ").");
   cardSound("soft");
   devAfterMove(from, card);
 }
@@ -7023,7 +7018,7 @@ function devDraw(){
     newlyDrawnTimer = setTimeout(function(){
       newlyDrawnIds = {};
       newlyDrawnTimer = null;
-      if (G) render();
+      // Bez przerysowania planszy: obwódka gaśnie sama w CSS.
     }, 3000);
   }
   selected = null;
@@ -7050,9 +7045,8 @@ function startTestBoard(emptyHand){
   cpuStage = null;
   resumeCovered = false;
   spreadPileIdx = null;
-  spreadColumn = null;
+  clearSpreadColumns();
   selected = null;
-  undoStack = [];
   cpuHighlight = null;
   cpuHighlightHandIdx = null;
   fxCardId = null;
@@ -7134,14 +7128,12 @@ function startTestBoard(emptyHand){
       "a as przeciwnika położony za niego na pusty stos wygrywa u niego. " +
       "Wynik testu nie " +
       "zapisuje się w statystykach.", true);
-    addLog("Plansza testowa z pustą ręką — dotknij talii, żeby dobrać karty.");
   } else {
     setStatus("Plansza testowa końca partii.",
       "Jeden ruch do Twojej wygranej: połóż dwójkę ze swojego stosu na asa " +
       "na środku stołu. Albo wybierz asa przeciwnika u góry i połóż go za " +
       "niego na pusty stos — wygra on. Wynik testu nie zapisuje się " +
       "w statystykach.", true);
-    addLog("Plansza testowa końca partii — jeden ruch do wygranej z każdej strony.");
   }
   render();
 }
@@ -7194,15 +7186,16 @@ function devPlaySpreadColumn(owner){
     if (col.length > bestLen){ bestLen = col.length; best = i; }
   });
   if (best < 0) return;
-  var prevColumn = spreadColumn, prevPile = spreadPileIdx;
-  spreadColumn = "p" + owner + "-" + best;
+  var prevColumns = spreadColumns, prevPile = spreadPileIdx;
+  spreadColumns = {};
+  spreadColumns["p" + owner + "-" + best] = true;
   spreadPileIdx = null;
   render();
   var token = ++devAnimToken;
   setTimeout(function(){
     if (token === devAnimToken && devMode &&
-        spreadColumn === "p" + owner + "-" + best){
-      spreadColumn = prevColumn;
+        isColumnSpread(owner, best)){
+      spreadColumns = prevColumns;
       spreadPileIdx = prevPile;
       render();
     }
@@ -7215,15 +7208,15 @@ function devPlaySpreadPile(){
     if (pile.length > bestLen){ bestLen = pile.length; best = i; }
   });
   if (best < 0) return;
-  var prevColumn = spreadColumn, prevPile = spreadPileIdx;
+  var prevColumns = spreadColumns, prevPile = spreadPileIdx;
   spreadPileIdx = best;
-  spreadColumn = null;
+  clearSpreadColumns();
   render();
   var token = ++devAnimToken;
   setTimeout(function(){
     if (token === devAnimToken && devMode && spreadPileIdx === best){
       spreadPileIdx = prevPile;
-      spreadColumn = prevColumn;
+      spreadColumns = prevColumns;
       render();
     }
   }, 2200);
@@ -7557,7 +7550,6 @@ function surrenderGame(){
   selected = null;
   cpuHighlight = null;
   cpuHighlightHandIdx = null;
-  addLog(whoName(surrenderedBy) + (isPvP() ? " poddaje się białą flagą." : ": poddajesz się białą flagą."));
   render();
   endGame();
 }
@@ -7676,6 +7668,7 @@ function onlineSaveClockMs(){
   return gameClockElapsedMs +
     (gameClockRunning && gameClockStartedAt ? Date.now() - gameClockStartedAt : 0);
 }
+var lastOnlineSaveKey = "";
 function saveOnlineHostGame(){
   if (online.role !== "host" || !online.started || !G || G.phase === "over")
     return false;
@@ -7683,9 +7676,8 @@ function saveOnlineHostGame(){
     var stateCopy = JSON.parse(JSON.stringify(G, function(k, v){
       return k === "_rng" ? undefined : v;
     }));
-    if (Array.isArray(stateCopy.log) && stateCopy.log.length > 50)
-      stateCopy.log = stateCopy.log.slice(-50);
-    window.localStorage.setItem(ONLINE_HOST_SAVE_KEY, JSON.stringify({
+    if (Array.isArray(stateCopy.log)) stateCopy.log = [];
+    var saveObj = {
       version: 1,
       savedAt: Date.now(),
       code: online.code,
@@ -7702,7 +7694,15 @@ function saveOnlineHostGame(){
         : online.oppBack ? { id: online.oppBack.id } : null,
       clockElapsedMs: onlineSaveClockMs(),
       state: stateCopy
-    }));
+    };
+    // Zapis tylko przy faktycznej zmianie układu (znacznik czasu
+    // i zegar partii nie liczą się jako zmiana).
+    var saveKey = JSON.stringify(saveObj, function(k, v){
+      return k === "savedAt" || k === "clockElapsedMs" ? undefined : v;
+    });
+    if (saveKey === lastOnlineSaveKey) return true;
+    lastOnlineSaveKey = saveKey;
+    window.localStorage.setItem(ONLINE_HOST_SAVE_KEY, JSON.stringify(saveObj));
     return true;
   } catch (e){ return false; }
 }
@@ -7813,7 +7813,7 @@ function restoreOnlineHostGame(saved){
   G._rng = Math.random;
   initialDeal = saved.initialDeal || null;
   surrenderedBy = null;
-  spreadPileIdx = null; spreadColumn = null;
+  spreadPileIdx = null; clearSpreadColumns();
   clearSweep();
   if (saved.oppBack) receiveOpponentBack(saved.oppBack);
   G.phase = G.turn === 0 ? "player" : "cpu";
@@ -7824,14 +7824,12 @@ function restoreOnlineHostGame(saved){
     ? Math.max(0, saved.clockElapsedMs) : 0;
   gameClockStartedAt = Date.now();
   gameClockRunning = !document.hidden;
-  selected = null; undoStack = [];
+  selected = null;
   cpuHighlight = null; cpuHighlightHandIdx = null; fxCardId = null;
   clearNewlyDrawn();
   $("end-overlay").hidden = true;
   $("btn-back-to-result").hidden = true;
   closeOnlineLobby();
-  addLog("Przywrócono zapisaną partię online — karty leżą tak jak przed wyjściem. Kod pokoju " +
-         esc(online.code) + ".");
   setStatus("Przywrócona partia online — kod pokoju " + online.code + ".",
     "Karty leżą na stole dokładnie tak jak przed wyjściem. " +
     (online.names[1]
@@ -8117,6 +8115,7 @@ function onlineDesc(result, seat){
         (result.endingPlaced
           ? " — karta kończąca położona, do uzupełnienia pusta kolumna."
           : ". Koniec tury.");
+  else if (result.moveType === "reorder") s = "";
   else if (result.moveType === "draw")
     s = who + " dobiera " + result.drawn + " " + cardsWord(result.drawn) +
         " z talii. Tura trwa dalej." +
@@ -8150,7 +8149,6 @@ function hostApplyOnlineMove(seat, move, moveId){
   }
   G.phase = G.phase === "over" ? "over" : (G.turn === 0 ? "player" : "cpu");
   var desc = onlineDesc(result, seat);
-  addLog(esc(desc));
   var event = onlineEventFromResult(result, seat, desc);
   broadcastOnline(event, moveId ? { moveId: moveId } : null);
   applyOnlineEventUI(event, before, false);
@@ -8202,7 +8200,7 @@ function dealOnline(starter, swap){
   resultRecorded = false;
   surrenderedBy = null;
   spreadPileIdx = null;
-  spreadColumn = null;
+  clearSpreadColumns();
   clearSweep();
   startGameClock();
   var seed;
@@ -8220,7 +8218,7 @@ function dealOnline(starter, swap){
   G.phase = starter === online.seat ? "player" : "cpu";
   G.onlineGameId = currentGameId;
   captureInitialDeal(seed);
-  selected = null; undoStack = [];
+  selected = null;
   cpuHighlight = null; cpuHighlightHandIdx = null; fxCardId = null;
   clearNewlyDrawn();
   markNewlyDrawn(G.players[online.seat].hand.slice());
@@ -8230,10 +8228,6 @@ function dealOnline(starter, swap){
   $("end-overlay").hidden = true;
   $("btn-back-to-result").hidden = true;
   closeOnlineLobby();
-  addLog((swap ? "Rewanż z zamianą stron" : "Nowa partia online") +
-         " (" + onlineModeLabel(online.mode) +
-         ") — stosy i kolumny wyłożone, karty rozdane. Zaczyna " +
-         esc(whoName(starter)) + ".");
   setStatus(swap
       ? "Rewanż z zamianą stron — masz karty, które wcześniej miał " + whoName(1) + "."
       : "Partia z graczem " + whoName(1) + " — " +
@@ -8317,10 +8311,10 @@ function applyOnlineEventUI(event, before, isNewGame){
   // Dźwięk, podświetlenie ruchu przeciwnika, animacja dobierania
   // po obu stronach stołu i komunikat. Plakietka tylko przy
   // kluczowych przejściach (nowe rozdanie), nie przy każdym ruchu.
-  selected = null; undoStack = [];
+  selected = null;
   if (G.surrenderedBy != null) surrenderedBy = G.surrenderedBy;
   if (isNewGame){
-    spreadPileIdx = null; spreadColumn = null;
+    spreadPileIdx = null; clearSpreadColumns();
     clearSweep();
     surrenderedBy = null;
     markNewlyDrawn(G.players[online.seat].hand.slice());
@@ -8570,7 +8564,7 @@ function guestHandleOnline(msg){
       online.statsRecordedId = null;
       if (!isNew || first) surrenderedBy = G.surrenderedBy != null ? G.surrenderedBy : null;
       startGameClock();
-      undoStack = []; cpuHighlight = null; cpuHighlightHandIdx = null;
+      cpuHighlight = null; cpuHighlightHandIdx = null;
       updateModeMenu();
       sendOwnBack();
     }
@@ -8870,19 +8864,19 @@ function onPileClick(action, idx, el){
    nad palec ani żadnego wyprzedzania. Nad miejscem, na które
    karta pasuje, ma zielony obrys; gdy wyraźnie wjedzie na pole,
    gdzie nie można jej położyć, dostaje czerwony obrys i razem
-   z nim telefon daje wyraźny, krótki sygnał wibracyjny
+   z nim telefon daje bardzo subtelny, krótki sygnał wibracyjny
    pod trzymanym palcem (do wyłączenia w opcjach) — osobno dla
    każdego takiego pola, za każdym razem, gdy na nie wjedzie.
    Upuszczona w złe miejsce sama wraca na pierwotne miejsce,
    już bez wibracji. Krótkie dotknięcie bez ruchu działa jak
-   dotychczas (wybór karty), a tryb click and point wyłącza
-   przeciąganie. */
+   dotychczas (wybór karty), więc click and point działa
+   równolegle z przeciąganiem. */
 var dragCandidate = null;
 var suppressBoardClickUntil = 0;
 function vibrateSubtle(){
   if (!vibrationOn) return;
   try {
-    if (navigator.vibrate) navigator.vibrate(50);
+    if (navigator.vibrate) navigator.vibrate(12);
   } catch (e) { /* brak wibracji nie blokuje gry */ }
 }
 function sourceCardEl(el){
@@ -8908,8 +8902,38 @@ function makeDragGhost(cardEl, rect){
   ghost.setAttribute("aria-hidden", "true");
   return ghost;
 }
+/* Ręczne układanie kolejności kart w ręku: przeciągnięcie karty
+   z ręki w bok, nad własny rząd ręki, wstawia ją w nowe miejsce.
+   Kolejność jest zafiksowana w stanie gry (i w zapisie partii),
+   a nowo dobierane karty dopisują się po kolei za ostatnią kartą
+   w ręku (drawCards robi push), więc porządku nie mieszają.
+   Online kolejność synchronizuje gospodarz (ruch "reorder"),
+   żeby indeksy kart w ruchach gościa zgadzały się ze stanem. */
+function handPiles(drag){
+  var sel = drag.sourceAction === "dev-opp-hand"
+    ? '.cpu-hand .pile[data-action="dev-opp-hand"]'
+    : '.hand-row .pile[data-action="hand"]';
+  return document.querySelectorAll(sel);
+}
+function handInsertIndex(x, drag){
+  var piles = handPiles(drag), insert = piles.length;
+  for (var i = 0; i < piles.length; i++){
+    var r = piles[i].getBoundingClientRect();
+    if (x < r.left + r.width / 2){ insert = i; break; }
+  }
+  if (insert > drag.sourceIdx) insert--;
+  return Math.max(0, Math.min(piles.length - 1, insert));
+}
 function dragTargetAt(x, y, drag){
   var under = document.elementFromPoint(x, y);
+  if (drag.source === "hand" && under && under.closest &&
+      under.closest(drag.sourceAction === "dev-opp-hand"
+        ? ".cpu-hand" : ".hand-row")){
+    var insert = handInsertIndex(x, drag);
+    return insert === drag.sourceIdx
+      ? { kind: "source", action: drag.sourceAction, idx: insert }
+      : { kind: "valid-reorder", action: drag.sourceAction, idx: insert };
+  }
   var el = under && under.closest ? under.closest("[data-action]") : null;
   if (!el) return { kind: "none", action: null, idx: null };
   var action = el.getAttribute("data-action");
@@ -8952,7 +8976,14 @@ function updateDragGhostState(drag, x, y){
   drag.target = target;
   if (!drag.ghost) return;
   drag.ghost.classList.toggle("drag-valid",
-    target.kind === "valid-building" || target.kind === "valid-discard");
+    target.kind === "valid-building" || target.kind === "valid-discard" ||
+    target.kind === "valid-reorder");
+  if (drag.reorderEl){ drag.reorderEl.classList.remove("reorder-target"); drag.reorderEl = null; }
+  if (target.kind === "valid-reorder"){
+    var piles = handPiles(drag);
+    var at = piles[Math.min(target.idx, piles.length - 1)];
+    if (at){ at.classList.add("reorder-target"); drag.reorderEl = at; }
+  }
   drag.ghost.classList.toggle("drag-invalid", target.kind === "invalid");
   /* Wibracja zaczyna się razem z czerwoną obwódką, gdy karta
      wyraźnie wjeżdża na pole, gdzie nie można jej położyć,
@@ -8964,14 +8995,25 @@ function startDrag(drag, e){
   drag.moved = true;
   selected = { owner: drag.owner, source: drag.source,
                sourceIdx: drag.sourceIdx };
-  spreadColumn = null;
-  spreadPileIdx = null;
   render(); // podświetla miejsca, na które karta może trafić
   var el = document.querySelector('#board [data-action="' +
     drag.sourceAction + '"][data-idx="' + drag.sourceIdx + '"]');
   var cardEl = sourceCardEl(el);
   var ghost = makeDragGhost(cardEl, drag.originRect);
   if (cardEl) cardEl.style.visibility = "hidden";
+  /* Pod przeciąganą wierzchnią kartą kolumny widać teraz kartę
+     spod spodu w całości — ma być normalną kartą, nie pustą
+     z samą literą rangi. Klasa drag-under trzyma ją nieruchomo:
+     bez niej odsłonięta karta wpadała pod regułę wybranej karty
+     (uniesienie o 6 px z animacją) i cała kolumna podskakiwała
+     w górę przy podnoszeniu wierzchniej karty. */
+  if (drag.source === "discard" && el){
+    var colCards = el.querySelectorAll(".cascade .card");
+    if (colCards.length > 1){
+      var underCard = makeCardNormal(colCards[colCards.length - 2]);
+      underCard.classList.add("drag-under");
+    }
+  }
   drag.sourceCardEl = cardEl;
   ghost.style.left = (e.clientX - drag.offsetX) + "px";
   ghost.style.top = (e.clientY - drag.offsetY) + "px";
@@ -8982,6 +9024,7 @@ function startDrag(drag, e){
   updateDragGhostState(drag, e.clientX, e.clientY);
 }
 function removeDragGhost(drag){
+  if (drag.reorderEl){ drag.reorderEl.classList.remove("reorder-target"); drag.reorderEl = null; }
   if (drag.ghost && drag.ghost.parentNode) drag.ghost.remove();
   drag.ghost = null;
   if (drag.sourceCardEl) drag.sourceCardEl.style.visibility = "";
@@ -9024,10 +9067,7 @@ function cancelDrag(){
   dragCandidate = null;
 }
 function onBoardPointerDown(e){
-  /* W trybie dewelopera przeciąganie palcem działa zawsze,
-     także gdy normalna gra jest ustawiona na click and point. */
-  if ((inputMode !== "drag" && !devMode) || tutorialRunning ||
-      secretFountainRunning || !G || dragCandidate) return;
+  if (tutorialRunning || secretFountainRunning || !G || dragCandidate) return;
   /* Online: ruch gościa w drodze do gospodarza blokuje stół tak
      samo jak kliknięcia; w trybie dewelopera partia online
      czeka nietknięta (animacje są w menu Animacje). */
@@ -9104,6 +9144,24 @@ function onBoardPointerUp(e){
   }
   suppressBoardClickUntil = Date.now() + 450;
   var target = dragTargetAt(e.clientX, e.clientY, drag);
+  if (target.kind === "valid-reorder"){
+    removeDragGhost(drag);
+    dragCandidate = null;
+    selected = null;
+    cardSound("soft");
+    if (isOnline() && !devMode){
+      /* Gospodarz układa rękę w pełnym stanie i rozsyła widok —
+         kolejność gościa i gospodarza zostają zgodne. */
+      onlineLocalMove({ type: "reorder",
+                        from: drag.sourceIdx, to: target.idx });
+      return;
+    }
+    var hand = G.players[drag.owner].hand;
+    var movedCard = hand.splice(drag.sourceIdx, 1)[0];
+    hand.splice(target.idx, 0, movedCard);
+    render();
+    return;
+  }
   if (target.kind === "valid-building"){
     removeDragGhost(drag);
     dragCandidate = null;
@@ -9186,7 +9244,8 @@ function resizeSnowCanvas(){
   if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 function refreshSnowCardRects(now){
-  if (now - snowRectsAt < 450) return;
+  if (snowSettled.length >= 42) return;
+  if (now - snowRectsAt < 1000) return;
   snowRectsAt = now;
   snowCardRects = [];
   var cards = rootEl.querySelectorAll(".card");
@@ -9352,10 +9411,6 @@ function renderEmoteOptions(){
   }).join("");
 }
 function renderOptions(){
-  document.querySelectorAll("[data-input-mode]").forEach(function(btn){
-    btn.setAttribute("aria-pressed",
-      String(btn.getAttribute("data-input-mode") === inputMode));
-  });
   var vib = $("btn-vibration-toggle");
   if (vib) vib.setAttribute("aria-pressed", String(vibrationOn));
   renderEmoteOptions();
@@ -9419,35 +9474,39 @@ function changelogSeenVersion(){
   try { return window.localStorage.getItem(CHANGELOG_SEEN_KEY); } catch (e) { return null; }
 }
 function refreshChangelogBadge(){
-  var show = changelogSeenVersion() !== CHANGELOG_REVISION;
+  var show = changelogSeenVersion() !== GAME_VERSION;
   var el = $("changelog-badge-top");
   if (el) el.hidden = !show;
   var lobbyEl = $("changelog-badge-lobby");
   if (lobbyEl) lobbyEl.hidden = !show;
 }
 function markChangelogSeen(){
-  try { window.localStorage.setItem(CHANGELOG_SEEN_KEY, CHANGELOG_REVISION); } catch (e) { /* nic */ }
+  try { window.localStorage.setItem(CHANGELOG_SEEN_KEY, GAME_VERSION); } catch (e) { /* nic */ }
   refreshChangelogBadge();
 }
-/* Ikonki, których dotyczyła ostatnia zmiana — przy kolejnej paczce
-   wymieniamy tę listę na miejsca faktycznie zmienione. */
-/* Ta paczka zmienia opcje pod zębatką (wykrzyknik przy zębatce,
-   znika po wejściu w opcje) i śnieżynkę, która ma własny
-   wykrzyknik do pierwszego dotknięcia. */
-var UPDATE_BADGES = [
-  { key: "options", badgeId: "badge-options" }
-];
+/* Ikonki, których dotyczyła zmiana w bieżącej wersji — przy
+   kolejnej wersji wymieniamy tę listę na miejsca faktycznie
+   zmienione. Wykrzyknik znika trwale dla tej wersji po wejściu
+   w to miejsce (zapis w localStorage pod numerem wersji). */
+var UPDATE_BADGES = [{ key: "options", badgeId: "badge-options" }];
 var UPDATE_BADGES_KEY = "stosy-update-badges-seen";
 function updateBadgesSeen(){
   try {
     var parsed = JSON.parse(window.localStorage.getItem(UPDATE_BADGES_KEY) || "null");
-    if (parsed && parsed.revision === CHANGELOG_REVISION &&
+    if (parsed && parsed.version === GAME_VERSION &&
         Array.isArray(parsed.seen)) return parsed.seen;
   } catch (e) { /* nic */ }
   return [];
 }
 function refreshUpdateBadges(){
   var seen = updateBadgesSeen();
+  // Najpierw chowamy wszystkie wykrzykniki miejsc (także te po
+  // poprzednich wersjach), potem pokazujemy tylko nieobejrzane
+  // z bieżącej wersji — obejrzany nie wraca po powrocie na stół.
+  ["badge-options", "badge-stats"].forEach(function(id){
+    var el = $(id);
+    if (el) el.hidden = true;
+  });
   UPDATE_BADGES.forEach(function(b){
     var el = $(b.badgeId);
     if (el) el.hidden = seen.indexOf(b.key) >= 0;
@@ -9459,14 +9518,15 @@ function markUpdateBadgeSeen(key){
     seen.push(key);
     try {
       window.localStorage.setItem(UPDATE_BADGES_KEY,
-        JSON.stringify({ revision: CHANGELOG_REVISION, seen: seen }));
+        JSON.stringify({ version: GAME_VERSION, seen: seen }));
     } catch (e) { /* nic */ }
   }
   refreshUpdateBadges();
 }
 function changelogItemsHTML(changes){
   return changes.map(function(c){
-    var minor = c.indexOf("Mniejsze poprawki plus kosmetyka") === 0;
+    var minor = c.indexOf("Mniejsze poprawki plus kosmetyka") === 0 ||
+      c === "plus kosmetyka";
     return '<li' + (minor ? ' class="changelog-minor"' : "") + ">" +
       esc(c).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>") + "</li>";
   }).join("");
@@ -9529,7 +9589,7 @@ function closeChangelog(){
    przeciągania zostały poprawione po pierwszym pokazie, więc
    obie animacje pokazują się raz jeszcze, już w kolejności
    rozsuwanie → przeciąganie i z łapką wędrującą z kartą na
-   środek stosu. Potem znów tylko raz — następna paczka poprawek
+   środek stosu. Potem znów tylko raz — następna wersja gry
    ich nie odtwarza (są w trybie dewelopera), chyba że sama
    animacja znów się zmieni i klucze dostaną kolejną wersję. */
 var TUTORIAL_SEEN_KEY = "stosy-tutorial-seen-v2";
@@ -9537,9 +9597,7 @@ var DRAG_TUTORIAL_SEEN_KEY = "stosy-drag-tutorial-seen-v2";
 var tutorialToken = 0;
 var tutorialLayer = null;
 /* Dwie animacje samouczka w kolejności: najpierw rozsuwanie
-   ciasnych kolumn, potem przeciąganie kart, a po przeciąganiu
-   okienko „Nowa mechanika gry” z wyborem przeciąganie palcem
-   albo click and point. Każda animacja raz w tej wersji
+   ciasnych kolumn, potem przeciąganie kart. Każda animacja raz w tej wersji
    samouczka (klucze v2 wyżej) — kolejna paczka poprawek nie
    odtwarza ich od nowa (są w trybie dewelopera, w tej samej
    kolejności). Kto widział już jedną, zobaczy tylko drugą;
@@ -9568,14 +9626,7 @@ function maybeStartDragTutorial(){
     if (!dragSeen)
       window.localStorage.setItem(DRAG_TUTORIAL_SEEN_KEY, "1");
   } catch (e) { /* bez zapisu pokaz i tak ma się odbyć raz teraz */ }
-  if (!dragSeen) runDragTutorial(function(){ openDragChoice(); });
-}
-function openDragChoice(){
-  var overlay = $("drag-choice-overlay");
-  if (!overlay) return;
-  overlay.hidden = false;
-  var first = overlay.querySelector("[data-drag-choice]");
-  if (first) first.focus();
+  if (!dragSeen) runDragTutorial(null);
 }
 function tutorialCard(rank, suit, id){
   return { id: id, rank: rank, suit: suit, joker: false };
@@ -9600,7 +9651,7 @@ function tutorialBoardHTML(){
   }
   html += '</div><div class="row cpu-row">';
   html += pileHTML({
-    inner: stackHTML(cardFaceHTML(tutorialCard(13, 3, -301), "stock-card"), 13, true),
+    inner: stackHTML(cardFaceHTML(tutorialCard(13, 3, -301), "stock-card"), 13, true, "stock"),
     cls: "stockpile", style: playerColorStyle(1)
   });
   html += '<div class="cols mirror" style="' + playerColorStyle(1) + '">';
@@ -9627,7 +9678,7 @@ function tutorialBoardHTML(){
   /* gracz: stos i kolumny (demo: 6 kart) */
   html += '<section class="zone"><div class="row player-row">';
   html += pileHTML({
-    inner: stackHTML(cardFaceHTML(tutorialCard(8, 2, -350), "stock-card"), 9, true),
+    inner: stackHTML(cardFaceHTML(tutorialCard(8, 2, -350), "stock-card"), 9, true, "stock"),
     cls: "stockpile", style: playerColorStyle(0), turnDot: true
   });
   html += '<div class="cols" style="' + playerColorStyle(0) + '">';
@@ -9830,7 +9881,7 @@ async function runTutorial(onDone){
    chwyta waleta z ręki i wędruje z nim na środek stosu z damą —
    łapka przez całą drogę jest widoczna na karcie i dopiero na
    środku stosu znika, jak palec puszczający kartę; karta
-   dostaje czerwony obrys razem z wyraźną wibracją telefonu,
+   dostaje czerwony obrys razem z delikatną wibracją telefonu,
    a po upuszczeniu sama wraca na swoje miejsce. Potem łapka
    chwyta siódemkę i tak samo wędruje z nią na środek stosu
    z szóstką, gdzie karta zostaje, a łapka znika dopiero tam.
@@ -10081,7 +10132,7 @@ function init(){
        także poza turą gracza i w trybie dewelopera (wybrana karta
        zostaje wybrana). Kliknięcie samej karty na wierzchu działa
        jak dotąd (wybór / położenie wybranej karty / podpowiedź)
-       i ściska rozsuniętą kolumnę. Gdy kolumna nie ma w tej chwili
+       i nie ściska rozsuniętej kolumny. Gdy kolumna nie ma w tej chwili
        żadnego działania w grze (kolumna przeciwnika w normalnej
        grze, dowolna kolumna poza turą gracza), każde jej
        dotknięcie przełącza rozsunięcie. */
@@ -10102,7 +10153,6 @@ function init(){
       }
       if (clickedOutsideTop()){
         spreadPileIdx = idx;
-        spreadColumn = null;
         cardSound("pick");
         render();
         return;
@@ -10111,7 +10161,6 @@ function init(){
     if (G && (action === "discard" || action === "opp-discard")){
       var colOwner = action === "discard" ? viewIdx() : 1 - viewIdx();
       if (G.players[colOwner].discards[idx].length > 1){
-        var colKey = "p" + colOwner + "-" + idx;
         // Czy kliknięcie wierzchniej karty ma działanie w grze:
         // w trybie dewelopera po obu stronach, w normalnej grze
         // tylko na własnej kolumnie w swojej turze.
@@ -10119,15 +10168,14 @@ function init(){
           ? G.phase !== "over"
           : action === "discard" && G.phase === "player" && !resumeCovered;
         if (!colGameAction || clickedOutsideTop()){
-          spreadColumn = spreadColumn === colKey ? null : colKey;
-          if (spreadColumn) spreadPileIdx = null;
+          toggleColumnSpread(colOwner, idx);
           cardSound("pick");
           render();
           return;
         }
-        // Wierzchnia karta: działanie w grze poniżej, a rozsunięta
-        // kolumna ściska się z powrotem.
-        if (spreadColumn === colKey) spreadColumn = null;
+        // Wierzchnia karta: działanie w grze poniżej. Rozsunięta
+        // kolumna zostaje rozsunięta — zsuwa ją tylko ponowne
+        // kliknięcie poza wierzchnią kartą.
       }
     }
     /* Szybkie pacanie w talię do dobierania liczy się osobno —
@@ -10223,7 +10271,6 @@ function init(){
     var idx = activeIdx();
     if (G.phase !== "player" || resumeCovered || G.players[idx].hand.length !== 0) return;
     selected = null;
-    undoStack = [];
     // Ręka pusta, a kolumna nadal czeka na uzupełnienie — przed końcem
     // tury uzupełnia ją wierzchnia karta talii.
     var empty = emptyColumns(G, idx);
@@ -10231,11 +10278,7 @@ function init(){
       var fill = executeColumnRefillFromDeck(G, idx, empty[i]);
       if (!fill) break;
       setFx(fill.card.id);
-      addLog(whoName(idx) + ": pustą kolumnę " + (empty[i] + 1) + " uzupełniono kartą " +
-             esc(cardName(fill.card)) + " z talii, bo ręka była pusta.");
     }
-    addLog(whoName(idx) + (isPvP() ? ": kończy turę" : ": kończysz turę") +
-           " bez karty na ręce, bo nie ma już kart do dobrania.");
     cardSound("soft");
     clearNewlyDrawn();
     if (isPvP()) beginHandover(1 - idx); else beginCpuTurn();
@@ -10520,19 +10563,6 @@ function init(){
   });
   $("btn-options-close").addEventListener("click", function(){ $("options-overlay").hidden = true; });
   $("options-overlay").addEventListener("click", function(e){ if (e.target === this) this.hidden = true; });
-  /* Tryb gry w opcjach: przeciąganie palcem albo click and point. */
-  document.querySelectorAll("[data-input-mode]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var mode = btn.getAttribute("data-input-mode");
-      if (mode !== "drag" && mode !== "click") return;
-      inputMode = mode;
-      selected = null;
-      renderOptions();
-      emitSettings();
-      render();
-      cardSound("pick");
-    });
-  });
   $("btn-vibration-toggle").addEventListener("click", function(){
     vibrationOn = !vibrationOn;
     renderOptions();
@@ -10570,20 +10600,6 @@ function init(){
     renderEmoteOptions();
     emitSettings();
     cardSound("pick");
-  });
-  /* Okienko nowej mechaniki po samouczku przeciągania (samouczek
-     rozsuwania kolumn był przed nim): wybór zapisuje się jak
-     w opcjach. */
-  document.querySelectorAll("[data-drag-choice]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var mode = btn.getAttribute("data-drag-choice");
-      if (mode !== "drag" && mode !== "click") return;
-      inputMode = mode;
-      $("drag-choice-overlay").hidden = true;
-      renderOptions();
-      emitSettings();
-      cardSound("pick");
-    });
   });
   $("back-grid").addEventListener("click", function(e){
     if (e.target.closest("[data-delete-custom]")){
@@ -10786,9 +10802,9 @@ function init(){
   /* Po aktualizacji na starcie plansza „Co nowego” z najważniejszymi
      zmianami wersji, raz; po jej zamknięciu animacje samouczka
      w kolejności: rozsuwanie kolumn, potem przeciąganie kart
-     (każda raz w tej wersji samouczka). Ta sama rewizja już widziana
+     (każda raz w tej wersji samouczka). Ta sama wersja już widziana
      — nic się nie pokazuje. */
-  if (changelogSeenVersion() !== CHANGELOG_REVISION) openChangelog(true);
+  if (changelogSeenVersion() !== GAME_VERSION) openChangelog(true);
   else maybeStartTutorial();
 }
 
