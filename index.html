@@ -1865,6 +1865,16 @@ body {
   .online-saved{margin:16px 0 4px;padding:14px;border:2px solid rgba(30,125,70,.45);border-radius:16px;background:rgba(30,125,70,.08);}
   .online-saved h3{margin:0 0 6px;font-size:17px;}
   .online-saved p{margin:0;line-height:1.5;color:#405448;font-weight:600;}
+  .room-links{display:flex;flex-direction:column;gap:10px;margin:10px 0;}
+  .room-link-box{padding:10px 12px;border-radius:14px;
+    background:rgba(255,255,252,.58);
+    border:1px solid rgba(38,64,48,.20);text-align:left;}
+  .room-link-box .room-link-label{display:block;font-size:14px;
+    font-weight:900;color:#1e2b22;margin-bottom:4px;}
+  .room-link-box .room-link-text{display:block;font-size:12px;
+    font-weight:650;color:#405247;word-break:break-all;line-height:1.4;
+    margin-bottom:8px;-webkit-user-select:all;user-select:all;}
+  .room-link-box button{width:100%;}
   .online-code{text-align:center;font-size:clamp(52px,16vw,76px);font-weight:900;letter-spacing:.16em;line-height:1.05;margin:8px 0 2px;}
   .online-note{text-align:center;color:#5a6d5e;font-weight:600;line-height:1.55;}
   .online-conn{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;color:#5a6d5e;font-weight:800;font-size:13.5px;margin:12px 0 0;min-height:20px;}
@@ -2663,7 +2673,53 @@ body {
   /* Panel trybów v2.5: na liście tylko nazwa trybu i jedno
      szare zdanie - pełne opisy wyłącznie pod „Poznaj zasady”.
      Potem poziomy trudności, gracz na gracz i online. */
-  .diff-menu{width:min(94vw,392px);right:6px;padding:8px 8px 10px;}
+  .diff-menu{width:min(94vw,430px);left:50%;right:auto;top:50%;
+    transform:translate(-50%,-50%);
+    max-height:calc(100dvh - 20px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:8px 10px 10px;border-radius:20px;
+    box-shadow:0 0 0 100vmax rgba(8,16,12,.48),0 24px 54px rgba(20,32,24,.45);}
+  /* Menu gry: najpierw kto gra (Solo, Gracz + Gracz, Online),
+     potem wersja gry, na dole poziom trudnosci solo i przycisk
+     Rozpocznij gre. Ptaszek stoi przy wybranym w kazdej sekcji. */
+  /* Srodkowa kolumna szersza, zeby "Gracz + Gracz" miescilo sie
+     w jednym wierszu na kazdym telefonie - napis nigdy sie nie lamie. */
+  .menu-who{display:grid;grid-template-columns:.82fr 1.36fr .82fr;
+    gap:7px;margin:0 2px;}
+  .diff-menu button.menu-who-btn{position:relative;align-items:flex-start;
+    gap:4px;padding:9px 8px;border-radius:14px;
+    background:rgba(255,255,252,.55);
+    border:1px solid rgba(38,64,48,.16);}
+  .diff-menu button.menu-who-btn[aria-checked="true"]{
+    border-color:rgba(201,106,18,.65);background:rgba(201,106,18,.10);}
+  .menu-who-btn .menu-who-text{flex:1 1 auto;display:flex;
+    flex-direction:column;gap:1px;}
+  .menu-who-btn .menu-who-name{font-size:14.5px;font-weight:900;
+    line-height:1.15;padding-right:15px;white-space:nowrap;}
+  .menu-who-btn .menu-who-short{font-size:11px;font-weight:700;
+    color:#5a6d5e;line-height:1.2;white-space:nowrap;}
+  .menu-who-btn .check{position:absolute;top:7px;right:9px;
+    font-size:16px;line-height:1;}
+  .diff-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+  .diff-menu .diff-row button{justify-content:center;gap:5px;
+    padding:8px 4px;font-size:14px;text-align:center;}
+  .diff-menu .mode-panel-title{padding:7px 12px 3px;}
+  .diff-menu .mode-row{margin-bottom:5px;padding:2px;}
+  .diff-menu .mode-row button.mode-main{padding:6px 10px;}
+  .diff-menu .mode-main .mode-name{font-size:15px;}
+  .diff-menu .mode-main .mode-short{font-size:11.5px;}
+  .diff-menu .mode-row button.mode-rules-btn{padding:6px 8px;
+    font-size:11.5px;}
+  .diff-menu .diff-module{margin-top:6px;}
+  .menu-start-wrap{position:sticky;bottom:-10px;margin:8px -10px -10px;
+    padding:8px 10px 10px;background:var(--felt);
+    border-top:1px solid rgba(38,64,48,.16);border-radius:0 0 20px 20px;}
+  .diff-menu button.menu-start-btn{justify-content:center;
+    background:var(--accent);color:var(--accent-ink);
+    font-size:16px;font-weight:900;padding:12px;border-radius:999px;}
+  .diff-menu button.menu-start-btn:active{background:var(--accent);
+    transform:translateY(1px);}
+  /* Modul gracza zostaje po lewej, jak dotychczas. */
+  .color-menu{left:10px;right:auto;}
   /* X zamykający planszę trybów: dokładnie ten sam ładny przycisk
      w kółeczku co w historii zmian i „Jak grać” (.sheet-close-top),
      stoi w jednym miejscu u góry, treść przewija się pod nim
@@ -3038,6 +3094,14 @@ body {
     padding:10px 12px 10px 18px;font-size:15px;font-weight:800;
     line-height:1.3;box-shadow:0 12px 30px rgba(0,0,0,.45);}
   .wild-pick-hint[hidden]{display:none;}
+  /* Wybor celu dzikiej karty bez tabliczki zaslaniajacej wachlarz:
+     cele na stole swieca symetrycznie, a anulowanie robi gwiazdka
+     dzikich kart, dotkniecie pustego stolu albo Escape. */
+  .wild-pick-hint{display:none !important;}
+  .pile.wild-pick-selected{box-shadow:0 0 0 3px #fff7ea,
+    0 0 0 6px rgba(255,196,64,.95),0 0 18px rgba(255,196,64,.55) !important;
+    animation:none !important;}
+  .wild-btn.wild-picking{animation:idle-pulse 1.4s ease-in-out infinite;}
   .wild-pick-hint button{border:0;border-radius:8px;cursor:pointer;
     background:#c0272d;color:#fff;font:inherit;font-size:14px;
     font-weight:900;padding:8px 14px;white-space:nowrap;}
@@ -3251,6 +3315,43 @@ body {
     .mic-tut-mic{transition:left .3s ease,top .3s ease,width .3s ease,
       height .3s ease,background .2s ease,color .2s ease;}
   }
+
+  /* ---------- stałe rozmiary tabliczek w jednym zadaniu ----------
+     Kolejna tabliczka po kliknięciu ma tę samą wielkość co
+     poprzednia, żeby nic nie skakało w oczach: osiągnięcia
+     i status, lobby online i oczekiwanie na gracza, menu gry
+     i zasady trybu, opcje i kadrowanie zdjęcia, profil gracza
+     w każdym stanie, statystyki i potwierdzenie usunięcia.
+     Małe potwierdzenia (nowa gra, poddanie się) zostają
+     kompaktowe, ale tej samej szerokości co reszta plansz. */
+  .sheet.status-sheet{
+    --ach-inner:calc(min(440px,calc(100vw - 32px)) - 36px);
+    height:min(88dvh,calc(var(--ach-inner) + 248px));
+    display:flex;flex-direction:column;position:relative;
+  }
+  #status-body{overflow-y:auto;min-height:0;}
+  #online-overlay .sheet,#options-overlay .sheet,
+  #crop-overlay .sheet,#stats-overlay .sheet,
+  #rules-overlay .sheet,#changelog-overlay .sheet,
+  #end-overlay .sheet{
+    height:min(88dvh,720px);
+  }
+  .sheet.crop-sheet{max-width:560px;}
+  .sheet.stats-delete-sheet{max-width:560px;}
+  .wild-empty-sheet{max-width:430px;}
+  .diff-menu{
+    height:min(720px,calc(100dvh - 20px -
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))));
+  }
+  #mode-rules-overlay .sheet{
+    max-width:430px;width:min(94vw,430px);
+    height:min(720px,calc(100dvh - 52px -
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))));
+  }
+  .color-menu{
+    height:min(620px,calc(100dvh - 76px));
+  }
+  #diff-module[aria-hidden="true"] .check{visibility:hidden;}
     </style>
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
   </head>
@@ -3362,20 +3463,26 @@ body {
 <!-- Panel trybów i menu gracza poza .wrap: tabliczki zawsze
      na wierzchu kart, także rozsypanych po końcu partii
      (warstwa sweep jest rodzeństwem .wrap o wyższym z-index). -->
-  <div class="diff-menu" id="diff-menu" role="menu" aria-label="Tryby gry i poziom trudności" hidden>
+  <div class="diff-menu" id="diff-menu" role="menu" aria-label="Menu gry" hidden>
     <button type="button" class="sheet-close-top diff-menu-close" id="btn-diff-menu-close" aria-label="Zamknij">×</button>
-    <div class="mode-panel-title">Wybierz tryb gry</div>
-    <div id="mode-list"></div>
-    <div class="diff-module">
-      <div class="mode-panel-title">Poziom trudności <small>(można zmienić podczas gry)</small></div>
-      <button type="button" role="menuitemradio" aria-checked="false" data-diff="easy">Łatwy<span class="check" aria-hidden="true">✓</span></button>
-      <button type="button" role="menuitemradio" aria-checked="true" data-diff="normal">Neutralny<span class="check" aria-hidden="true">✓</span></button>
-      <button type="button" role="menuitemradio" aria-checked="false" data-diff="hard">Trudny<span class="check" aria-hidden="true">✓</span></button>
+    <div class="mode-panel-title">Kto gra</div>
+    <div class="menu-who" id="menu-who" role="group" aria-label="Kto gra">
+      <button type="button" class="menu-who-btn" role="menuitemradio" aria-checked="true" data-menu-who="solo"><span class="menu-who-text"><span class="menu-who-name">Solo</span><span class="menu-who-short">z komputerem</span></span><span class="check" aria-hidden="true">✓</span></button>
+      <button type="button" class="menu-who-btn" role="menuitemradio" aria-checked="false" data-menu-who="pvp"><span class="menu-who-text"><span class="menu-who-name">Gracz + Gracz</span><span class="menu-who-short">jeden telefon</span></span><span class="check" aria-hidden="true">✓</span></button>
+      <button type="button" class="menu-who-btn" role="menuitemradio" aria-checked="false" data-menu-who="online"><span class="menu-who-text"><span class="menu-who-name">Online</span><span class="menu-who-short">dwa telefony</span></span><span class="check" aria-hidden="true">✓</span></button>
     </div>
-    <div class="diff-plain">
-      <button type="button" role="menuitemradio" aria-checked="false" data-diff="pvp">Gracz na gracz<span class="check" aria-hidden="true">✓</span></button>
-      <div class="diff-sep" aria-hidden="true"></div>
-      <button type="button" role="menuitemradio" aria-checked="false" data-diff="online">Online we dwoje<span class="check" aria-hidden="true">✓</span></button>
+    <div class="mode-panel-title">Wersja gry</div>
+    <div id="mode-list"></div>
+    <div class="diff-module" id="diff-module">
+      <div class="mode-panel-title">Poziom trudności <small>(solo, można zmienić podczas gry)</small></div>
+      <div class="diff-row">
+        <button type="button" role="menuitemradio" aria-checked="false" data-diff="easy">Łatwy<span class="check" aria-hidden="true">✓</span></button>
+        <button type="button" role="menuitemradio" aria-checked="true" data-diff="normal">Neutralny<span class="check" aria-hidden="true">✓</span></button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-diff="hard">Trudny<span class="check" aria-hidden="true">✓</span></button>
+      </div>
+    </div>
+    <div class="menu-start-wrap">
+      <button type="button" class="menu-start-btn" id="btn-menu-start">Rozpocznij grę</button>
     </div>
   </div>
 
@@ -3539,15 +3646,15 @@ body {
       <li>Komputer <b>obserwuje, jak Ty zakładasz swoje kolumny, i uczy się na tej podstawie</b>: czy kładziesz mniejszą na większą i z jaką luką, czy grupujesz te same wartości, jaką kartą zaczynasz pustą kolumnę i czy dokładasz do długich, czy krótkich kolumn. Im dłużej gracie, tym bardziej jego zakładanie przypomina Twoje - pamięta to także między partiami, dopóki nie odświeżysz strony. Na poziomie łatwym się nie uczy, na trudnym naśladuje Cię mocniej.</li>
     </ul>
     <h3>Gra z drugą osobą</h3>
-    <p>W menu trybów (ikona słupków u góry) jest <b>„Gracz na gracz”</b> - dwie żywe osoby na <b>jednym telefonie</b>. Gracz, który ma ruch, widzi swoje karty na dole stołu, a ręka przeciwnika u góry jest zakryta. Po zakończeniu ruchu karty grającego zakrywają się, a karty przeciwnika <b>nie odkrywają się same</b> - dopiero gdy telefon trafi do drugiej osoby i <b>dotknie ona swoich zakrytych kart</b>, karty się pokazują i zaczyna się jej ruch. Dzięki temu kończący ruch nie zobaczy kart przeciwnika. Wspólna partia na dwóch telefonach to osobny tryb „Online we dwoje” opisany niżej.</p>
-    <p><b>„Online we dwoje”</b> to wspólna partia na <b>dwóch telefonach</b>. Jedna osoba wybiera ten tryb, wpisuje imię i dotyka <b>„Utwórz pokój”</b>, a potem wysyła drugiej osobie <b>link gry</b> - kopiując go albo udostępniając przez WhatsApp, Messenger i inne aplikacje. Kliknięcie linku wrzuca drugą osobę <b>prosto do tego pokoju</b>, bez przepisywania kodu; pięcioznakowy kod zostaje tylko jako zapasowa droga do skopiowania. Karty rozdają się same, a rozpoczynającego gracza gra wybiera <b>losowo</b> - w rewanżach zaczynacie na zmianę.</p>
+    <p>W menu gry (ikona słupków u góry) jest <b>„Gracz + Gracz”</b> - dwie żywe osoby na <b>jednym telefonie</b>. Gracz, który ma ruch, widzi swoje karty na dole stołu, a ręka przeciwnika u góry jest zakryta. Po zakończeniu ruchu karty grającego zakrywają się, a karty przeciwnika <b>nie odkrywają się same</b> - dopiero gdy telefon trafi do drugiej osoby i <b>dotknie ona swoich zakrytych kart</b>, karty się pokazują i zaczyna się jej ruch. Dzięki temu kończący ruch nie zobaczy kart przeciwnika. Wspólna partia na dwóch telefonach to osobny tryb „Online we dwoje” opisany niżej.</p>
+    <p><b>„Online we dwoje”</b> to wspólna partia na <b>dwóch telefonach</b>. Jedna osoba wybiera ten tryb, wpisuje imię i dotyka <b>„Utwórz pokój”</b>, a potem wysyła drugiej osobie <b>jeden z dwóch linków</b> z okienka pokoju - <b>link na GitHubie</b> albo <b>link w przestrzeni Muse</b>, wyraźnie oznaczone. Kliknięcie linku wrzuca drugą osobę <b>prosto do tego pokoju</b>, bez przepisywania kodu; pięcioznakowy kod pokoju zostaje tylko jako zapasowa droga do skopiowania. Karty rozdają się same, a rozpoczynającego gracza gra wybiera <b>losowo</b> - w rewanżach zaczynacie na zmianę.</p>
     <p>Partię trzyma telefon <b>gospodarza</b> (osoby, która utworzyła pokój). Gospodarz nie musi już trzymać gry otwartej bez przerwy: po każdym ruchu partia <b>zapisuje się automatycznie na jego telefonie</b>. Po zamknięciu lub odświeżeniu strony i ponownym wejściu karty leżą na stole tak jak przed wyjściem, a pokój otwiera się ponownie <b>tym samym kodem</b> - gość dołącza jeszcze raz tym samym kodem i gracie dalej z tego samego układu. Zapis znika po zakończeniu partii albo gdy gospodarz świadomie wyjdzie z gry online, wybierając inny tryb. <b>Gość po odświeżeniu strony</b> też dołącza jeszcze raz tym samym kodem. Po partii przycisk <b>„Zagraj jeszcze raz”</b> (albo plus u góry) rozdaje karty od nowa tym samym dwóm osobom - zaczyna ten, kto nie zaczynał poprzedniej partii. Wyjście z gry online to wybór gry z komputerem albo gracz na gracz w menu słupków. Przy zakładaniu pokoju gospodarz wybiera <b>tryb startowy gry</b> spośród wszystkich trybów z panelu trybów; gość widzi go po dołączeniu do partii. W trakcie gry online <b>każdy z graczy może zaproponować zmianę trybu</b> w panelu trybów - drugiemu wyskakuje okienko z propozycją i przyciskami <b>Akceptuj</b> albo <b>Odrzuć</b>; po akceptacji karty rozdają się od nowa w nowym trybie, po odrzuceniu gracie dalej bez zmian. Rewanż gra się w tym samym trybie. Statystyki online liczą partie Turbo osobno.</p>
     <h3>Zapis partii</h3>
-    <p>Gra <b>sama zapisuje stan rozgrywki po każdym ruchu</b> - nic nie trzeba klikać ani włączać. Możesz wyjść z gry w dowolnym momencie, także w trakcie tury komputera albo przy przekazaniu telefonu w grze gracz na gracz, a po ponownym otwarciu <b>partia wróci dokładnie w to samo miejsce</b>: ten sam układ kart, ta sama tura i ten sam czas partii (przerwa nie wlicza się do czasu gry). Zapis trzyma się lokalnie i na serwerze. <b>Plus u góry (nowa gra)</b> po potwierdzeniu kasuje zapis i rozdaje karty od nowa, a ukończona partia nie wraca - po niej następne otwarcie zaczyna świeże rozdanie. W grze gracz na gracz wznowiona partia pokazuje karty zakryte, dopóki gracz, który ma ruch, sam ich nie dotknie.</p>
+    <p>Gra <b>sama zapisuje stan rozgrywki po każdym ruchu</b> - nic nie trzeba klikać ani włączać. Możesz wyjść z gry w dowolnym momencie, także w trakcie tury komputera albo przy przekazaniu telefonu w grze gracz na gracz, a po ponownym otwarciu <b>partia wróci dokładnie w to samo miejsce</b>: ten sam układ kart, ta sama tura i ten sam czas partii (przerwa nie wlicza się do czasu gry). Zapis trzyma się lokalnie i na serwerze. <b>Plus u góry (nowa gra)</b> po potwierdzeniu kasuje zapis i zawsze pokazuje najpierw <b>stół z rozsypanymi kartami i wyborem gry</b> - karty rozdają się dopiero po dotknięciu <b>Rozpocznij grę</b>. Ukończona partia nie wraca. W grze gracz na gracz wznowiona partia pokazuje karty zakryte, dopóki gracz, który ma ruch, sam ich nie dotknie.</p>
     <h3>Statystyki</h3>
     <p>Statystyki online zapisują się na Twoim telefonie, osobno dla Twojej nazwy gracza i każdego przeciwnika, z podziałem na grę zwykłą i Turbo. Liczą się wyłącznie ukończone partie online. Przycisk <b>„Usuń gracza”</b> usuwa zaznaczonego gracza wraz z jego bilansem, a <b>„Wyzeruj statystyki”</b> kasuje je wszystkie.</p>
     <h3>Profil gracza</h3>
-    <p>Po dotknięciu modułu z imieniem w lewym górnym rogu możesz utworzyć <b>czteroznakowy kod profilu</b>. Profile zapisują się w bazie graczy Firebase: pod kodem zapisują się Twoje imię, kolor, gwiazdki, osiągnięcia, seria i statystyki, więc na innym telefonie wpiszesz ten sam kod i profil wróci bez rejestracji, adresu e-mail i hasła. Dwie osoby o tym samym imieniu mają osobne profile, bo rozróżnia je kod, a imię możesz później zmienić bez utraty profilu. Kod działa jak klucz - kto go zna, może wczytać profil, więc zapisz go dla siebie i nie udostępniaj publicznie. Bez kodu gra działa jak dotychczas tylko na tym telefonie, a przy braku sieci profil lokalny też działa normalnie i zapisze się na serwerze później.</p>
+    <p>Profil zapisuje się <b>przede wszystkim lokalnie na telefonie</b>: nick, status i osiągnięcia wczytują się automatycznie przy każdym wejściu, wznowieniu partii i zakładaniu pokoju online, bez potwierdzania kodem. Po dotknięciu modułu z imieniem w lewym górnym rogu możesz <b>założyć nowy profil</b> z czteroznakowym kodem albo <b>wczytać istniejący profil</b> kodem z innego telefonu. Baza graczy Firebase trzyma tylko kopię profilu na drugim miejscu - pod kodem zapisują się Twoje imię, kolor, gwiazdki, osiągnięcia, seria i statystyki, więc na innym telefonie wpiszesz ten sam kod i profil wróci bez rejestracji, adresu e-mail i hasła. Dwie osoby o tym samym imieniu mają osobne profile, bo rozróżnia je kod, a imię możesz później zmienić bez utraty profilu. Kod działa jak klucz - kto go zna, może wczytać profil, więc zapisz go dla siebie i nie udostępniaj publicznie. Bez kodu gra działa jak dotychczas tylko na tym telefonie, a przy braku sieci profil lokalny też działa normalnie i zapisze się na serwerze później.</p>
     <h3>Status i osiągnięcia</h3>
     <p>Przy stole czają się też <b>status gwiazdkowy</b> i <b>znaczki osiągnięć</b> - ale co dokładnie trzeba zrobić, żeby je zdobyć, to <b>niespodzianka</b>. Znaczki stoją na planszy w kolejności trudności, od najłatwiejszych do najtrudniejszych. Nieodkryte to szare pola, bez tytułów i bez podpowiedzi; dopiero zdobyte pokazują grafikę, tytuł i opis. Status działa tak samo: gwiazdki i tytuł pojawiają się dopiero po zdobyciu, a wcześniej plansza statusu niczego nie zdradza.</p>
     <p>Planszę otworzysz <b>ikoną medalu</b> tuż obok modułu z imionami graczy w lewym górnym rogu (albo przyciskiem „Osiągnięcia i status” w statystykach pod pucharem). Na planszy zawsze są zakładki <b>Ty</b> i <b>Przeciwnik</b>, więc zobaczysz znaczki obu stron stołu; w grze gracz na gracz każde miejsce przy stole ma własny status i własne znaczki, a w grze online przeciwnik pokazuje Ci swoje znaczki i gwiazdki ze swojego telefonu. Status i znaczki zapisują się na Twoim telefonie, a po utworzeniu kodu profilu także w bazie graczy Firebase; wyzerowanie statystyk kasuje też status i znaczki.</p>
@@ -3558,7 +3665,7 @@ body {
     <h3>Rewanż</h3>
     <p>Po partii plansza pokazuje wynik i to, <b>do ilu kart</b> doszliście. <b>Rewanż nie wchodzi sam</b>: najpierw wybierasz tryb - zwykły, z nowym rozdaniem, albo <b>to samo rozdanie z zamianą stron stołu</b> (dostajesz karty przeciwnika i odwrotnie, a kolejność dobierania z talii jest ta sama) - a potem druga strona dostaje zapytanie <b>„pragnie rewanżu. Wchodzisz w to?”</b> z przyciskami <b>„Jasne, lecimy”</b> i <b>„Grzecznie odmów”</b>. Odmowa pokazuje <b>„Opadłem z sił, spróbujemy innym razem”</b> i zamyka planszę po partii. Sprawdźcie, czy to los, czy umiejętności.</p>
     <h3>Obsługa</h3>
-    <p>Grasz <b>przeciąganiem palcem i click and point naraz</b> - oba sposoby działają zawsze, bez wybierania w opcjach. Przeciąganiem chwytasz kartę i przeciągasz ją dokładnie tam, gdzie ma leżeć - karta jest cały czas dokładnie pod palcem, w tym miejscu, w którym ją chwyciłeś, jak kursor myszy. Nad miejscem, na które karta pasuje, ma zielony obrys; gdy wyraźnie wjedzie na pole, gdzie nie można jej położyć, dostaje <b>czerwony obrys i razem z nim telefon delikatnie wibruje pod trzymanym palcem</b> - osobno dla każdego takiego pola, za każdym razem, gdy na nie wjedziesz (wibracje wyłączysz w opcjach). Upuszczona w złe miejsce <b>sama wraca na swoje pierwotne miejsce</b>, już bez wibracji. <b>Click and point</b> działa równolegle: dotykasz karty, a potem miejsca, na które ma trafić. <b>Kolejność kart w ręku układasz ręcznie</b>: przeciągnij kartę z ręki w bok, nad rząd ręki, a wstawi się w nowe miejsce i porządek zostaje zafiksowany - nowo dobierane karty wskakują po kolei za ostatnią kartą w ręku, nie mieszając ułożonego porządku. Podświetlone miejsca to dozwolone ruchy. <b>Dwuklik</b> to trzeci sposób grania: podwójne dotknięcie karty z kolumny, wachlarza albo stosu do zejścia wysyła ją samą na środek, tam gdzie pasuje - tylko na środek i nigdy jokera. <b>Kolumnę i stos środkowy możesz rozsunąć</b>: działa to po obu stronach stołu, na Twoich kartach i kartach przeciwnika, także gdy nie jest Twoja tura. Dotknięcie poza kartą na wierzchu wysuwa karty spod spodu ku właścicielowi kolumny (Twoje do Ciebie, przeciwnika do niego) tylko tyle, żeby każda pokazała swoje oznaczenie, z mocnym cieniem bloku; cała kolumna rozsuwa się jak wachlarz ku właścicielowi, a karta na wierzchu jedzie razem z rozsunięciem, najdalej ze wszystkich. Dopiero bardzo długa kolumna, która ku właścicielowi się nie mieści, wychodzi też w stronę środkowych stosów. Rozsunięta kolumna <b>zostaje rozsunięta na stałe</b> - możesz rozsunąć dowolną ilość kolumn naraz i każdą zsuwasz ręcznie ponownym dotknięciem poza kartą na wierzchu; dotknięcie samej wierzchniej karty działa jak zwykły ruch i kolumny nie ściska. Po aktualizacji łapka raz pokazuje tę mechanikę na przykładowym stole w złotej obwódce z plakietką „Nowa mechanika” - to animacja, nie Twoja partia. Wszystkie animacje mechanik gry obejrzysz też na górze tego okna, na liście pod nagłówkiem <b>„Zobacz animowany samouczek”</b> - po każdej animacji wrócisz do zasad i możesz wybrać kolejną. Karta położona przez przeciwnika ma <b>jaśniejszą obwódkę, która płynnie gaśnie przez ok. 2 sekundy</b> - po niej poznasz jego ostatni ruch. <b>Nowo dobrane karty mają subtelną pomarańczową obwódkę, która przez 3 sekundy stopniowo gaśnie</b>, żeby było widać, które właśnie doszły. Zielona obwódka oznacza kartę, którą możesz od razu położyć na środek, a musztardowa - wybraną kartę i miejsca, na które możesz ją położyć. W lewym górnym rogu nicki graczy stoją <b>pionowo, jeden pod drugim</b> w module gracza, a pod modułem stoi nazwa trybu gry i - po włączeniu w opcjach - zegarek partii. Dotknięcie modułu otwiera profil gracza. Ikony u góry, od lewej: słupki - panel trybów gry (po dotknięciu wybierasz tryb gry z opisami i przyciskami „Poznaj zasady”, poziom trudności - łatwy, neutralny albo trudny, także w trakcie partii - oraz gracz na gracz albo online we dwoje), zębatka - <b>opcje</b> w osobnych modułach: na samej górze opcje gry (dźwięk - domyślnie wyłączony, wibracje, pokazywanie ilości kart i mikrofon w trybie czystego stołu), potem koszulki kart (wygląd kart - proste albo klasyczne z dużymi indeksami - oraz koszulki: klasyczna w stylu dawnych talii i Twoje własne zdjęcie z telefonu z pustej koszulki z plusem „Dodaj zdjęcie”), tła stołu (domyślne <b>matowe bordowe gradientowe</b>, a poza tym jednolity ciemny drewniany stół, obrus, sukno, jasna zieleń, tło losowe i <b>własne zdjęcie z telefonu</b> - puste tło z plusem „Dodaj zdjęcie”, kadr ustawiasz palcem w proporcjach ekranu bez rozciągania, zdjęcie zostaje tylko na tym telefonie; tam też włączysz lub ukryjesz podświetlenie kolumn - bez obwódki i ledwo widoczne) oraz własne emotki, puchar - statystyki wygranych i przegranych, filiżanka z kawą - <b>czysty stół</b> (zostają tylko karty; ikonka wędruje na miejsce plusa nowej gry, a ponowne kliknięcie przywraca wszystko), „i” - zasady, lista - <b>historia zmian</b> (pełna, długa lista; po aktualizacji na starcie pokazuje się plansza „Co nowego” z najważniejszymi zmianami wersji, raz, a czerwone wykrzykniki przy ikonach pokazują, gdzie coś się zmieniło, i znikają po wejściu w to miejsce), <b>biała flaga - poddaję się</b> i plus - nowa gra (gra najpierw zapyta, czy na pewno; bez tego partia sama się zapisuje i po wyjściu wraca w to samo miejsce). Aktualna wersja gry to <b><span id="rules-version">v2.5</span></b>, a jej numer stoi w stopce na dole ekranu, po nazwisku autora.</p>
+    <p>Grasz <b>przeciąganiem palcem i click and point naraz</b> - oba sposoby działają zawsze, bez wybierania w opcjach. Przeciąganiem chwytasz kartę i przeciągasz ją dokładnie tam, gdzie ma leżeć - karta jest cały czas dokładnie pod palcem, w tym miejscu, w którym ją chwyciłeś, jak kursor myszy. Nad miejscem, na które karta pasuje, ma zielony obrys; gdy wyraźnie wjedzie na pole, gdzie nie można jej położyć, dostaje <b>czerwony obrys i razem z nim telefon delikatnie wibruje pod trzymanym palcem</b> - osobno dla każdego takiego pola, za każdym razem, gdy na nie wjedziesz (wibracje wyłączysz w opcjach). Upuszczona w złe miejsce <b>sama wraca na swoje pierwotne miejsce</b>, już bez wibracji. <b>Click and point</b> działa równolegle: dotykasz karty, a potem miejsca, na które ma trafić. <b>Kolejność kart w ręku układasz ręcznie</b>: przeciągnij kartę z ręki w bok, nad rząd ręki, a wstawi się w nowe miejsce i porządek zostaje zafiksowany - nowo dobierane karty wskakują po kolei za ostatnią kartą w ręku, nie mieszając ułożonego porządku. Podświetlone miejsca to dozwolone ruchy. <b>Dwuklik</b> to trzeci sposób grania: podwójne dotknięcie karty z kolumny, wachlarza albo stosu do zejścia wysyła ją samą na środek, tam gdzie pasuje - tylko na środek i nigdy jokera. <b>Kolumnę i stos środkowy możesz rozsunąć</b>: działa to po obu stronach stołu, na Twoich kartach i kartach przeciwnika, także gdy nie jest Twoja tura. Dotknięcie poza kartą na wierzchu wysuwa karty spod spodu ku właścicielowi kolumny (Twoje do Ciebie, przeciwnika do niego) tylko tyle, żeby każda pokazała swoje oznaczenie, z mocnym cieniem bloku; cała kolumna rozsuwa się jak wachlarz ku właścicielowi, a karta na wierzchu jedzie razem z rozsunięciem, najdalej ze wszystkich. Dopiero bardzo długa kolumna, która ku właścicielowi się nie mieści, wychodzi też w stronę środkowych stosów. Rozsunięta kolumna <b>zostaje rozsunięta na stałe</b> - możesz rozsunąć dowolną ilość kolumn naraz i każdą zsuwasz ręcznie ponownym dotknięciem poza kartą na wierzchu; dotknięcie samej wierzchniej karty działa jak zwykły ruch i kolumny nie ściska. Po aktualizacji łapka raz pokazuje tę mechanikę na przykładowym stole w złotej obwódce z plakietką „Nowa mechanika” - to animacja, nie Twoja partia. Wszystkie animacje mechanik gry obejrzysz też na górze tego okna, na liście pod nagłówkiem <b>„Zobacz animowany samouczek”</b> - po każdej animacji wrócisz do zasad i możesz wybrać kolejną. Karta położona przez przeciwnika ma <b>jaśniejszą obwódkę, która płynnie gaśnie przez ok. 2 sekundy</b> - po niej poznasz jego ostatni ruch. <b>Nowo dobrane karty mają subtelną pomarańczową obwódkę, która przez 3 sekundy stopniowo gaśnie</b>, żeby było widać, które właśnie doszły. Zielona obwódka oznacza kartę, którą możesz od razu położyć na środek, a musztardowa - wybraną kartę i miejsca, na które możesz ją położyć. W lewym górnym rogu nicki graczy stoją <b>pionowo, jeden pod drugim</b> w module gracza, a pod modułem stoi nazwa trybu gry i - po włączeniu w opcjach - zegarek partii. Dotknięcie modułu otwiera profil gracza. Ikony u góry, od lewej: słupki - menu gry na środku ekranu (najpierw Solo, Gracz + Gracz na jednym telefonie albo Online, potem wersja gry: Zwykła, Turbo, Zamiana rąk, Losowy sabotaż, Na opak albo Dziki Zachód, każda z krótkim opisem i przyciskiem „Poznaj zasady”, na dole poziom trudności solo - łatwy, neutralny albo trudny, także w trakcie partii - i przycisk Rozpocznij grę; ptaszek stoi przy wybranym, a moduł gracza zostaje po lewej), zębatka - <b>opcje</b> w osobnych modułach: na samej górze opcje gry (dźwięk - domyślnie wyłączony, wibracje, pokazywanie ilości kart i mikrofon w trybie czystego stołu), potem koszulki kart (wygląd kart - proste albo klasyczne z dużymi indeksami - oraz koszulki: klasyczna w stylu dawnych talii i Twoje własne zdjęcie z telefonu z pustej koszulki z plusem „Dodaj zdjęcie”), tła stołu (domyślne <b>matowe bordowe gradientowe</b>, a poza tym jednolity ciemny drewniany stół, obrus, sukno, jasna zieleń, tło losowe i <b>własne zdjęcie z telefonu</b> - puste tło z plusem „Dodaj zdjęcie”, kadr ustawiasz palcem w proporcjach ekranu bez rozciągania, zdjęcie zostaje tylko na tym telefonie; tam też włączysz lub ukryjesz podświetlenie kolumn - bez obwódki i ledwo widoczne) oraz własne emotki, puchar - statystyki wygranych i przegranych, filiżanka z kawą - <b>czysty stół</b> (zostają tylko karty; ikonka wędruje na miejsce plusa nowej gry, a ponowne kliknięcie przywraca wszystko), „i” - zasady, lista - <b>historia zmian</b> (pełna, długa lista; po aktualizacji na starcie pokazuje się plansza „Co nowego” z najważniejszymi zmianami wersji, raz, a czerwone wykrzykniki przy ikonach pokazują, gdzie coś się zmieniło, i znikają po wejściu w to miejsce), <b>biała flaga - poddaję się</b> i plus - nowa gra (gra najpierw zapyta, czy na pewno; bez tego partia sama się zapisuje i po wyjściu wraca w to samo miejsce). Aktualna wersja gry to <b><span id="rules-version">v2.5</span></b>, a jej numer stoi w stopce na dole ekranu, po nazwisku autora.</p>
     <p>Jeśli coś w grze nie działa tak, jak powinno, albo grało Ci się w coś inaczej (liczba kart, dobieranie, rola jokera), daj znać: <a href="mailto:pejot@muse.ai">pejot@muse.ai</a> - dopracujemy zasady.</p>
     <div class="row-btns">
       <button class="ctl primary" id="btn-rules-close" type="button">Gramy</button>
@@ -3649,7 +3756,7 @@ body {
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="online-title"><button type="button" class="sheet-close-top" data-close-overlay="online-overlay" aria-label="Zamknij">×</button>
     <div id="online-lobby-main">
       <h2 id="online-title">Gra online we dwoje</h2>
-      <p>Każdy gra na swoim telefonie, przy wspólnym stole. Jedna osoba tworzy pokój i wysyła drugiej <b>link gry</b> - kliknięcie linku wrzuca ją prosto do pokoju i karty rozdają się same. Kod pokoju zostaje jako zapasowa droga.</p>
+      <p>Każdy gra na swoim telefonie, przy wspólnym stole. Jedna osoba tworzy pokój i wysyła drugiej <b>jeden z dwóch linków</b> - link na GitHubie albo link w przestrzeni Muse. Kliknięcie linku wrzuca ją prosto do pokoju i karty rozdają się same. Kod pokoju zostaje jako zapasowa droga.</p>
       <label class="online-field" for="online-name"><span>Twoje imię przy stole</span>
         <input id="online-name" aria-label="Twoje imię przy stole" placeholder="Niesporczak" autocomplete="name"></label>
       <div class="lobby-mode" role="group" aria-label="Tryb gry">
@@ -3684,17 +3791,23 @@ body {
     </div>
     <div id="online-wait" hidden>
       <h2 id="online-wait-title" style="text-align:center">Pokój utworzony</h2>
-      <p class="online-note" id="online-wait-note">Wyślij drugiej osobie link gry - kliknięcie wrzuci ją prosto do tego pokoju. Kod poniżej to zapasowa droga.</p>
+      <p class="online-note" id="online-wait-note">Wyślij drugiej osobie jeden z dwóch linków poniżej - kliknięcie wrzuci ją prosto do tego pokoju. Kod pokoju to zapasowa droga.</p>
       <div class="online-code" id="online-code-big" aria-label="Kod pokoju"></div>
       <p class="online-note" id="online-wait-mode"></p>
       <div id="online-share">
-        <button type="button" class="ctl primary online-big" id="btn-online-copy-link">Kopiuj link gry</button>
-        <div class="row-btns online-share-row">
-          <button type="button" class="ctl" id="btn-online-share">Udostępnij</button>
-          <button type="button" class="ctl" id="btn-online-whatsapp">WhatsApp</button>
-          <button type="button" class="ctl" id="btn-online-messenger">Messenger</button>
+        <div class="room-links">
+          <div class="room-link-box">
+            <span class="room-link-label">Link na GitHubie</span>
+            <span class="room-link-text" id="room-link-github"></span>
+            <button type="button" class="ctl primary" id="btn-online-copy-github">Kopiuj link GitHub</button>
+          </div>
+          <div class="room-link-box">
+            <span class="room-link-label">Link w przestrzeni Muse</span>
+            <span class="room-link-text" id="room-link-muse"></span>
+            <button type="button" class="ctl primary" id="btn-online-copy-muse">Kopiuj link Muse</button>
+          </div>
         </div>
-        <button type="button" class="ctl online-big" id="btn-online-copy">Kopiuj sam kod</button>
+        <button type="button" class="ctl online-big" id="btn-online-copy">Kopiuj sam kod pokoju</button>
       </div>
       <p class="online-note" id="online-wait-status" role="status">Czekam na drugą osobę…</p>
       <p class="online-note" id="online-wait-warn">Trzymaj grę otwartą i nie odświeżaj strony - partia trzyma się na telefonie gospodarza pokoju.</p>
@@ -4492,7 +4605,7 @@ function shuffle(arr, rng){
    tak samo z komputerem, gracz na gracz i online - gospodarz
    pokoju rozsyła ten sam stan, a zasady egzekwuje ten sam kod. */
 var GAME_MODES = [
-  { id: "normal", name: "Zwykły", short: "stos 20 kart · 8 jokerów",
+  { id: "normal", name: "Zwykła", short: "stos 20 kart · 8 jokerów",
     desc: "Klasyczne Stosy. Karty do zejścia schodzą na środek stołu, kolumny budują się kartami z wachlarza, a turę kończy karta kończąca. Wygrywa strona, która pierwsza zejdzie ze wszystkich kart do zejścia." },
   { id: "turbo", name: "Turbo", short: "stos 10 kart · 12 jokerów",
     desc: "Szybsza rozgrywka: stos do zejścia ma 10 kart, a w talii krąży 12 jokerów." },
@@ -4539,7 +4652,7 @@ var WILD_CARDS = [
   { id: "block", name: "Blokada kolumny", weight: 12, keep: true,
     desc: "Wybrana kolumna przeciwnika jest zamrożona przez jego następną turę: nie da się z niej grać na środek ani położyć na niej żadnej karty." },
   { id: "joker", name: "Joker gratis", weight: 9, keep: true,
-    desc: "Wybrana karta z wachlarza zamienia się na jokera z talii. Liczba kart w ręku się nie zmienia." },
+    desc: "Wybrana karta z wachlarza zamienia się na jokera z talii. Przeciągnij kartę na stosik do pobrania albo dotknij jej dwa razy. Liczba kart w ręku się nie zmienia." },
   { id: "double", name: "Podwójne zejście", weight: 6, keep: false,
     desc: "W tej turze kładzione są dwie karty kończące na kolumny i dopiero druga kończy turę. Działa natychmiast, bez odkładania na później." },
   { id: "undo", name: "Cofnięcie ruchu przeciwnika", weight: 4, keep: true,
@@ -4749,7 +4862,8 @@ function resolveSabotage(state){
     var a1 = activeFor();
     a1.player = victim;
     if (col != null && state.players[victim].discards[col].length &&
-        a1.blockCols.indexOf(col) < 0) a1.blockCols.push(col);
+        a1.blockCols.indexOf(col) < 0 && a1.blockCols.length < 3)
+      a1.blockCols.push(col);
   } else if (type === "figure"){
     var a2 = activeFor();
     a2.player = victim;
@@ -4882,6 +4996,19 @@ function applyWildUse(state, seat, type, target, snapshots){
       return { error: "Wybierz kolumnę przeciwnika do zablokowania." };
     if (!state.players[opp].discards[target].length)
       return { error: "Ta kolumna przeciwnika jest pusta - wybierz kolumnę z kartami do zablokowania." };
+    /* Nigdy wszystkie cztery kolumny naraz: przeciwnik musi mieć
+       gdzie założyć kartę kończącą, inaczej jego tura zamarzłaby
+       bez żadnego ruchu. Ta sama kolumna dwa razy też nie ma sensu. */
+    var blockedCols = {};
+    state.fx.pending.forEach(function(x){
+      if (x.player === opp && x.kind === "block") blockedCols[x.col] = true;
+    });
+    if (state.fx.active && state.fx.active.player === opp)
+      state.fx.active.blockCols.forEach(function(c){ blockedCols[c] = true; });
+    if (blockedCols[target])
+      return { error: "Ta kolumna przeciwnika jest już zablokowana na jego następną turę - wybierz inną." };
+    if (Object.keys(blockedCols).length >= 3)
+      return { error: "Przeciwnik ma już zablokowane trzy kolumny - czwarta musi zostać wolna, żeby mógł zakończyć turę." };
     state.fx.pending.push({ player: opp, kind: "block", col: target });
     msg = "Kolumna " + (target + 1) + " przeciwnika zablokowana na jego następną turę.";
   } else if (type === "joker"){
@@ -4907,7 +5034,7 @@ function applyWildUse(state, seat, type, target, snapshots){
     if (state.fx.noDiscardArmed === seat)
       return { error: "Bez karty kończącej już działa w tej turze - na jej koniec przeciągnij kartę z wachlarza na talię na środku stołu." };
     if (endingPlaced(state, seat))
-      return { error: "Karta kończąca już leży - uzupełnij pustą kolumnę, a tura skończy się sama." };
+      return { error: "Karta kończąca już leży w tej turze - Bez karty kończącej nie działa po założeniu karty na kolumnę." };
     if (!state.players[seat].hand.length && !canDrawMidTurn(state, seat))
       return { error: "Nie masz karty w wachlarzu, którą mógłbyś oddać na talię." };
     state.fx.noDiscardArmed = seat;
@@ -5198,7 +5325,10 @@ function startTurn(state, playerIdx){
                             figure: false, freeze: false,
                             freezeAll: false, freezeTurns: 0 };
       state.fx.active.player = playerIdx;
-      if (state.fx.active.blockCols.indexOf(p.col) < 0)
+      /* Zawsze zostaje co najmniej jedna wolna kolumna na kartę
+         kończącą - inaczej tura nie miałaby żadnego ruchu. */
+      if (state.fx.active.blockCols.indexOf(p.col) < 0 &&
+          state.fx.active.blockCols.length < 3)
         state.fx.active.blockCols.push(p.col);
     }
     return false;
@@ -5473,7 +5603,7 @@ function executeNoDiscardEnd(state, playerIdx, handIdx){
   if (state.fx.noDiscardArmed !== playerIdx)
     return { error: "Bez karty kończącej nie działa w tej turze." };
   if (endingPlaced(state, playerIdx))
-    return { error: "Karta kończąca już leży - uzupełnij pustą kolumnę, a tura skończy się sama." };
+    return { error: "Karta kończąca już leży w tej turze - Bez karty kończącej nie działa po założeniu karty na kolumnę." };
   if (pendingColumn(state, playerIdx) !== null)
     return { error: "Najpierw uzupełnij pustą kolumnę kartą z ręki, a dopiero potem oddaj kartę na talię na środku stołu." };
   var card = state.players[playerIdx].hand[handIdx];
@@ -5577,7 +5707,10 @@ function onlineApplyMove(state, seat, move){
     return result;
   }
   if (move.type === "play"){
-    if (endingPlaced(state, seat))
+    /* Podwójne zejście: po pierwszej karcie kończącej tura trwa
+       dalej - na środek gra się normalnie aż do drugiej. Blokada
+       dopiero, gdy komplet kart kończących leży. */
+    if (endingsComplete(state, seat))
       return { error: "Karta kończąca już leży - uzupełnij jeszcze pustą kolumnę, a tura skończy się sama." };
     if (!validPile(move.pile)) return { error: "Nie ma takiego stosu." };
     var card = null;
@@ -5646,7 +5779,8 @@ function onlineApplyMove(state, seat, move){
     result.card = executeDiscard(state, seat, move.handIdx, move.pile);
     markEndingPlaced(state, seat, result.card, move.pile);
     result.cardId = result.card.id; result.kind = "soft";
-    if (pendingColumn(state, seat) !== null && p.hand.length === 0){
+    if (pendingColumn(state, seat) !== null && p.hand.length === 0 &&
+        (endingsComplete(state, seat) || !canDrawMidTurn(state, seat))){
       var restD = emptyColumns(state, seat);
       for (var di = 0; di < restD.length; di++){
         var fillD = executeColumnRefillFromDeck(state, seat, restD[di]);
@@ -5656,14 +5790,15 @@ function onlineApplyMove(state, seat, move){
       }
     }
     if (pendingColumn(state, seat) === null &&
-        (endingsComplete(state, seat) || p.hand.length === 0)){
+        (endingsComplete(state, seat) ||
+         (p.hand.length === 0 && !canDrawMidTurn(state, seat)))){
       if (endingsComplete(state, seat)) state.fx.doubleEnding = null;
       onlineSwitchTurn(state, result);
     } else result.endingPlaced = true;
     return result;
   }
   if (move.type === "draw"){
-    if (endingPlaced(state, seat))
+    if (endingsComplete(state, seat))
       return { error: "Karta kończąca już leży - uzupełnij jeszcze pustą kolumnę, a tura skończy się sama." };
     if (!canDrawMidTurn(state, seat))
       return { error: p.hand.length
@@ -6867,6 +7002,9 @@ function deleteOnlineStatsPlayer(){
       delete stats.recorded[key];
   });
   saveOnlineStats(stats);
+  profileResetting = true;
+  saveLocalIdentity();
+  profileResetting = false;
   onlineStatsProfileKey = null;
   renderOnlineStats(null);
   return selected.name;
@@ -7076,37 +7214,42 @@ function snapshotSettings(){
    koszulka i tło. Drugi gracz ma własne, niezależne. */
 var LOCAL_OPTIONS_KEY = "stosy-online-opcje-v1";
 var LOCAL_IDENTITY_KEY = "stosy-profil-lokalny-v2";
-/* Profil zapisuje się najpierw lokalnie na telefonie, w jednym
-   solidnym zapisie: imię gracza, imię komputera, kod profilu
-   i kopia osiągnięć. Baza Firebase jest tylko kopią zapasową -
-   bez sieci i bez kodu profil działa z tego zapisu, a puste
-   imię nigdy nie nadpisuje zapisanego. */
-function saveLocalIdentity(){
-  try {
-    var prev = {};
-    try {
-      prev = JSON.parse(window.localStorage.getItem(
-        LOCAL_IDENTITY_KEY) || "{}") || {};
-    } catch (e) { prev = {}; }
-    var nick = normalizeStatsName(
-      (typeof online !== "undefined" && online.name) ||
-      playerNames[0] || lastEnteredName || prev.nick || "");
-    var cpuName = normalizeStatsName(playerNames[1] || prev.cpuName || "");
-    var identity = {
-      v: 2,
-      nick: nick || prev.nick || "",
-      cpuName: cpuName || prev.cpuName || "",
-      profileCode: (typeof profileCode !== "undefined" && profileCode)
-        ? profileCode : (prev.profileCode || ""),
-      progress: (typeof progressProfile !== "undefined" &&
-          progressProfile && progressProfile.players)
-        ? progressProfile.players[0] : (prev.progress || null),
-      updatedAt: Date.now()
-    };
-    window.localStorage.setItem(LOCAL_IDENTITY_KEY,
-      JSON.stringify(identity));
-    return identity;
-  } catch (e) { return null; }
+/* Profil zapisuje sie przede wszystkim lokalnie na telefonie,
+   w jednym solidnym zapisie: nick gracza, imie komputera, kod
+   profilu, kolor, status, osiagniecia i statystyki online.
+   Baza Firebase jest tylko kopia na drugim miejscu - bez sieci
+   i bez kodu profil dziala z tego zapisu, a nick, status
+   i osiagniecia wczytuja sie automatycznie przy kazdym wejsciu,
+   wznowieniu partii i zakladaniu pokoju online, bez
+   potwierdzania kodem. Zapis lokalny nigdy nie cofa profilu:
+   puste imie nie nadpisuje zapisanego, a osiagniecia i liczby
+   lacza sie przez maksimum i sume, wiec slabsza kopia nie kasuje
+   bogatszej. Jedyny wyjatek to swiadome wyzerowanie statystyk. */
+var profileResetting = false;
+function mergeProgressData(a, b){
+  var x = sanitizePlayerProgress(a), y = sanitizePlayerProgress(b);
+  var out = emptyPlayerProgress();
+  [x, y].forEach(function(src){
+    Object.keys(src.unlocked || {}).forEach(function(id){
+      var at = src.unlocked[id];
+      if (!out.unlocked[id] ||
+          Date.parse(at) < Date.parse(out.unlocked[id]))
+        out.unlocked[id] = at;
+    });
+    ["games", "wins", "losses", "draws", "currentStreak",
+     "bestStreak", "onlineGames"].forEach(function(k){
+      out[k] = Math.max(out[k], src[k] || 0);
+    });
+    Object.keys(src.secrets || {}).forEach(function(k){
+      if (src.secrets[k]) out.secrets[k] = true;
+    });
+    Object.keys(src.wildCollected || {}).forEach(function(k){
+      if (src.wildCollected[k]) out.wildCollected[k] = true;
+    });
+  });
+  out.lastResult = (y.games > x.games ? y.lastResult : x.lastResult) ||
+    y.lastResult || x.lastResult || null;
+  return out;
 }
 function loadLocalIdentity(){
   try {
@@ -7114,6 +7257,171 @@ function loadLocalIdentity(){
       LOCAL_IDENTITY_KEY) || "null");
     return parsed && typeof parsed === "object" ? parsed : null;
   } catch (e) { return null; }
+}
+function saveLocalIdentity(){
+  try {
+    var prev = loadLocalIdentity() || {};
+    var nick = normalizeStatsName(
+      (typeof online !== "undefined" && online.name) ||
+      playerNames[0] || lastEnteredName || prev.nick || "");
+    if (nick === "Gracz" && prev.nick && prev.nick !== "Gracz")
+      nick = prev.nick;
+    var cpuName = normalizeStatsName(playerNames[1] || prev.cpuName || "");
+    if (cpuName === "Komputer" && prev.cpuName &&
+        prev.cpuName !== "Komputer")
+      cpuName = prev.cpuName;
+    var currentProgress = (typeof progressProfile !== "undefined" &&
+        progressProfile && progressProfile.players)
+      ? progressProfile.players[0] : null;
+    var stats = null;
+    try { stats = loadOnlineStats(); } catch (e) { stats = null; }
+    var statsRich = stats && stats.profiles &&
+      Object.keys(stats.profiles).length > 0;
+    var identity = {
+      v: 3,
+      nick: nick || prev.nick || "",
+      cpuName: cpuName || prev.cpuName || "",
+      profileCode: (typeof profileCode !== "undefined")
+        ? profileCode : (prev.profileCode || ""),
+      color: (typeof profileColorId !== "undefined" && profileColorId) ||
+        prev.color || "bursztyn",
+      progress: profileResetting
+        ? sanitizePlayerProgress(currentProgress)
+        : mergeProgressData(prev.progress, currentProgress),
+      onlineStats: profileResetting ? stats
+        : (statsRich ? stats : (prev.onlineStats || stats)),
+      updatedAt: Date.now()
+    };
+    window.localStorage.setItem(LOCAL_IDENTITY_KEY,
+      JSON.stringify(identity));
+    return identity;
+  } catch (e) { return null; }
+}
+/* Automatyczne wczytanie profilu z telefonu: nick, imie komputera,
+   kod, kolor, status, osiagniecia i statystyki wracaja do gry
+   bez zadnego potwierdzania. Wolane przy wejsciu, wznowieniu
+   partii, otwarciu menu gracza i przed wejsciem online.
+   Kopia w bazie dociaga sie w tle i tylko uzupelnia lokalny
+   profil, nigdy go nie cofa. */
+/* Odzyskanie nicku z dawnych zapisow na tym telefonie, gdy
+   biezacy zapis zostal nadpisany pustym albo neutralnym
+   "Gracz" (np. wejscie z linku pokoju bez wczytanego profilu):
+   statystyki online, zapisana partia online i ustawienia
+   per gracz pamietaja prawdziwy nick sprzed trybow gry. */
+function recoverNickFromLocalStores(){
+  var candidates = [];
+  try {
+    var stats = loadOnlineStats();
+    Object.keys(stats.profiles || {}).forEach(function(k){
+      var p = stats.profiles[k] || {};
+      var n = normalizeStatsName(p.name || "");
+      if (n && n !== "Gracz")
+        candidates.push({ nick: n, at: statsCount(p.lastPlayed) });
+    });
+  } catch (e) { /* statystyki niedostepne */ }
+  try {
+    var saved = loadOnlineHostSave();
+    if (saved && saved.names && saved.names[0]){
+      var hn = normalizeStatsName(saved.names[0]);
+      if (hn && hn !== "Gracz")
+        candidates.push({ nick: hn, at: saved.savedAt || 0 });
+    }
+  } catch (e) { /* brak zapisu partii online */ }
+  if (candidates.length){
+    candidates.sort(function(a, b){ return b.at - a.at; });
+    return candidates[0].nick;
+  }
+  try {
+    var map = readPlayerSettingsMap();
+    var keys = Object.keys(map).filter(function(k){
+      return k.indexOf("gracz:") === 0 && k.length > 6 &&
+        k !== "gracz:gracz";
+    });
+    if (keys.length === 1){
+      var raw = keys[0].slice(6);
+      return normalizeStatsName(
+        raw.charAt(0).toUpperCase() + raw.slice(1));
+    }
+  } catch (e) { /* brak ustawien per gracz */ }
+  return "";
+}
+function ensureLocalProfileLoaded(){
+  var identity = loadLocalIdentity();
+  if (!identity){
+    /* Pierwsze wejscie po przebudowie: nick moze siedziec tylko
+       w dawnych zapisach - odzyskaj go, zanim powstanie pusty
+       zapis lokalny, ktory by go przykryl. */
+    if (!playerNames[0] || playerNames[0] === "Gracz"){
+      var recoveredFirst = recoverNickFromLocalStores();
+      if (recoveredFirst){
+        playerNames[0] = recoveredFirst;
+        if (!online.name || online.name === "Gracz")
+          online.name = recoveredFirst;
+        lastEnteredName = recoveredFirst;
+      }
+    }
+    saveLocalIdentity();
+    identity = loadLocalIdentity();
+    if (!identity) return false;
+  }
+  var nick = normalizeStatsName(identity.nick || "");
+  if (!nick || nick === "Gracz"){
+    var recovered = recoverNickFromLocalStores();
+    if (recovered) nick = recovered;
+  }
+  if (nick && nick !== "Gracz"){
+    if (!playerNames[0] || playerNames[0] === "Gracz")
+      playerNames[0] = nick;
+    if (!online.name || online.name === "Gracz") online.name = nick;
+    if (!lastEnteredName || lastEnteredName === "Gracz")
+      lastEnteredName = nick;
+  }
+  var cpuName = normalizeStatsName(identity.cpuName || "");
+  if (cpuName && cpuName !== "Komputer" &&
+      (!playerNames[1] || playerNames[1] === "Komputer"))
+    playerNames[1] = cpuName;
+  if (typeof progressProfile !== "undefined" && progressProfile &&
+      progressProfile.players){
+    progressProfile.players[0] = mergeProgressData(
+      identity.progress, progressProfile.players[0]);
+    try {
+      window.localStorage.setItem(PROGRESS_KEY,
+        JSON.stringify(progressProfile));
+    } catch (e) { /* zapis lokalny w identity i tak zostaje */ }
+  }
+  if (typeof profileCode !== "undefined" && !profileCode &&
+      identity.profileCode &&
+      /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/.test(identity.profileCode)){
+    profileCode = identity.profileCode;
+    try {
+      window.localStorage.setItem(PROFILE_CODE_KEY, profileCode);
+    } catch (e) { /* kod dziala do odswiezenia strony */ }
+    profileSyncState = "loading";
+    if (typeof syncProfileNow === "function") syncProfileNow();
+  }
+  if (identity.color && !profileColorLoaded &&
+      typeof PLAYER_COLOR_OPTIONS !== "undefined" &&
+      PLAYER_COLOR_OPTIONS.some(function(o){
+        return o.id === identity.color;
+      })){
+    profileColorId = identity.color;
+    profileColorLoaded = true;
+    applyOwnProfileColor(profileColorId);
+  }
+  if (identity.onlineStats && identity.onlineStats.profiles &&
+      Object.keys(identity.onlineStats.profiles).length){
+    var stats = loadOnlineStats();
+    if (!Object.keys(stats.profiles || {}).length){
+      try {
+        window.localStorage.setItem(ONLINE_STATS_KEY,
+          JSON.stringify(identity.onlineStats));
+      } catch (e) { /* statystyki w identity i tak zostaja */ }
+    }
+  }
+  saveLocalIdentity();
+  if (typeof G !== "undefined" && G && !idleStart) renderBoard();
+  else if (typeof G !== "undefined" && G) renderStatusStars();
+  return true;
 }
 var PLAYER_SETTINGS_KEY = "stosy-ustawienia-graczy-v1";
 var lastEnteredName = "";
@@ -7163,6 +7471,21 @@ function playerSettingsSnapshot(){
 }
 function saveLocalOptions(){
   if (settingsApplying) return;
+  /* Neutralny "Gracz" (wejscie z linku pokoju bez profilu) nigdy
+     nie nadpisuje prawdziwego nicku zapisanego na telefonie. */
+  if ((!playerNames[0] || playerNames[0] === "Gracz") &&
+      (!online.name || online.name === "Gracz")){
+    var prevIdentity = loadLocalIdentity();
+    var keptNick = prevIdentity &&
+      normalizeStatsName(prevIdentity.nick || "");
+    if (!keptNick || keptNick === "Gracz")
+      keptNick = recoverNickFromLocalStores();
+    if (keptNick && keptNick !== "Gracz"){
+      playerNames[0] = keptNick;
+      online.name = keptNick;
+      lastEnteredName = keptNick;
+    }
+  }
   if (!playerNames[0] && (online.name || lastEnteredName))
     playerNames[0] = online.name || lastEnteredName;
   if (!online.name && playerNames[0]) online.name = playerNames[0];
@@ -7177,7 +7500,8 @@ function saveLocalOptions(){
       playerNames: playerNames.slice(),
       onlineName: online.name || "",
       lastEnteredName: lastEnteredName || "",
-      profileColorId: profileColorId || playerColorIds[0] || "bursztyn"
+      profileColorId: profileColorId || playerColorIds[0] || "bursztyn",
+      difficulty: difficulty
     }));
   } catch (e) { /* brak localStorage - opcje działają do odświeżenia */ }
   var key = currentSettingsKey || ownSettingsKey();
@@ -7294,6 +7618,8 @@ function loadLocalOptions(){
       micInClean = legacy.micInClean;
     if (typeof legacy.showClock === "boolean")
       showClock = legacy.showClock;
+    if (["easy","normal","hard"].indexOf(legacy.difficulty) >= 0)
+      difficulty = legacy.difficulty;
     refreshTableOptions();
     if (Array.isArray(legacy.emotes) && legacy.emotes.length >= 4 &&
         legacy.emotes.slice(0, 4).every(function(e){
@@ -7327,21 +7653,7 @@ function loadLocalOptions(){
   /* Solidny zapis lokalny uzupełnia puste miejsca: imię gracza,
      imię komputera i osiągnięcia wracają nawet, gdy dawne
      ustawienia zostały nadpisane pustymi wartościami. */
-  var identity = loadLocalIdentity();
-  if (identity){
-    if (!playerNames[0] && identity.nick) playerNames[0] = identity.nick;
-    if (!playerNames[1] && identity.cpuName)
-      playerNames[1] = identity.cpuName;
-    if (!online.name && identity.nick) online.name = identity.nick;
-    if (!lastEnteredName && identity.nick)
-      lastEnteredName = identity.nick;
-    var ownProgress = progressProfile.players[0];
-    var ownEmpty = !ownProgress.games &&
-      !Object.keys(ownProgress.unlocked || {}).length;
-    if (ownEmpty && identity.progress)
-      progressProfile.players[0] =
-        sanitizePlayerProgress(identity.progress);
-  }
+  ensureLocalProfileLoaded();
   currentSettingsKey = ownSettingsKey();
   var entry = readPlayerSettingsMap()[currentSettingsKey];
   if (entry) applyPlayerSettings(entry);
@@ -7640,7 +7952,7 @@ function restoreSavedGame(serverJson){
     lastEnteredName = online.name;
     if (!playerNames[0]) playerNames[0] = online.name;
   }
-  saveLocalIdentity();
+  ensureLocalProfileLoaded();
   currentGameId = (typeof snap.gameId === "string" &&
     snap.gameId.length >= 8 && snap.gameId.length <= 64)
     ? snap.gameId : makeGameId();
@@ -9274,7 +9586,8 @@ function renderBoard(){
   // najpóźniej przed zakończeniem tury. W trybie dewelopera wybrana
   // karta może pójść na każdy stos środkowy, bez hierarchii zasad.
   var legalBuilding = sel
-    ? (devMode ? [0, 1, 2, 3] : playablePiles(G, sel)) : [];
+    ? (devMode ? [0, 1, 2, 3]
+       : endingsComplete(G, view) ? [] : playablePiles(G, sel)) : [];
   var html = "", i;
 
   /* --- przeciwnik: zakryta ręka, potem stos i kolumny (bez nagłówków) --- */
@@ -9353,7 +9666,7 @@ function renderBoard(){
         : (wildPick && wildPick.type === "block") ? "opp-discard"
         : cpu.discards[i].length > 1 ? "opp-discard" : null, idx: i,
       cls: (wildPick && wildPick.type === "block"
-          ? (cpuColEmpty ? "wild-pick-dim " : "wild-pick-target ") : "") +
+          ? "wild-pick-target " : "") +
         (blockedOppCols.indexOf(i) >= 0 ? "frozen-col " : "") +
         (!devMode && cpuColEmpty ? "must-fill " : "") +
         (cpuHighlight === "cpu-discard-" + i ? "cpu-hl " : "") +
@@ -9394,7 +9707,8 @@ function renderBoard(){
     // Talia jest dotykalna zawsze (nie tylko w Twojej turze) -
     // poza turą dotknięcie niczego w grze nie zmienia.
     action: "deck", idx: 0,
-    cls: "deck-pile" + (awaitingDraw || noDiscardReady ||
+    cls: "deck-pile" + (wildPick && wildPick.type === "joker"
+        ? " wild-pick-target" : "") + (awaitingDraw || noDiscardReady ||
       (devMode && G.phase !== "over" &&
         (!me.hand.length || !cpu.hand.length) &&
         (G.draw.length || G.recycle.length)) ? " target" : ""),
@@ -9495,7 +9809,7 @@ function renderBoard(){
     if (isSelected("discard", i, view)) cls += "selected ";
     else if (myTurn && selected &&
              (devMode || (selected.source === "hand" &&
-               (colEmpty || !myEmpty.length)))) cls += "target ";
+               (colEmpty || !endingsComplete(G, view))))) cls += "target ";
     else if (myTurn && mt && (devMode || playablePiles(G, mt).length))
       cls += "playable ";
     var mySpread = isColumnSpread(view, i) && me.discards[i].length > 1;
@@ -9557,8 +9871,10 @@ function renderBoard(){
     var hc = me.hand[i];
     var hcls = "";
     if (newlyDrawnIds[hc.id]) hcls += "new-drawn ";
-    if (wildPick && wildPick.type === "joker")
-      hcls += hc.joker ? "wild-pick-dim " : "wild-pick-hand ";
+    if (wildPick && wildPick.type === "joker"){
+      hcls += "wild-pick-hand ";
+      if (wildPick.selectedHandIdx === i) hcls += "wild-pick-selected ";
+    }
     if (isSelected("hand", i, view)) hcls += "selected ";
     else if (myTurn && (devMode || playablePiles(G, hc).length))
       hcls += "playable ";
@@ -9601,22 +9917,9 @@ function renderBoard(){
     }
   }
   lastOppStockCount = G.phase === "over" ? null : oppStockNow;
-  /* Stała podpowiedź uzbrojonego „Nie musisz zakładać”: ta sama
-     plakietka co przy wyborze celu dzikiej karty, tylko bez
-     przycisku Anuluj - efekt czeka do końca tury. */
-  if (!wildPick){
-    var ndHint = $("wild-pick-hint");
-    if (noDiscardArmed){
-      $("wild-pick-hint-text").textContent =
-        pendingColumn(G, view) !== null
-          ? "Bez karty kończącej: najpierw uzupełnienie pustej kolumny, a na koniec tury dowolna karta z wachlarza wraca na talię na środku stołu."
-          : "Bez karty kończącej: na koniec tury dowolna karta z wachlarza wraca na talię kart do pobierania na środku stołu. To kończy turę.";
-      $("btn-wild-pick-cancel").hidden = true;
-      ndHint.hidden = false;
-    } else {
-      ndHint.hidden = true;
-    }
-  }
+  /* Bez tabliczki nad wachlarzem takze przy karcie Bez karty
+     konczacej: cel na stole (talia do pobrania) swieci sam. */
+  $("wild-pick-hint").hidden = true;
 }
 
 function pileHTML(o){
@@ -9806,8 +10109,8 @@ function wildCardHTML(info, mode){
       'na stole: kolumna przeciwnika z kartami.</div>';
   } else if ((mode === "drawn" || mode === "stored") &&
       info.id === "joker"){
-    extra = '<div class="wild-phys-note">Cel wybiera się palcem ' +
-      'na stole: karta w wachlarzu.</div>';
+    extra = '<div class="wild-phys-note">Kartę z wachlarza przeciągnij ' +
+      'na stosik do pobrania albo dotknij jej dwa razy.</div>';
   }
   var desc = info.desc;
   return '<div class="wild-phys" data-wild-card="' + info.id + '">' +
@@ -10073,28 +10376,32 @@ function closeWildOverlay(animateReturn){
    nigdy wewnatrz karty. */
 function beginWildPick(type){
   /* Najpierw zamykamy zasobnik, dopiero potem ustawiamy wybór
-     celu - zamknięcie kasuje wildPick, więc odwrotna kolejność
-     zabijała kliknięcie kolumny i przycisk Anuluj. */
+     celu - zamknięcie kasuje wildPick. Bez tabliczki nad
+     wachlarzem: cele na stole świecą symetrycznie, a wybór
+     anuluje gwiazdka dzikich kart, dotknięcie pustego stołu
+     albo Escape. Joker gratis: kartę z wachlarza przeciąga
+     się na stosik do pobrania albo dotyka jej dwa razy. */
   closeWildOverlay(false);
-  wildPick = { type: type };
+  wildPick = { type: type, selectedHandIdx: null };
   selected = null;
-  var hint = $("wild-pick-hint");
-  $("wild-pick-hint-text").textContent = type === "block"
-    ? "Kolumna przeciwnika z kartami - dotknięcie zamraża ją na następną turę."
-    : "Karta w wachlarzu - dotknięcie zamienia ją na jokera.";
-  $("btn-wild-pick-cancel").hidden = false;
-  hint.hidden = false;
+  $("wild-pick-hint").hidden = true;
+  $("btn-wild").classList.add("wild-picking");
+  $("btn-wild").setAttribute("aria-label",
+    "Anuluj wybór celu dzikiej karty");
   render();
 }
 function cancelWildPick(){
   wildPick = null;
   $("wild-pick-hint").hidden = true;
+  $("btn-wild").classList.remove("wild-picking");
+  updateWildButton();
   render();
 }
 function finishWildPick(target){
   var type = wildPick ? wildPick.type : null;
   wildPick = null;
   $("wild-pick-hint").hidden = true;
+  $("btn-wild").classList.remove("wild-picking");
   if (type) useWildCard(type, target);
 }
 /* Wykorzystaj teraz: karta znika ładnie ze środka i dopiero
@@ -10458,9 +10765,7 @@ function closeModeRules(){
   var back = modeRulesReturnTo;
   modeRulesReturnTo = null;
   if (back === "diff"){
-    updateModeMenu();
-    $("diff-menu").hidden = false;
-    $("btn-difficulty").setAttribute("aria-expanded", "true");
+    openModeMenu();
   } else if (back === "lobby"){
     $("online-overlay").hidden = false;
   }
@@ -10528,15 +10833,26 @@ function swappedDealState(deal){
    nic nie jest rozdane. Dopiero wybór typu gry w panelu trybów
    (pulsujący przycisk słupków) rozdaje karty w wybranym trybie. */
 function showIdleStart(){
+  ensureLocalProfileLoaded();
   idleStart = true;
   gameToken++;
   selected = null;
   cpuStage = null;
   resumeCovered = false;
   surrenderedBy = null;
+  wildPick = null;
+  $("wild-pick-hint").hidden = true;
+  cancelDrag();
   clearSweep();
   $("end-overlay").hidden = true;
   $("btn-back-to-result").hidden = true;
+  /* Ekran wyboru gry znaczy, ze poprzednia partia jest zamknieta:
+     jej zapis znika, wiec po wyjsciu i powrocie znowu pokazuje
+     sie stol z rozsypanymi kartami, a nie wznowiona partia. */
+  savedGameCleared = true;
+  lastPersistedKey = "";
+  try { localStorage.removeItem(SAVED_GAME_KEY); } catch (e) { /* nic */ }
+  if (hooks.onGameState) hooks.onGameState(null, true);
   G = newGame(Math.floor(Math.random() * 1e9), selectedGameMode);
   G.phase = "over";
   shownFxSeq = 0;
@@ -10550,6 +10866,7 @@ function showIdleStart(){
 }
 function startGame(swapDeal){
   if (isOnline()) return; // partię online rozdaje gospodarz pokoju
+  ensureLocalProfileLoaded();
   idleStart = false;
   lastOppStockCount = null;
   var idleBtn = $("btn-difficulty");
@@ -10694,7 +11011,7 @@ function playerPlay(pileIdx){
       frozenHit('[data-action="building"][data-idx="' + pileIdx + '"]');
     return;
   }
-  if (endingPlaced(G, idx)){
+  if (endingsComplete(G, idx)){
     cardSound("invalid");
     setStatus("Karta kończąca już leży - uzupełnij jeszcze: " + emptyColsLabel(idx) + ".",
               "Na środek nie grasz już w tej turze. Gdy wszystkie kolumny będą wypełnione, tura skończy się sama.");
@@ -10733,7 +11050,7 @@ function playerDraw(){
   if (isOnline()){ onlineLocalMove({ type: "draw" }); return; }
   var idx = activeIdx();
   if (G.phase !== "player" || !canDrawMidTurn(G, idx)) return;
-  if (endingPlaced(G, idx)) return;
+  if (endingsComplete(G, idx)) return;
   var beforeDraw = handIdSet(idx);
   recordOwnMoveSnapshot(G, idx);
   var d = drawFiveMidTurn(G, idx);
@@ -10803,8 +11120,10 @@ function playerColumnRefill(pileIdx){
     setStatus(endingPlaced(G, idx)
                 ? "Karta kończąca już leży - uzupełnij jeszcze: " + emptyColsLabel(idx) + "."
                 : "Do uzupełnienia przed końcem tury: " + emptyColsLabel(idx) + ".",
-              endingPlaced(G, idx)
+              endingsComplete(G, idx)
                 ? "Uzupełnij pustą kolumnę kartą z ręki, a tura skończy się sama. Na środek nie grasz już w tej turze."
+                : endingPlaced(G, idx)
+                ? "Podwójne zejście: po uzupełnieniu kolumny potrzebna jest jeszcze druga karta kończąca. Na środek grasz dalej normalnie."
                 : r.handEmpty
                 ? (canDrawMidTurn(G, idx)
                     ? "Ręka jest pusta - dotknij talii na środku stołu, żeby dobrać pięć kart, albo graj dalej ze stosu i kolumn."
@@ -10869,7 +11188,8 @@ function playerDiscard(pileIdx){
   selected = null;
   cardSound("soft");
   var pending = pendingColumn(G, idx);
-  if (pending !== null && G.players[idx].hand.length === 0){
+  if (pending !== null && G.players[idx].hand.length === 0 &&
+      (endingsComplete(G, idx) || !canDrawMidTurn(G, idx))){
     var rest = emptyColumns(G, idx);
     for (var fi = 0; fi < rest.length; fi++){
       var fill = executeColumnRefillFromDeck(G, idx, rest[fi]);
@@ -10879,9 +11199,18 @@ function playerDiscard(pileIdx){
     pending = pendingColumn(G, idx);
   }
   if (pending === null &&
-      (endingsComplete(G, idx) || G.players[idx].hand.length === 0)){
+      (endingsComplete(G, idx) ||
+       (G.players[idx].hand.length === 0 && !canDrawMidTurn(G, idx)))){
     if (endingsComplete(G, idx)) G.fx.doubleEnding = null;
     localEndTurn(idx);
+    return;
+  }
+  if (G.players[idx].hand.length === 0 && canDrawMidTurn(G, idx)){
+    /* Podwójne zejście i pusta ręka po pierwszej karcie kończącej:
+       tura trwa, dobierz pięć kart i załóż drugą. */
+    setStatus("Podwójne zejście - pierwsza karta kończąca leży.",
+              "Ręka jest pusta - dotknij talii na środku stołu, żeby dobrać pięć kart, a potem załóż drugą kartę kończącą.");
+    render();
     return;
   }
   if (pending === null && !endingsComplete(G, idx)){
@@ -11254,24 +11583,21 @@ async function cpuTurn(token, alreadyDrew){
       render();
       await wait(430);
       if (token !== gameToken) return;
-      /* Podwójne zejście komputera: druga karta kończąca w tej
-         samej turze, potem dobierze więcej kart. */
+      /* Podwójne zejście komputera: po pierwszej karcie kończącej
+         tura trwa dalej tak samo jak u gracza - komputer gra na
+         środek, uzupełnia pustą kolumnę, przy pustej ręce dobiera
+         pięć kart i dopiero druga karta kończąca kończy turę.
+         Wcześniej przy pustej ręce albo pustej kolumnie kończył
+         turę po jednej karcie i podwójne zejście przepadało. */
       ensureModeState(G);
       markEndingPlaced(G, 1, card, plan.pile);
-      if (G.fx.doubleEnding === 1 && G.players[1].hand.length &&
-          pendingColumn(G, 1) === null){
-        var second = planDiscard(G, 1, difficulty);
-        if (second && !columnFrozen(G, 1, second.pile)){
-          G.fx.doubleEnding = null;
-          var card2 = executeDiscard(G, 1, second.sourceIdx, second.pile);
-          setFx(card2.id, true);
-          cardSound("soft", 0, 0.8);
-          setStatus("Komputer: podwójne zejście - dwie karty kończące w jednej turze.", "");
-          render();
-          await wait(430);
-          if (token !== gameToken) return;
-        }
+      if (!endingsComplete(G, 1) &&
+          (G.players[1].hand.length || canDrawMidTurn(G, 1))){
+        setStatus("Komputer: podwójne zejście - pierwsza karta kończąca leży, potrzebna jest jeszcze druga.", "");
+        render();
+        continue;
       }
+      if (endingsComplete(G, 1)) G.fx.doubleEnding = null;
       cpuStage = "done";
       break;
     }
@@ -12942,7 +13268,9 @@ function saveProgressProfile(){
 }
 function resetProgressProfile(){
   progressProfile = emptyProgressProfile();
+  profileResetting = true;
   saveProgressProfile();
+  profileResetting = false;
   storeUnseenAchievements([]);
   refreshUpdateBadges();
   if (G) renderBoard();
@@ -13119,6 +13447,7 @@ function saveProfileCode(code){
     if (profileCode) window.localStorage.setItem(PROFILE_CODE_KEY, profileCode);
     else window.localStorage.removeItem(PROFILE_CODE_KEY);
   } catch (e) { /* kod działa do odświeżenia strony */ }
+  saveLocalIdentity();
 }
 function saveProfileMeta(){
   try {
@@ -13543,6 +13872,8 @@ function applyProfileData(data, options){
   try {
     var knownNick = normalizeStatsName(playerNames[0] ||
       online.name || lastEnteredName || "");
+    if (!knownNick || knownNick === "Gracz")
+      knownNick = recoverNickFromLocalStores() || knownNick;
     var appliedNick = (data.nick && data.nick !== "Gracz")
       ? data.nick : (knownNick || data.nick);
     playerNames[0] = appliedNick;
@@ -13585,27 +13916,39 @@ function applyProfileData(data, options){
     progress.losses = Math.max(data.stats.losses,
       localProgress.losses || 0);
     progress.draws = Math.max(data.stats.draws, localProgress.draws || 0);
-    progress.currentStreak = Math.max(data.streak,
-      localProgress.currentStreak || 0);
+    progress.currentStreak = (localProgress.games || 0) >= data.stats.games
+      ? (localProgress.currentStreak || 0)
+      : Math.max(data.streak, localProgress.currentStreak || 0);
     progress.bestStreak = Math.max(data.stats.bestStreak,
       localProgress.bestStreak || 0,
       [0, 3, 5, 10][data.statusLevel] || 0);
     progress.onlineGames = Math.max(data.stats.onlineGames,
       data.stats.onlineNormalGames + data.stats.onlineTurboGames,
       localProgress.onlineGames || 0);
-    progress.secrets.fountain = !!data.stats.secretFountain;
-    progress.secrets.devMode = !!data.stats.secretDevMode;
-    progress.secrets.invalidTrio = !!data.stats.secretInvalidTrio;
-    progress.secrets.aaaa = !!data.stats.secretAaaa;
-    progress.secrets.footer = !!data.stats.secretFooter;
-    progress.secrets.deckHold = !!data.stats.secretDeckHold;
+    var localSecrets = localProgress.secrets || {};
+    progress.secrets.fountain =
+      !!data.stats.secretFountain || !!localSecrets.fountain;
+    progress.secrets.devMode =
+      !!data.stats.secretDevMode || !!localSecrets.devMode;
+    progress.secrets.invalidTrio =
+      !!data.stats.secretInvalidTrio || !!localSecrets.invalidTrio;
+    progress.secrets.aaaa =
+      !!data.stats.secretAaaa || !!localSecrets.aaaa;
+    progress.secrets.footer =
+      !!data.stats.secretFooter || !!localSecrets.footer;
+    progress.secrets.deckHold =
+      !!data.stats.secretDeckHold || !!localSecrets.deckHold;
     applyWildCollectedMask(progress, data.stats.wildCollectedMask || 0);
     if (localProgress.wildCollected)
       Object.keys(localProgress.wildCollected).forEach(function(id){
         if (localProgress.wildCollected[id])
           progress.wildCollected[id] = true;
       });
-    progress.lastResult = profileResultFromCode(data.stats.lastResultCode);
+    progress.lastResult = (localProgress.games || 0) >= data.stats.games &&
+        localProgress.lastResult
+      ? localProgress.lastResult
+      : (profileResultFromCode(data.stats.lastResultCode) ||
+         localProgress.lastResult || null);
     progressProfile.players[0] = progress;
     saveProgressProfile();
     if (options.replaceOnlineStats)
@@ -13645,7 +13988,8 @@ function mergeProfileData(local, remote){
         return Date.parse(a) - Date.parse(b); })[0];
   });
   merged.statusLevel = Math.max(local.statusLevel, remote.statusLevel);
-  merged.streak = Math.max(local.streak, remote.streak);
+  merged.streak = local.updatedAt >= remote.updatedAt
+    ? local.streak : remote.streak;
   merged.stats.bestStreak = Math.max(statsCount(local.stats.bestStreak),
     statsCount(remote.stats.bestStreak),
     [0, 3, 5, 10][merged.statusLevel] || 0);
@@ -13688,41 +14032,27 @@ function mergeProfileData(local, remote){
 }
 function profileSyncStatusText(){
   if (profileSyncState === "loading")
-    return "Sprawdzam profil w bazie graczy Firebase…";
+    return "Profil zapisany na telefonie. Sprawdzam kopię w bazie graczy Firebase…";
   if (profileSyncState === "saving" || profileSyncState === "dirty")
-    return "Zapisuję w bazie graczy Firebase…";
+    return "Profil zapisany na telefonie. Zapisuję kopię w bazie graczy Firebase…";
   if (profileSyncState === "offline")
-    return "Brak sieci - zapiszę później. Profil działa na tym telefonie.";
+    return "Profil zapisany na telefonie. Brak sieci - kopię w bazie zapiszę później.";
   if (profileSyncState === "error")
-    return "Nie udało się zapisać - spróbuję później. Profil działa na tym telefonie.";
+    return "Profil zapisany na telefonie. Kopii w bazie nie udało się zapisać - spróbuję później.";
   if (profileSyncState === "saved")
-    return "Zapisano w bazie graczy Firebase.";
-  return "";
+    return "Profil zapisany na telefonie i w kopii w bazie graczy Firebase.";
+  return "Profil zapisany na telefonie.";
 }
 function profileSectionHTML(){
   var disabled = profileUi.busy ? " disabled" : "";
   var html = '<section class="profile-sync" id="profile-sync-section" ' +
     'aria-labelledby="profile-sync-title">' +
     '<h3 id="profile-sync-title">Profil gracza</h3>';
-  if (profileUi.mode === "confirm" && profileUi.pending){
-    var found = profileUi.pending.profile;
-    var title = titleForStars(found.statusLevel);
-    html += '<p>Znaleziono ten profil:</p>' +
-      '<div class="profile-found"><strong>' + esc(found.nick) + '</strong>' +
-      '<p>' + (found.statusLevel
-        ? '<span class="profile-found-stars" aria-hidden="true">' +
-          "★★★".slice(0, found.statusLevel) + '</span> ' + esc(title)
-        : 'Jeszcze bez gwiazdek') +
-      ' · liczba osiągnięć: ' + found.achievements.length + '</p></div>' +
-      '<p>Po akceptacji ten profil zastąpi profil zapisany na tym urządzeniu.</p>' +
-      '<div class="profile-sync-actions">' +
-      '<button type="button" class="primary" data-profile-action="accept"' +
-      disabled + '>Użyj tego profilu</button>' +
-      '<button type="button" data-profile-action="cancel-confirm"' +
-      disabled + '>Anuluj</button></div>';
-  } else if (profileUi.mode === "load"){
+  if (profileUi.mode === "load"){
     var blocked = profileBlockRemainingMs() > 0;
-    html += '<p>Wpisz czteroznakowy kod profilu z innego urządzenia.</p>' +
+    html += '<p>Wpisz czteroznakowy kod istniejącego profilu. ' +
+      'Nick, status i osiągnięcia wczytają się od razu, ' +
+      'bez dodatkowego potwierdzania.</p>' +
       '<label class="profile-code-field" for="profile-code-input">' +
       '<span>Kod profilu</span>' +
       '<input id="profile-code-input" type="text" value="' +
@@ -13737,11 +14067,16 @@ function profileSectionHTML(){
         esc(profileBlockText()) + '</span>.</p>';
     html += '<div class="profile-sync-actions">' +
       '<button type="button" class="primary" data-profile-action="load"' +
-      (profileUi.busy || blocked ? " disabled" : "") + '>Wczytaj</button>' +
+      (profileUi.busy || blocked ? " disabled" : "") +
+      '>Wczytaj istniejący profil</button>' +
+      '<button type="button" data-profile-action="create"' + disabled +
+      '>Załóż nowy profil</button>' +
       '<button type="button" data-profile-action="cancel-load"' + disabled +
       '>Anuluj</button></div>';
   } else if (profileCode){
-    html += '<p>Twój kod profilu:</p>' +
+    html += '<p>Profil zapisuje się przede wszystkim na tym telefonie ' +
+      'i wczytuje automatycznie. Baza graczy Firebase trzyma tylko kopię. ' +
+      'Twój kod profilu:</p>' +
       '<div class="profile-code-big" aria-label="Kod profilu: ' +
       escAttr(profileCode.split("").join(" ")) + '">' +
       esc(profileCode) + '</div>' +
@@ -13753,22 +14088,27 @@ function profileSectionHTML(){
         'profil na innym telefonie. Kto zna kod, może wczytać profil, ' +
         'więc nie udostępniaj go publicznie.</p>';
     else
-      html += '<p>Kod działa jak klucz do profilu - nie udostępniaj go publicznie.</p>';
+      html += '<p>Kod działa jak klucz do kopii profilu - nie udostępniaj go publicznie.</p>';
     html += '<div class="profile-sync-actions">' +
       '<button type="button" class="primary" data-profile-action="copy"' +
       disabled + '>Kopiuj kod</button>' +
+      '<button type="button" data-profile-action="create"' + disabled +
+      '>Załóż nowy profil</button>' +
       '<button type="button" data-profile-action="show-load"' + disabled +
-      '>Wczytaj inny profil</button>' +
+      '>Wczytaj istniejący profil</button>' +
       '<button type="button" class="danger" data-profile-action="disconnect"' +
-      disabled + '>Odłącz profil od tego urządzenia</button></div>';
+      disabled + '>Odłącz kod od tego urządzenia</button></div>';
   } else {
-    html += '<p>Zapisz imię, gwiazdki, osiągnięcia i statystyki pod ' +
-      'czteroznakowym kodem. Profil wróci na innym telefonie bez rejestracji.</p>' +
+    html += '<p>Profil zapisuje się przede wszystkim na tym telefonie ' +
+      'i wczytuje automatycznie przy każdym wejściu. ' +
+      'Załóż nowy profil z czteroznakowym kodem albo wczytaj ' +
+      'istniejący kodem z innego telefonu - kopia w bazie graczy ' +
+      'Firebase jest tylko na drugim miejscu.</p>' +
       '<div class="profile-sync-actions">' +
       '<button type="button" class="primary" data-profile-action="create"' +
-      disabled + '>Utwórz mój kod profilu</button>' +
+      disabled + '>Załóż nowy profil</button>' +
       '<button type="button" data-profile-action="show-load"' + disabled +
-      '>Mam już profil</button></div>';
+      '>Wczytaj istniejący profil</button></div>';
     if (profileUi.busy)
       html += '<p class="profile-sync-status" role="status">' +
         'Łączę z serwerem profili…</p>';
@@ -13844,6 +14184,7 @@ function finishProfileSync(codeAtStart, ok){
   return ok;
 }
 function syncProfileNow(){
+  ensureLocalProfileLoaded();
   if (!profileCode) return Promise.resolve(false);
   if (profileSyncInFlight){
     profileSyncQueued = true;
@@ -13921,54 +14262,63 @@ function syncProfileNow(){
   });
 }
 function createProfileCode(){
-  if (profileUi.busy || profileCode) return;
+  if (profileUi.busy) return;
+  ensureLocalProfileLoaded();
   var enteredNick = normalizeStatsName(online.name || playerNames[0] ||
     lastEnteredName || "");
-  if (enteredNick) commitOwnNick(enteredNick);
-  profileUi.busy = true;
+  if (enteredNick && enteredNick !== "Gracz") commitOwnNick(enteredNick);
+  var oldCode = profileCode || "";
+  var code = randomProfileCode();
+  while (code === oldCode) code = randomProfileCode();
+  /* Nowy profil istnieje od razu na telefonie: kod, nick, status
+     i osiagniecia zapisuja sie lokalnie, a kopia w bazie idzie
+     w tle. Brak sieci albo odrzucony zapis w bazie niczego
+     nie kasuje - kopia zapisze sie przy kolejnej okazji. */
+  saveProfileCode(code);
+  profileMeta = {
+    updatedAt: Date.now(), dirty: true, resetPending: false,
+    lastSyncedAt: 0
+  };
+  saveProfileMeta();
+  profileResetPending = false;
+  profileSyncState = navigator.onLine === false ? "offline" : "dirty";
+  profileUi.mode = "home";
+  profileUi.pending = null;
+  profileUi.input = "";
+  profileUi.justCreated = true;
   profileUi.error = "";
-  profileUi.message = "";
-  refreshProfileSection(true);
-  var attempts = 0;
-  function tryCreate(){
-    attempts++;
-    var code = randomProfileCode();
-    return profileCodeHash(code).then(function(hash){
-      return fetchProfileByHash(hash).then(function(existing){
-        if (existing){
-          if (attempts >= 20) throw new Error("profile-code-collision");
-          return tryCreate();
-        }
-        var data = localProfileData(Date.now());
-        return createProfileDocument(hash, data).then(function(){
-          saveProfileCode(code);
-          profileMeta = {
-            updatedAt: data.updatedAt, dirty: false, resetPending: false,
-            lastSyncedAt: Date.now()
-          };
-          saveProfileMeta();
-          profileLastSignature = profileSignature(data);
-          profileSyncState = "saved";
-          profileUi.justCreated = true;
-          profileUi.message = "Profil zapisany w bazie graczy Firebase.";
-          resetProfileCodeAttempts();
-        }, function(error){
-          if (error.status === 409 && attempts < 20) return tryCreate();
-          throw error;
-        });
-      });
-    });
-  }
-  tryCreate().then(function(){
-    profileUi.busy = false;
-    refreshProfileSection(true);
-  }, function(error){
-    profileUi.busy = false;
-    profileUi.error = navigator.onLine === false ||
-      error.name === "TypeError" || error.name === "AbortError"
-      ? "Nie udało się utworzyć profilu. Sprawdź połączenie i spróbuj jeszcze raz."
-      : "Baza graczy Firebase odrzuciła zapis. Spróbuj jeszcze raz za chwilę.";
-    refreshProfileSection(true);
+  profileUi.message = "Nowy profil założony i zapisany na tym telefonie." +
+    (oldCode
+      ? " Poprzedni kod: " + oldCode +
+        " - zapisz go, jeśli chcesz do niego wrócić."
+      : "");
+  saveLocalIdentity();
+  resetProfileCodeAttempts();
+  renderColorMenu();
+  if (G) render();
+  /* Kontrola kolizji kodu w bazie w tle: gdyby losowy kod trafil
+     na cudzy profil, kod obraca sie na nowy, a lokalny profil
+     zostaje bez zmian. */
+  profileCodeHash(code).then(function(hash){
+    return fetchProfileByHash(hash);
+  }).then(function(existing){
+    if (existing && profileCode === code){
+      var fresh = randomProfileCode();
+      while (fresh === code || fresh === oldCode)
+        fresh = randomProfileCode();
+      saveProfileCode(fresh);
+      profileMeta.updatedAt = Date.now();
+      profileMeta.dirty = true;
+      saveProfileMeta();
+      profileUi.message =
+        "Nowy profil założony i zapisany na tym telefonie. Kod: " +
+        fresh + ".";
+      saveLocalIdentity();
+      refreshProfileSection(true);
+    }
+    if (profileCode) syncProfileNow();
+  }, function(){
+    if (profileCode) syncProfileNow();
   });
 }
 function loadProfileByCode(){
@@ -14003,38 +14353,39 @@ function loadProfileByCode(){
       return;
     }
     resetProfileCodeAttempts();
-    profileUi.pending = { code: code, profile: profile };
-    profileUi.mode = "confirm";
-    refreshProfileSection(true);
+    /* Bez potwierdzania: profil z bazy laczy sie od razu
+       z lokalnym (nick, status i osiagniecia nigdy sie nie
+       cofaja), zapisuje na telefonie i od teraz wczytuje sie
+       automatycznie. Kopia w bazie odswieza sie w tle. */
+    ensureLocalProfileLoaded();
+    applyProfileData(profile, { replaceOnlineStats: false });
+    saveProfileCode(code);
+    profileMeta = {
+      updatedAt: Math.max(Date.now(), profile.updatedAt || 0),
+      dirty: true, resetPending: false, lastSyncedAt: Date.now()
+    };
+    saveProfileMeta();
+    profileResetPending = false;
+    profileSyncState = "dirty";
+    profileUi.pending = null;
+    profileUi.input = "";
+    profileUi.mode = "home";
+    profileUi.justCreated = false;
+    profileUi.error = "";
+    profileUi.message =
+      "Profil wczytany. Nick, status i osiągnięcia są już na tym telefonie.";
+    saveLocalIdentity();
+    renderColorMenu();
+    if (G) render();
+    syncProfileNow();
   }, function(error){
     profileUi.busy = false;
     profileUi.error = navigator.onLine === false ||
       error.name === "TypeError" || error.name === "AbortError"
-      ? "Nie udało się połączyć z serwerem profili. Sprawdź połączenie i spróbuj jeszcze raz."
-      : "Baza graczy Firebase nie odpowiedziała prawidłowo. Spróbuj jeszcze raz za chwilę.";
+      ? "Nie udało się połączyć z serwerem profili. Profil na tym telefonie działa bez zmian - spróbuj jeszcze raz przy połączeniu."
+      : "Baza graczy Firebase nie odpowiedziała prawidłowo. Profil na tym telefonie działa bez zmian - spróbuj jeszcze raz za chwilę.";
     refreshProfileSection(true);
   });
-}
-function acceptPendingProfile(){
-  if (!profileUi.pending || profileUi.busy) return;
-  var pending = profileUi.pending;
-  applyProfileData(pending.profile, { replaceOnlineStats: true });
-  saveProfileCode(pending.code);
-  profileMeta = {
-    updatedAt: pending.profile.updatedAt, dirty: false,
-    resetPending: false, lastSyncedAt: Date.now()
-  };
-  saveProfileMeta();
-  profileResetPending = false;
-  profileSyncState = "saved";
-  profileUi.pending = null;
-  profileUi.input = "";
-  profileUi.mode = "home";
-  profileUi.justCreated = false;
-  profileUi.error = "";
-  profileUi.message = "Profil wczytany na to urządzenie.";
-  renderColorMenu();
-  if (G) render();
 }
 function copyProfileCode(){
   if (!profileCode) return;
@@ -14079,7 +14430,8 @@ function disconnectProfile(){
   profileUi.justCreated = false;
   profileUi.error = "";
   profileUi.message =
-    "Profil odłączony od tego urządzenia. Zapis w bazie graczy Firebase został bez zmian.";
+    "Kod odłączony od tego urządzenia. Profil dalej zapisuje się na tym telefonie, a kopia w bazie graczy Firebase została bez zmian.";
+  saveLocalIdentity();
   refreshProfileSection(true);
 }
 function handleProfileAction(action){
@@ -14097,7 +14449,7 @@ function handleProfileAction(action){
     return;
   }
   if (action === "cancel-load" || action === "cancel-confirm"){
-    profileUi.mode = action === "cancel-confirm" ? "load" : "home";
+    profileUi.mode = "home";
     profileUi.pending = null;
     profileUi.error = "";
     profileUi.message = "";
@@ -14105,7 +14457,6 @@ function handleProfileAction(action){
     return;
   }
   if (action === "load"){ loadProfileByCode(); return; }
-  if (action === "accept"){ acceptPendingProfile(); return; }
   if (action === "copy"){ copyProfileCode(); return; }
   if (action === "disconnect"){ disconnectProfile(); }
 }
@@ -14147,7 +14498,7 @@ function migrateOnlineStatsName(oldName, newName){
 }
 function commitOwnNick(newName){
   newName = normalizeStatsName(newName).slice(0, 24);
-  if (!newName) return;
+  if (!newName || newName === "Gracz") return;
   clearTimeout(nickCommitTimer);
   if (lastCommittedOwnNick &&
       statsNameKey(lastCommittedOwnNick) !== statsNameKey(newName))
@@ -15405,11 +15756,17 @@ function onlineLobbyError(msg){
   el.textContent = msg || "";
   el.hidden = !msg;
 }
-/* Link gry online z kodem pokoju: kliknięcie wrzuca drugą osobę
-   prosto do pokoju (kod wypełnia się sam w lobby). */
+/* Dwa linki pokoju z kodem, wyraznie oznaczone w okienku
+   pokoju: link na GitHubie i link w przestrzeni Muse.
+   Klikniecie wrzuca druga osobe prosto do pokoju, a kod
+   pokoju zostaje jako zapasowa droga. */
 var PUBLIC_GAME_URL = "https://niesporczak-travelingu.github.io/stosy-online/";
-function onlineRoomLink(){
-  return PUBLIC_GAME_URL + "?pokoj=" + encodeURIComponent(online.code || "");
+var MUSE_GAME_URL = "https://muse.ai/s/stosy-we-dwoje-link-xoxi7nkxhsyxgfxg/Lq7hDYhA3QdmpXl7yHczO3yUGD7OQy2YQC2T5dRBjyU";
+function onlineRoomLink(kind){
+  var code = encodeURIComponent(online.code || "");
+  return kind === "muse"
+    ? MUSE_GAME_URL + "#pokoj=" + code
+    : PUBLIC_GAME_URL + "?pokoj=" + code;
 }
 function copyTextRobust(text){
   function fallback(){
@@ -15456,6 +15813,7 @@ function openRoomFromLink(){
   startOnlineJoin();
 }
 function openOnlineLobby(){
+  ensureLocalProfileLoaded();
   var backBtn = $("btn-back-to-result");
   if (backBtn) backBtn.hidden = true;
   if (isOnline()){
@@ -15477,8 +15835,10 @@ function openOnlineLobby(){
   $("online-lobby-main").hidden = false;
   $("online-wait").hidden = true;
   var savedForName = loadOnlineHostSave();
-  $("online-name").value = lastEnteredName || online.name ||
-    playerNames[0] || (savedForName ? savedForName.names[0] : "");
+  var knownNick = lastEnteredName || online.name || playerNames[0] ||
+    (savedForName ? savedForName.names[0] : "");
+  $("online-name").value = knownNick && knownNick !== "Gracz"
+    ? knownNick : "";
   $("online-overlay").hidden = false;
 }
 function closeOnlineLobby(){ $("online-overlay").hidden = true; }
@@ -15492,6 +15852,10 @@ function showOnlineWait(title, note, status, warn, showCopy){
   $("online-wait-status").textContent = status;
   $("online-wait-warn").textContent = warn;
   $("online-share").hidden = !showCopy;
+  if (showCopy){
+    $("room-link-github").textContent = onlineRoomLink("github");
+    $("room-link-muse").textContent = onlineRoomLink("muse");
+  }
   setOnlineConn("Łączę…");
 }
 function readOnlineName(){
@@ -15663,7 +16027,7 @@ function restoreOnlineHostGame(saved){
   online.name = saved.names[0];
   playerNames[0] = saved.names[0];
   lastEnteredName = saved.names[0];
-  saveLocalIdentity();
+  ensureLocalProfileLoaded();
   applyOwnProfileColor(profileColorId);
   online.code = saved.code;
   usedJokerByPlayer = Array.isArray(saved.usedJoker)
@@ -15725,6 +16089,10 @@ function restoreOnlineHostGame(saved){
 }
 function startOnlineCreate(){
   ensureAudio(true); // gest użytkownika odblokowuje gong dołączenia
+  ensureLocalProfileLoaded();
+  if (!$("online-name").value.trim() && online.name &&
+      online.name !== "Gracz")
+    $("online-name").value = online.name;
   online.peerProgress = null;
   var name = readOnlineName();
   if (!name) return;
@@ -15738,7 +16106,7 @@ function startOnlineCreate(){
     online.lastStateMsg = null; online.resendLeft = 0;
     online.brokerIdx = 0; online.peerOnline = false;
     showOnlineWait("Pokój utworzony",
-      "Wyślij drugiej osobie link gry - kliknięcie wrzuci ją prosto do tego pokoju, bez przepisywania kodu. Kod poniżej to tylko zapasowa droga. Karty rozdają się same, a rozpoczynającego gracza gra wybierze losowo.",
+      "Wyślij drugiej osobie jeden z dwóch linków poniżej - link na GitHubie albo link w przestrzeni Muse. Kliknięcie wrzuci ją prosto do tego pokoju, bez przepisywania kodu. Kod pokoju to tylko zapasowa droga. Karty rozdają się same, a rozpoczynającego gracza gra wybierze losowo.",
       "Czekam na drugą osobę…",
       "Partia zapisze się automatycznie na Twoim telefonie. Nawet po zamknięciu strony wrócisz do tego samego układu kart, a pokój otworzy się tym samym kodem.",
       true);
@@ -15750,6 +16118,10 @@ function startOnlineCreate(){
   });
 }
 function startOnlineJoin(){
+  ensureLocalProfileLoaded();
+  if (!$("online-name").value.trim() && online.name &&
+      online.name !== "Gracz")
+    $("online-name").value = online.name;
   online.peerProgress = null;
   var name = readOnlineName();
   if (!name) return;
@@ -16832,50 +17204,13 @@ function initOnlineLobby(){
   $("btn-online-copy").addEventListener("click", function(){
     copyOnlineText(online.code, "Kod " + online.code + " skopiowany.");
   });
-  $("btn-online-copy-link").addEventListener("click", function(){
-    copyOnlineText(onlineRoomLink(), "Link gry skopiowany - wyślij go drugiej osobie.");
+  $("btn-online-copy-github").addEventListener("click", function(){
+    copyOnlineText(onlineRoomLink("github"),
+      "Link na GitHubie skopiowany - wyślij go drugiej osobie.");
   });
-  $("btn-online-share").addEventListener("click", function(){
-    var link = onlineRoomLink();
-    var text = "Stosy online - link pokoju: " + link;
-    if (navigator.share){
-      navigator.share({ title: "Stosy online", text: text, url: link })
-        .catch(function(err){
-          /* Anulowanie przez użytkownika to nie błąd; przy innym
-             błędzie zapasem jest skopiowanie linku. */
-          if (!err || err.name !== "AbortError")
-            copyOnlineText(link,
-              "Link gry skopiowany - wyślij go drugiej osobie.");
-        });
-    } else copyOnlineText(link, "Link gry skopiowany - wyślij go drugiej osobie.");
-  });
-  $("btn-online-whatsapp").addEventListener("click", function(){
-    var link = onlineRoomLink();
-    var text = encodeURIComponent("Stosy online - link pokoju: " + link);
-    var opened = window.open("https://wa.me/?text=" + text,
-      "_blank", "noopener");
-    if (!opened)
-      copyOnlineText(link,
-        "Link gry skopiowany - wklej go w WhatsApp.");
-  });
-  $("btn-online-messenger").addEventListener("click", function(){
-    var link = onlineRoomLink();
-    /* Bez schematu aplikacji Messengera w bieżącej stronie: w przeglądarce
-       w aplikacji kończyło się to czarnym ekranem i utratą pokoju.
-       Systemowe udostępnianie pokazuje Messengera na liście,
-       a zapasem zawsze jest skopiowanie linku. */
-    if (navigator.share){
-      navigator.share({ title: "Stosy online",
-        text: "Stosy online - link pokoju: " + link, url: link })
-        .catch(function(err){
-          if (!err || err.name !== "AbortError")
-            copyOnlineText(link,
-              "Link gry skopiowany - wklej go w Messengerze.");
-        });
-    } else {
-      copyOnlineText(link,
-        "Link gry skopiowany - wklej go w Messengerze.");
-    }
+  $("btn-online-copy-muse").addEventListener("click", function(){
+    copyOnlineText(onlineRoomLink("muse"),
+      "Link w przestrzeni Muse skopiowany - wyślij go drugiej osobie.");
   });
   $("online-code-input").addEventListener("input", function(){
     this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
@@ -16959,7 +17294,7 @@ function doubleClickCard(action, idx){
   else if (action === "stock") card = topOf(me.stock);
   else if (action === "discard") card = topOf(me.discards[idx]);
   if (!card || card.joker) return false;
-  if (endingPlaced(G, meIdx)) return false;
+  if (endingsComplete(G, meIdx)) return false;
   var piles = playablePiles(G, card);
   if (!piles.length) return false;
   selected = { owner: meIdx, source: action, sourceIdx: idx };
@@ -17060,8 +17395,10 @@ function onPileClick(action, idx, el){
         var pending = pendingColumn(G, meIdx);
         if (pending !== null)
           setStatus("Wybrana karta: " + cardName(c) + ".",
-            endingPlaced(G, meIdx)
+            endingsComplete(G, meIdx)
               ? "Karta kończąca już leży - połóż tę kartę na pustą kolumnę (" + emptyColsLabel(meIdx) + "), a tura skończy się sama."
+              : endingPlaced(G, meIdx)
+              ? "Podwójne zejście: pierwsza karta kończąca leży. Połóż tę kartę na pustą kolumnę (" + emptyColsLabel(meIdx) + "), na środek albo jako drugą kartę kończącą na inną kolumnę."
               : (piles.length ? "Połóż ją na podświetlony stos środkowy, na pustą kolumnę, żeby ją uzupełnić, albo na inną kolumnę jako kartę kończącą - kolejność dowolna. " : "Na środek teraz nie pasuje - połóż ją na pustą kolumnę, żeby ją uzupełnić, albo na inną kolumnę jako kartę kończącą - kolejność dowolna. ") +
                 "Do uzupełnienia: " + emptyColsLabel(meIdx) + ". Tura skończy się, gdy karta kończąca będzie leżeć i wszystkie kolumny będą pełne.");
         else if (G.fx && G.fx.noDiscardArmed === meIdx)
@@ -17117,7 +17454,7 @@ function onPileClick(action, idx, el){
     if (!selected) return;
     var card = selectedCard();
     var need = neededRank(G, idx);
-    if (canPlayOn(card, need) && !endingPlaced(G, meIdx)){
+    if (canPlayOn(card, need) && !endingsComplete(G, meIdx)){
       playerPlay(idx); return;
     }
     registerInvalidAttempt();
@@ -17268,6 +17605,19 @@ function clearHandReorderPreview(drag){
 }
 function dragTargetAt(x, y, drag){
   var under = document.elementFromPoint(x, y);
+  if (wildPick && wildPick.type === "joker"){
+    var pickTarget = under && under.closest
+      ? under.closest("[data-action]") : null;
+    var pickAction = pickTarget
+      ? pickTarget.getAttribute("data-action") : null;
+    if (pickAction === "deck")
+      return { kind: "valid-joker", action: "deck", idx: 0 };
+    if (pickAction === "hand" &&
+        parseInt(pickTarget.getAttribute("data-idx"), 10) ===
+          drag.sourceIdx)
+      return { kind: "source", action: "hand", idx: drag.sourceIdx };
+    return { kind: "none", action: null, idx: null };
+  }
   if (drag.source === "hand"){
     var rowSel = drag.sourceAction === "dev-opp-hand"
       ? ".cpu-hand" : ".hand-row";
@@ -17309,7 +17659,7 @@ function dragTargetAt(x, y, drag){
     return { kind: "invalid", action: action, idx: idx };
   }
   if (action === "building"){
-    var legalBuild = !endingPlaced(G, drag.owner) &&
+    var legalBuild = !endingsComplete(G, drag.owner) &&
       !centerFrozenFor(drag.owner) &&
       !(drag.source === "discard" &&
         columnFrozen(G, drag.owner, drag.sourceIdx)) &&
@@ -17335,7 +17685,7 @@ function dragTargetAt(x, y, drag){
     var legalDiscard = drag.source === "hand" &&
       !columnFrozen(G, drag.owner, idx) &&
       (G.players[drag.owner].discards[idx].length === 0 ||
-       (!endingPlaced(G, drag.owner) &&
+       (!endingsComplete(G, drag.owner) &&
         !endingDiscardBlock(G, drag.owner, drag.card, idx)));
     return { kind: legalDiscard ? "valid-discard" : "invalid",
              action: action, idx: idx };
@@ -17355,7 +17705,8 @@ function updateDragGhostState(drag, x, y){
   if (!drag.ghost) return;
   drag.ghost.classList.toggle("drag-valid",
     target.kind === "valid-building" || target.kind === "valid-discard" ||
-    target.kind === "valid-reorder" || target.kind === "valid-deck");
+    target.kind === "valid-reorder" || target.kind === "valid-deck" ||
+    target.kind === "valid-joker");
   if (target.kind === "valid-reorder")
     applyHandReorderPreview(drag, target.idx);
   else
@@ -17470,7 +17821,17 @@ function cancelDrag(){
   dragCandidate = null;
 }
 function onBoardPointerDown(e){
-  if (wildPick) return; // wybor celu dzikiej karty: tylko dotkniecie
+  if (wildPick && wildPick.type !== "joker") return;
+  /* Joker gratis: karte z wachlarza wolno przeciagnac na stosik
+     do pobrania. Inne karty przy wyborze celu nie ruszaja sie. */
+  if (wildPick && wildPick.type === "joker"){
+    var pickEl = e.target.closest ? e.target.closest("[data-action]") : null;
+    if (!pickEl || pickEl.getAttribute("data-action") !== "hand") return;
+    var pickIdx = parseInt(pickEl.getAttribute("data-idx"), 10);
+    var pickHand = G && G.players[activeIdx()].hand;
+    if (!pickHand || !pickHand[pickIdx] || pickHand[pickIdx].joker)
+      return;
+  }
   if (tutorialRunning || secretFountainRunning || !G || dragCandidate) return;
   /* Online: ruch gościa w drodze do gospodarza blokuje stół tak
      samo jak kliknięcia; w trybie dewelopera partia online
@@ -17573,6 +17934,13 @@ function onBoardPointerUp(e){
                  sourceIdx: drag.sourceIdx };
     if (devMode) devPlayToCenter(target.idx);
     else playerPlay(target.idx);
+    return;
+  }
+  if (target.kind === "valid-joker"){
+    removeDragGhost(drag);
+    dragCandidate = null;
+    selected = null;
+    finishWildPick(drag.sourceIdx);
     return;
   }
   if (target.kind === "valid-deck"){
@@ -18502,6 +18870,7 @@ function renderChangelog(startup){
 }
 function openChangelog(startup){
   changelogStartup = !!startup;
+  if (startup) closeModeMenu();
   /* Plakietka wznowienia partii nie zasłania planszy „Co nowego”. */
   if (startup){ toastUntil = 0; $("toast-center").hidden = true; }
   $("changelog-title").textContent = startup ? "Co nowego" : "Historia zmian";
@@ -18517,7 +18886,8 @@ function closeChangelog(){
   changelogStartup = false;
   $("changelog-overlay").hidden = true;
   markChangelogSeen();
-  if (wasStartup) maybeStartTutorial();
+  if (wasStartup && idleStart) openModeMenu();
+  else if (wasStartup) maybeStartTutorial();
 }
 
 /* ---------- samouczek rozsuwania kolumn ----------
@@ -19577,10 +19947,24 @@ function currentGameModeId(){
   return isOnline() ? online.mode
     : G && validGameMode(G.mode) ? G.mode : selectedGameMode;
 }
+/* Menu gry: najpierw kto gra (Solo, Gracz + Gracz na jednym
+   telefonie, Online) z ptaszkiem przy wybranym, potem wersja
+   gry z krotkim opisem i przyciskiem Poznaj zasady, na dole
+   poziom trudnosci w trybie solo i przycisk Rozpocznij gre.
+   Menu stoi na srodku jak inne menu, modul gracza po lewej. */
+var menuWho = null;        // solo | pvp | online - wybor w menu gry
+var menuVersion = null;    // wersja gry wybrana w menu
+var menuDifficulty = null; // poziom trudnosci solo wybrany w menu
+var pendingMenuStart = null; // wybor z menu czekajacy na potwierdzenie
+function syncMenuSelectionFromGame(){
+  menuWho = isOnline() ? "online" : isPvP() ? "pvp" : "solo";
+  menuVersion = currentGameModeId();
+  menuDifficulty = difficulty;
+}
 function renderModePanel(){
   var list = $("mode-list");
   if (!list) return;
-  var current = currentGameModeId();
+  var current = menuVersion || currentGameModeId();
   list.innerHTML = GAME_MODES.map(function(m){
     var checked = m.id === current;
     return '<div class="mode-row' + (checked ? " mode-selected" : "") + '">' +
@@ -19594,19 +19978,132 @@ function renderModePanel(){
   }).join("");
 }
 function updateModeMenu(){
+  if (menuWho === null) syncMenuSelectionFromGame();
   renderModePanel();
-  var items = $("diff-menu").querySelectorAll("[data-diff]");
-  for (var i = 0; i < items.length; i++){
-    var v = items[i].getAttribute("data-diff");
-    items[i].setAttribute("aria-checked",
-      String(isOnline() ? v === "online" : isPvP() ? v === "pvp" : v === difficulty));
+  document.querySelectorAll("[data-menu-who]").forEach(function(btn){
+    btn.setAttribute("aria-checked",
+      String(btn.getAttribute("data-menu-who") === menuWho));
+  });
+  document.querySelectorAll("#diff-menu [data-diff]").forEach(function(btn){
+    btn.setAttribute("aria-checked",
+      String(btn.getAttribute("data-diff") === menuDifficulty));
+  });
+  var diffModule = $("diff-module");
+  if (diffModule){
+    /* Okienko menu ma staly rozmiar przy zmianie trybu: modul
+       poziomu trudnosci zostaje na miejscu takze w Gracz + Gracz
+       i Online, tylko niewidoczny - wolne miejsce moze zostac,
+       a okienko nie skacze w oczach. */
+    diffModule.hidden = false;
+    var diffVisible = menuWho === "solo";
+    diffModule.style.visibility = diffVisible ? "visible" : "hidden";
+    diffModule.setAttribute("aria-hidden", String(!diffVisible));
+    diffModule.querySelectorAll("button").forEach(function(b){
+      b.disabled = !diffVisible;
+      b.tabIndex = diffVisible ? 0 : -1;
+    });
   }
-  var label = "Tryb gry: " + gameModeInfo(currentGameModeId()).name +
-    (isOnline() ? ", online we dwoje, kod pokoju " + online.code
-     : isPvP() ? ", gracz na gracz"
-     : ", poziom trudności: " + DIFF_LABEL[difficulty]);
-  $("btn-difficulty").setAttribute("aria-label", label + " - dotknij, aby zmienić");
+  var label = "Menu gry: " +
+    (menuWho === "online" ? "Online"
+     : menuWho === "pvp" ? "Gracz + Gracz" : "Solo") +
+    ", wersja " + gameModeInfo(menuVersion).name +
+    (menuWho === "solo"
+      ? ", poziom trudności: " + DIFF_LABEL[menuDifficulty] : "") +
+    (isOnline() && online.code ? ", kod pokoju " + online.code : "");
+  $("btn-difficulty").setAttribute("aria-label",
+    label + " - dotknij, aby zmienić");
   $("btn-difficulty").title = label;
+}
+function openModeMenu(){
+  ensureLocalProfileLoaded();
+  if (menuWho === null) syncMenuSelectionFromGame();
+  updateModeMenu();
+  $("color-menu").hidden = true;
+  $("score").setAttribute("aria-expanded", "false");
+  $("diff-menu").hidden = false;
+  $("btn-difficulty").setAttribute("aria-expanded", "true");
+}
+function closeModeMenu(){
+  $("diff-menu").hidden = true;
+  $("btn-difficulty").setAttribute("aria-expanded", "false");
+}
+/* Wybor z menu przechodzi na stol z rozsypanymi kartami:
+   ekran wyboru gry pokazuje sie zawsze przed nowa gra. */
+function goToIdleChoice(selection){
+  if (isOnline()) leaveOnline(true);
+  if (selection){
+    if (selection.who === "solo" || selection.who === "pvp")
+      gameMode = selection.who;
+    if (validGameMode(selection.version)){
+      selectedGameMode = selection.version;
+      applyLobbyMode(selection.version);
+    }
+    if (["easy", "normal", "hard"].indexOf(selection.difficulty) >= 0)
+      difficulty = selection.difficulty;
+    menuWho = selection.who;
+    menuVersion = selection.version;
+    menuDifficulty = selection.difficulty;
+  }
+  showIdleStart();
+  openModeMenu();
+}
+function startFromMenu(){
+  ensureLocalProfileLoaded();
+  if (menuWho === null) syncMenuSelectionFromGame();
+  var selection = { who: menuWho, version: menuVersion,
+                    difficulty: menuDifficulty };
+  if (selection.who === "online"){
+    applyLobbyMode(selection.version);
+    closeModeMenu();
+    if (isOnline() && online.started){
+      if (selection.version !== online.mode)
+        proposeOnlineMode(selection.version);
+      else
+        setStatus("Gra online - kod pokoju " + online.code + ".",
+          "Gracie w wersji " + gameModeInfo(online.mode).name + ".", true);
+      if (G) render();
+      return;
+    }
+    openOnlineLobby();
+    return;
+  }
+  if (devMode){
+    gameMode = selection.who;
+    difficulty = selection.difficulty;
+    selectedGameMode = selection.version;
+    applyLobbyMode(selection.version);
+    closeModeMenu();
+    menuWho = null;
+    startGame();
+    return;
+  }
+  if (idleStart){
+    if (isOnline()) leaveOnline(true);
+    gameMode = selection.who;
+    difficulty = selection.difficulty;
+    selectedGameMode = selection.version;
+    applyLobbyMode(selection.version);
+    closeModeMenu();
+    menuWho = null;
+    startGame();
+    return;
+  }
+  /* Partia w toku albo po partii: najpierw stol z rozsypanymi
+     kartami i wyborem gry, karty rozdaja sie dopiero tam. */
+  pendingMenuStart = selection;
+  if (G && G.phase !== "over"){
+    $("new-title").textContent = "Zacząć nową grę?";
+    $("new-text").textContent =
+      "Obecna partia zostanie przerwana. Najpierw zobaczysz stół " +
+      "z rozsypanymi kartami i wyborem gry, a karty rozdają się " +
+      "po dotknięciu Rozpocznij grę.";
+    closeModeMenu();
+    $("new-overlay").hidden = false;
+    $("btn-new-cancel").focus();
+  } else {
+    pendingMenuStart = null;
+    goToIdleChoice(selection);
+  }
 }
 
 function init(){
@@ -19637,11 +20134,18 @@ function init(){
     // (także z klawiatury - blokada dotyku to .secret-blocker).
     if (secretFountainRunning) return;
     var el = e.target.closest("[data-action]");
-    if (!el) return;
+    if (!el){
+      if (wildPick){ cancelWildPick(); return; }
+      if (idleStart && !isOnline()){
+        e.stopPropagation(); openModeMenu();
+      }
+      return;
+    }
     var action = el.getAttribute("data-action");
     var idx = parseInt(el.getAttribute("data-idx"), 10);
     /* Wybor celu dzikiej karty na stole ma pierwszenstwo przed
-       rozsuwaniem kolumn i dwuklikiem. */
+       rozsuwaniem kolumn i dwuklikiem. Bez tabliczki nad
+       wachlarzem: cele swieca symetrycznie. */
     if (wildPick){
       if (wildPick.type === "block" && action === "opp-discard"){
         var oppCol = G.players[1 - viewIdx()].discards[idx];
@@ -19653,9 +20157,27 @@ function init(){
         }
       } else if (wildPick.type === "joker" && action === "hand"){
         var pickCard = G.players[activeIdx()].hand[idx];
-        if (pickCard && !pickCard.joker) finishWildPick(idx);
+        if (!pickCard || pickCard.joker){
+          cardSound("invalid");
+          el.classList.add("shake");
+          setTimeout(function(){ el.classList.remove("shake"); }, 340);
+        } else if (wildPick.selectedHandIdx === idx){
+          /* Drugie dotkniecie tej samej karty: zamiana na Jokera. */
+          lastDoublePlayAt = Date.now();
+          finishWildPick(idx);
+        } else {
+          wildPick.selectedHandIdx = idx;
+          cardSound("pick");
+          render();
+        }
+      } else if (wildPick.type === "joker" && action === "deck" &&
+          wildPick.selectedHandIdx !== null){
+        finishWildPick(wildPick.selectedHandIdx);
       }
       return;
+    }
+    if (idleStart && !isOnline()){
+      e.stopPropagation(); openModeMenu(); return;
     }
     /* Rozsuwanie kolumn i stosów środkowych: kliknięcie poza kartą
        na wierzchu rozsuwa wszystkie karty ku właścicielowi kolumny
@@ -19761,10 +20283,13 @@ function init(){
     $("new-overlay").hidden = false;
     $("btn-new-cancel").focus();
   }
-  $("btn-new").addEventListener("click", function(){
+  $("btn-new").addEventListener("click", function(e){
+    e.stopPropagation();
     $("btn-back-to-result").hidden = true;
-    if (idleStart && !isOnline()){ startGame(); return; }
+    ensureLocalProfileLoaded();
+    if (idleStart && !isOnline()){ openModeMenu(); return; }
     pendingMode = null;
+    pendingMenuStart = null;
     if (isOnline() && online.started && !devMode){
       pendingMode = "online-fresh";
       askNewGame("Zaproponować nową grę?",
@@ -19772,43 +20297,57 @@ function init(){
         "ale najpierw " + whoName(1 - online.seat) + " musi się na to zgodzić. Zacznie ten, kto nie zaczynał poprzedniej partii.");
       return;
     }
-    askNewGame("Zacząć nową grę?",
-      devMode
-        ? "Tryb dewelopera: karty zostaną rozdane od nowa, obie ręce odkryte. Normalna partia sprzed trybu czeka nietknięta i wróci po wyjściu z trybu."
-        : "Obecna partia zostanie przerwana, jej zapis zastąpiony i karty zostaną rozdane od nowa. Bez tego gra sama zapisuje stan rozgrywki i po wyjściu wraca w to samo miejsce.");
+    if (devMode){
+      askNewGame("Zacząć nową grę?",
+        "Tryb dewelopera: karty zostaną rozdane od nowa, obie ręce odkryte. Normalna partia sprzed trybu czeka nietknięta i wróci po wyjściu z trybu.");
+      return;
+    }
+    /* Nowa gra zawsze przechodzi przez stol z rozsypanymi
+       kartami i wyborem gry - takze po kliknieciu plusa
+       w trakcie partii. */
+    if (menuWho === null) syncMenuSelectionFromGame();
+    pendingMenuStart = {
+      who: isOnline() ? "solo" : menuWho,
+      version: menuVersion, difficulty: menuDifficulty
+    };
+    if (G && G.phase !== "over")
+      askNewGame("Zacząć nową grę?",
+        "Obecna partia zostanie przerwana. Najpierw zobaczysz stół " +
+        "z rozsypanymi kartami i wyborem gry, a karty rozdają się " +
+        "po dotknięciu Rozpocznij grę.");
+    else {
+      var selection = pendingMenuStart;
+      pendingMenuStart = null;
+      goToIdleChoice(selection);
+    }
   });
   $("btn-new-cancel").addEventListener("click", function(){
     pendingMode = null;
     pendingGameMode = null;
+    pendingMenuStart = null;
     $("new-overlay").hidden = true;
   });
   $("new-overlay").addEventListener("click", function(e){
-    if (e.target === this){ pendingMode = null; this.hidden = true; }
+    if (e.target === this){
+      pendingMode = null; pendingMenuStart = null; this.hidden = true;
+    }
   });
-  $("btn-new-confirm").addEventListener("click", function(){
+  $("btn-new-confirm").addEventListener("click", function(e){
+    e.stopPropagation();
     $("new-overlay").hidden = true;
     if (pendingMode === "online-fresh"){
       pendingMode = null;
       proposeOnlineRematch(false, true);
       return;
     }
-    if (pendingGameMode){
-      if (isOnline()) leaveOnline(true);
-      selectedGameMode = pendingGameMode;
-      pendingGameMode = null;
-      try { window.localStorage.setItem("stosy-tryb-gry-v25", selectedGameMode); }
-      catch (e) { /* nic */ }
-      applyLobbyMode(selectedGameMode);
-      updateModeMenu();
+    if (devMode){ startGame(); return; }
+    if (pendingMenuStart){
+      var selection = pendingMenuStart;
+      pendingMenuStart = null;
+      goToIdleChoice(selection);
+      return;
     }
-    if (pendingMode){
-      if (isOnline()) leaveOnline(true);
-      if (pendingMode === "pvp") gameMode = "pvp";
-      else { gameMode = "solo"; difficulty = pendingMode; }
-      pendingMode = null;
-      updateModeMenu();
-    }
-    startGame();
+    goToIdleChoice(null);
   });
   $("btn-end-turn").addEventListener("click", function(){
     if (isOnline()){ onlineLocalMove({ type: "endTurn" }); return; }
@@ -19919,9 +20458,14 @@ function init(){
      historię; zamykanie krzyżykiem u góry, przyciskiem Zamknij
      albo dotknięciem poza oknem - bez wymuszonego przewijania. */
   $("btn-changelog-top").addEventListener("click", function(){ openChangelog(false); });
-  $("btn-changelog-close").addEventListener("click", closeChangelog);
-  $("btn-changelog-top-close").addEventListener("click", closeChangelog);
+  $("btn-changelog-close").addEventListener("click", function(e){
+    e.stopPropagation(); closeChangelog();
+  });
+  $("btn-changelog-top-close").addEventListener("click", function(e){
+    e.stopPropagation(); closeChangelog();
+  });
   $("changelog-overlay").addEventListener("click", function(e){
+    e.stopPropagation();
     if (e.target === this) closeChangelog();
   });
   $("btn-stats").addEventListener("click", function(){
@@ -19968,6 +20512,7 @@ function init(){
   });
   $("btn-wild").addEventListener("click", function(){
     cardSound("pick");
+    if (wildPick){ cancelWildPick(); return; }
     openWildOverlay(null);
   });
   /* Dzikie karty: używa tylko przycisk na karcie. Kliknięcie
@@ -20236,6 +20781,7 @@ function init(){
     e.stopPropagation();
     var menu = $("color-menu"), open = menu.hidden;
     if (open){
+      ensureLocalProfileLoaded();
       renderColorMenu();
       markUpdateBadgeSeen("profile");
       if (profileCode) syncProfileNow();
@@ -20377,109 +20923,70 @@ function init(){
     if (okBtn) okBtn.click();
   });
 
-  function closeDiffMenu(){
-    $("diff-menu").hidden = true;
-    $("btn-difficulty").setAttribute("aria-expanded", "false");
-  }
+  function closeDiffMenu(){ closeModeMenu(); }
   $("btn-diff-menu-close").addEventListener("click", function(e){
     e.stopPropagation();
     closeDiffMenu();
   });
   $("btn-difficulty").addEventListener("click", function(e){
     e.stopPropagation();
-    closeColorMenu();
-    updateModeMenu();
-    var menu = $("diff-menu"), open = menu.hidden;
-    menu.hidden = !open;
-    this.setAttribute("aria-expanded", String(open));
+    if ($("diff-menu").hidden){
+      /* Otwarcie menu w trakcie partii pokazuje biezacy wybor;
+         na stole wyboru gry wybor zostaje taki, jak ustawiony. */
+      if (!idleStart) menuWho = null;
+      openModeMenu();
+    } else closeDiffMenu();
   });
   $("diff-menu").addEventListener("click", function(e){
+    e.stopPropagation();
+    if (e.target.closest("#btn-menu-start")){
+      cardSound("pick");
+      startFromMenu();
+      return;
+    }
     var rulesBtn = e.target.closest("[data-mode-rules]");
     if (rulesBtn){
       closeDiffMenu();
       openModeRules(rulesBtn.getAttribute("data-mode-rules"), "diff");
       return;
     }
+    var whoBtn = e.target.closest("[data-menu-who]");
+    if (whoBtn){
+      menuWho = whoBtn.getAttribute("data-menu-who");
+      if (idleStart && (menuWho === "solo" || menuWho === "pvp"))
+        gameMode = menuWho;
+      cardSound("pick");
+      updateModeMenu();
+      return;
+    }
     var modeBtn = e.target.closest("[data-game-mode]");
     if (modeBtn){
-      var chosenMode = modeBtn.getAttribute("data-game-mode");
-      closeDiffMenu();
-      if (isOnline() && online.started){
-        if (chosenMode !== online.mode) proposeOnlineMode(chosenMode);
-        return;
+      menuVersion = modeBtn.getAttribute("data-game-mode");
+      if (idleStart){
+        selectedGameMode = menuVersion;
+        applyLobbyMode(menuVersion);
       }
-      if (idleStart && !isOnline()){
-        selectedGameMode = chosenMode;
-        try { window.localStorage.setItem("stosy-tryb-gry-v25", chosenMode); }
-        catch (e) { /* nic */ }
-        applyLobbyMode(chosenMode);
-        startGame();
-        updateModeMenu();
-        return;
-      }
-      if (chosenMode === currentGameModeId() && !isOnline()){
-        selectedGameMode = chosenMode;
-        updateModeMenu();
-        return;
-      }
-      pendingGameMode = chosenMode;
-      pendingMode = null;
-      askNewGame("Zacząć grę w trybie " +
-          gameModeInfo(chosenMode).name + "?",
-        (isOnline()
-          ? "Opuścisz pokój online" + (online.role === "host"
-              ? " - partia u drugiej osoby też się zakończy. " : ". ")
-          : "Obecna partia zostanie przerwana. ") +
-        gameModeInfo(chosenMode).desc);
-      return;
-    }
-    var btn = e.target.closest("[data-diff]");
-    if (!btn) return;
-    var value = btn.getAttribute("data-diff");
-    closeDiffMenu();
-    if (value === "online"){ openOnlineLobby(); return; }
-    if (isOnline()){
-      pendingMode = value;
-      askNewGame(value === "pvp" ? "Zacząć grę gracz na gracz?" : "Zacząć grę z komputerem?",
-        "Opuścisz pokój online" + (online.role === "host"
-          ? " - partia u drugiej osoby też się zakończy."
-          : ".") + " Karty zostaną rozdane od nowa" +
-        (value === "pvp" ? " na jednym telefonie." : ". Poziom trudności: " + DIFF_LABEL[value] + "."));
-      return;
-    }
-    if (idleStart){
-      if (value === "pvp"){
-        gameMode = "pvp";
-        updateModeMenu();
-        startGame();
-      } else {
-        difficulty = value;
-        updateModeMenu();
-        setStatus("Poziom trudności: " + DIFF_LABEL[difficulty] +
-          ". Wybierz typ gry.");
-        render();
-      }
-      return;
-    }
-    /* Zmiana między grą z komputerem a gracz na gracz zaczyna nową
-       partię (po potwierdzeniu) - w trakcie partii nie wolno odkryć
-       cudzych kart ani zamienić przeciwnika. Poziom trudności w grze
-       z komputerem zmienia się od razu, jak dotychczas. */
-    if ((value === "pvp") !== isPvP()){
-      pendingMode = value;
-      if (value === "pvp")
-        askNewGame("Zacząć grę gracz na gracz?",
-          "Obecna partia zostanie przerwana. Gracie we dwoje na jednym telefonie, przekazując go sobie po każdym ruchu. Karty są zakryte i odkrywa je dopiero gracz, który ma ruch, dotykając swoich kart.");
-      else
-        askNewGame("Zacząć grę z komputerem?",
-          "Obecna partia gracz na gracz zostanie przerwana, a karty zostaną rozdane od nowa. Poziom trudności: " + DIFF_LABEL[value] + ".");
-      return;
-    }
-    if (value !== "pvp"){
-      difficulty = value;
+      cardSound("pick");
       updateModeMenu();
-      setStatus("Poziom trudności: " + DIFF_LABEL[difficulty] + ".");
-      render();
+      return;
+    }
+    var diffBtn = e.target.closest("[data-diff]");
+    if (diffBtn){
+      menuDifficulty = diffBtn.getAttribute("data-diff");
+      /* Poziom trudnosci solo zmienia sie od razu, takze
+         podczas gry. */
+      if (menuWho === "solo" && !isOnline() &&
+          (idleStart || !isPvP())){
+        difficulty = menuDifficulty;
+        saveLocalOptions();
+        if (!idleStart && G && G.phase !== "over"){
+          setStatus("Poziom trudności: " +
+            DIFF_LABEL[difficulty] + ".");
+          render();
+        }
+      }
+      cardSound("pick");
+      updateModeMenu();
     }
   });
 
@@ -20747,7 +21254,7 @@ function init(){
     if (!$("dev-anim-menu").hidden && !e.target.closest("#dev-anim-menu") && !e.target.closest("#btn-dev-animations")) closeDevAnimMenu();
   });
   document.addEventListener("keydown", function(e){
-    if (e.key === "Escape"){ var rulesWereOpen = !$("mode-rules-overlay").hidden; if (rulesWereOpen) closeModeRules(); if (!rulesWereOpen) closeDiffMenu(); closeColorMenu(); closeDevAnimMenu(); pendingMode = null; $("new-overlay").hidden = true; $("options-overlay").hidden = true; $("surrender-overlay").hidden = true; $("stats-delete-overlay").hidden = true; closeCrop(); closeChangelog(); }
+    if (e.key === "Escape"){ var rulesWereOpen = !$("mode-rules-overlay").hidden; if (rulesWereOpen) closeModeRules(); if (!rulesWereOpen) closeDiffMenu(); closeColorMenu(); closeDevAnimMenu(); pendingMode = null; pendingMenuStart = null; if (wildPick) cancelWildPick(); $("new-overlay").hidden = true; $("options-overlay").hidden = true; $("surrender-overlay").hidden = true; $("stats-delete-overlay").hidden = true; closeCrop(); closeChangelog(); }
   });
 
   /* Zegar partii wstrzymuje się, gdy gra znika z ekranu. Zniknięcie
@@ -20758,6 +21265,7 @@ function init(){
       pauseGameClock(); persistGameState(true); saveOnlineHostGame();
     } else {
       resumeGameClock();
+      ensureLocalProfileLoaded();
       if (profileCode && profileMeta.dirty) syncProfileNow();
       updateWakeLock();
       if (online.started && online.connected && !devMode){
@@ -20772,7 +21280,10 @@ function init(){
     saveOnlineHostGame();
     if (profileCode && profileMeta.dirty) syncProfileNow();
   });
-  window.addEventListener("pageshow", function(){ resumeGameClock(); });
+  window.addEventListener("pageshow", function(){
+    resumeGameClock();
+    ensureLocalProfileLoaded();
+  });
 
   $("version-label").textContent = "v" + GAME_VERSION;
   var rulesVersion = $("rules-version");
@@ -20792,10 +21303,14 @@ function init(){
   /* Gospodarz wraca do zapisanej partii online od razu po wejściu na
      stronę; bez zapisu online wznawiamy zapisaną partię solo/pvp,
      a świeże rozdanie tylko, gdy nie ma żadnego zapisu. */
+  ensureLocalProfileLoaded();
   var restoredOnline = restoreOnlineHostGame();
   var restored = restoredOnline || restoreSavedGame(initialSavedGame);
   updateModeMenu();
-  if (!restored) showIdleStart();
+  if (!restored){
+    showIdleStart();
+    openModeMenu();
+  }
   /* Pierwsze użycie na tym telefonie: śnieg włączony domyślnie
      i wykrzyknik przy śnieżynce. Później decyduje lokalny wybór
      tego gracza, niezależny od innych. */
