@@ -183,6 +183,42 @@ body {
   }
   .bg-preview[data-bg="sukno"]{background:radial-gradient(120% 90% at 50% 0%, #35785a 0%, #17452f 100%);}
   .bg-preview[data-bg="losowe"]{background:radial-gradient(circle, rgba(0,0,0,.07) 1px, transparent 1.3px) 0 0/7px 7px,repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 4px),linear-gradient(160deg,#2c6a4c,#123524);}
+  .bg-preview[data-bg="wlasne"]{background:#2b2b30;}
+  .bg-preview img{position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;display:block;}
+  .bg-preview.add-bg-preview{display:flex;align-items:center;
+    justify-content:center;background:rgba(255,255,252,.35);
+    border:2px dashed rgba(38,64,48,.35);color:#5a6d5e;}
+  .bg-preview.add-bg-preview svg{width:30px;height:30px;display:block;}
+  /* Własne zdjęcie jako tło stołu: pokrywa cały stół bez
+     rozciągania, z tylko subtelnym przyciemnieniem u góry
+     i dołu, żeby drobne napisy zostały czytelne. */
+  .stosy-root[data-bg="wlasne"]{
+    --ink:#f4f1e4; --felt:#f2ecd9; --panel:rgba(255,255,252,.16);
+    --panel-line:rgba(255,255,255,.35);
+    --muted:#e8e2d4; --slot:rgba(255,255,255,.10);
+    --slot-line:rgba(255,255,255,.55); --ctl-bg:rgba(20,16,12,.88);
+    --shadow:0 3px 8px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.4);
+    background-color:#1c1712;
+    background-image:
+      linear-gradient(180deg,rgba(8,6,4,.34) 0%,rgba(8,6,4,0) 16%,
+        rgba(8,6,4,0) 82%,rgba(8,6,4,.40) 100%),
+      var(--custom-bg-img,none);
+    background-size:cover,cover;
+    background-position:center,center;
+    background-repeat:no-repeat,no-repeat;
+  }
+  .stosy-root[data-bg="wlasne"] .cols{
+    background:color-mix(in srgb, var(--player-tray,var(--panel)) 30%, transparent);
+  }
+  .stosy-root[data-bg="wlasne"] .card.empty{color:rgba(255,243,220,.82);}
+  .stosy-root[data-bg="wlasne"] .game-mode-label,
+  .stosy-root[data-bg="wlasne"] .game-clock,
+  .stosy-root[data-bg="wlasne"] .author-footer{
+    color:#f4f1e4;text-shadow:0 1px 6px rgba(0,0,0,.85),
+      0 0 2px rgba(0,0,0,.9);}
+  .stosy-root[data-bg="wlasne"] .emote-btn.snow-btn[aria-pressed="true"]{
+    color:#bfe3ff;}
 
   /* ---------- pasek górny ---------- */
   .topbar{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:4px;height:54px;flex:0 0 auto;}
@@ -1005,6 +1041,56 @@ body {
      od licznika kart do zejścia, w czarnej obwódce. */
   .deck-wrap{position:relative;width:var(--cw);margin-right:clamp(4px,1.6vw,16px);flex:0 0 auto;}
   .deck-wrap .pile.deck-pile{margin-right:0;}
+  /* Dodatkowe tury przy liczniku kart do pobrania: własne +1
+     pod licznikiem, przeciwnika +1 nad licznikiem, symetrycznie.
+     Kumulują się: +2, +3 itd. */
+  .extra-turn-count{
+    position:absolute;left:calc((var(--cw) - var(--colw))/2 - 5px);
+    transform:translate(-100%,-50%);
+    min-width:19px;height:17px;padding:0 4px;border-radius:999px;
+    background:#5a4a22;color:#ffe9a8;border:2px solid #14181d;
+    font-size:10.5px;font-weight:900;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 1px 4px rgba(0,0,0,.35);z-index:6;pointer-events:none;
+  }
+  .extra-turn-count.opp{top:calc(50% - 21px);}
+  .extra-turn-count.mine{top:calc(50% + 21px);}
+  .stosy-root[data-counts="off"] .extra-turn-count{display:none;}
+  /* Ikonka ilości kart do zejścia przeciwnika powiększa się
+     na chwilę po dołożeniu mu karty, aktualizuje liczbę
+     i wraca do poprzedniego wyglądu. */
+  .badge.badge-pop{animation:badge-pop .95s ease-in-out;}
+  @keyframes badge-pop{
+    0%{transform:scale(1);}
+    35%{transform:scale(1.75);}
+    65%{transform:scale(1.55);}
+    100%{transform:scale(1);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .badge.badge-pop{animation:none;}
+  }
+  /* Start gry: stół z porozrzucanymi kartami, bez rozdawania,
+     napis wyboru typu gry i delikatnie pulsujący przycisk trybów. */
+  .idle-scatter{position:relative;flex:1 1 auto;min-height:52dvh;width:100%;}
+  .idle-scatter .idle-card{position:absolute;width:var(--colw);
+    pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));}
+  .idle-scatter .idle-card .card{width:100%;}
+  .idle-choose{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    z-index:5;text-align:center;padding:14px 22px;border-radius:16px;
+    background:rgba(10,20,14,.72);color:#fff7ea;
+    font-size:clamp(20px,5.6vw,30px);font-weight:900;letter-spacing:.02em;
+    box-shadow:0 8px 28px rgba(0,0,0,.45);pointer-events:none;
+    white-space:nowrap;
+  }
+  #btn-difficulty.idle-pulse{animation:idle-pulse 1.9s ease-in-out infinite;}
+  @keyframes idle-pulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(227,167,47,0);}
+    50%{box-shadow:0 0 0 7px rgba(227,167,47,.35);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    #btn-difficulty.idle-pulse{animation:none;}
+  }
   .deck-count{
     position:absolute;left:calc((var(--cw) - var(--colw))/2 - 5px);top:50%;
     transform:translate(-100%,-50%);
@@ -1464,6 +1550,8 @@ body {
     touch-action:none;cursor:grab;user-select:none;
     -webkit-user-select:none;
   }
+  .crop-stage.crop-bg{width:min(56vw,230px,calc((100dvh - 330px)*.4737));
+    aspect-ratio:9/19;border-radius:22px;}
   .crop-stage:active{cursor:grabbing;}
   .crop-stage:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
   .crop-stage img{
@@ -2575,21 +2663,42 @@ body {
   /* Panel trybów v2.5: na liście tylko nazwa trybu i jedno
      szare zdanie - pełne opisy wyłącznie pod „Poznaj zasady”.
      Potem poziomy trudności, gracz na gracz i online. */
-  .diff-menu{width:min(94vw,392px);right:6px;padding-top:2px;}
-  /* X zamykający planszę trybów: stoi w jednym miejscu u góry,
-     treść przewija się pod nim i zaczyna wyraźnie niżej, żeby
-     X nie wchodził na plakietki „Poznaj zasady”. */
+  .diff-menu{width:min(94vw,392px);right:6px;padding:8px 8px 10px;}
+  /* X zamykający planszę trybów: dokładnie ten sam ładny przycisk
+     w kółeczku co w historii zmian i „Jak grać” (.sheet-close-top),
+     stoi w jednym miejscu u góry, treść przewija się pod nim
+     i zaczyna wyraźnie niżej, żeby X nie wchodził na plakietki
+     „Poznaj zasady”. */
   .diff-menu button.diff-menu-close{position:sticky;top:2px;z-index:3;float:right;
-    width:36px;height:36px;margin:2px 2px 2px 8px;border-radius:50%;
-    border:1px solid rgba(38,64,48,.25);background:var(--felt);
-    color:#1e2b22;font:inherit;font-size:20px;font-weight:900;
-    line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(20,32,24,.25);
+    width:38px;height:38px;border-radius:50%;
+    border:1px solid rgba(38,64,48,.25);background:#fff7ea;
+    color:#1e2b22;font-size:20px;font-weight:900;
+    margin:0 0 2px 8px;padding:0;line-height:1;
+    display:flex;align-items:center;justify-content:center;
     -webkit-tap-highlight-color:transparent;}
-  .diff-menu .mode-panel-title{clear:both;padding-top:6px;}
+  .diff-menu .mode-panel-title{clear:both;padding-top:2px;}
   .mode-panel-title{font-size:13px;font-weight:900;text-transform:uppercase;
     letter-spacing:.06em;color:#5a6d5e;padding:10px 14px 4px;}
   .mode-panel-title small{text-transform:none;letter-spacing:0;font-weight:700;}
-  .mode-row{display:flex;gap:6px;align-items:stretch;padding:2px 4px;}
+  /* Tryby gry w modulikach jak opcje: każdy tryb osobny modulik
+     na jaśniejszej apli, z małym odstępem między modulikami. */
+  .mode-row{display:flex;gap:6px;align-items:stretch;padding:4px;
+    margin:0 2px 7px;background:rgba(255,255,252,.55);
+    border:1px solid rgba(38,64,48,.16);border-radius:14px;}
+  .mode-row.mode-selected{border-color:rgba(201,106,18,.65);
+    background:rgba(201,106,18,.10);}
+  .diff-menu .mode-row button.mode-main{background:none;}
+  .diff-menu .mode-row button.mode-main[aria-checked="true"]{
+    background:none;}
+  /* Poziomy trudności: jeden wspólny modulik na jasnej apli. */
+  .diff-module{margin:10px 2px 2px;padding:4px 4px 6px;
+    background:rgba(255,255,252,.55);
+    border:1px solid rgba(38,64,48,.16);border-radius:14px;}
+  .diff-module .mode-panel-title{padding:6px 10px 2px;}
+  /* Gracz na gracz i Online we dwoje bez modułów, z jedną
+     kreską między nimi. */
+  .diff-plain{margin:4px 2px 0;}
+  .diff-plain .diff-sep{margin:2px 12px;}
   .diff-menu .mode-row button.mode-main{flex:1 1 auto;align-items:flex-start;
     flex-direction:column;gap:1px;padding:9px 12px;}
   .mode-main .mode-name{font-size:16px;font-weight:900;display:flex;gap:8px;align-items:center;}
@@ -2598,12 +2707,24 @@ body {
     align-self:center;font-size:12.5px;font-weight:900;color:var(--accent);
     border:1px solid rgba(201,106,18,.5);border-radius:999px;
     padding:8px 10px;white-space:nowrap;}
-  .lobby-mode-row{flex-wrap:wrap;}
-  .lobby-mode-row .lobby-mode-btn{flex:1 1 30%;}
-  .lobby-mode-rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
-  .lobby-mode-rules button{font:inherit;font-size:12.5px;font-weight:800;
-    color:var(--accent);background:none;border:1px solid rgba(201,106,18,.5);
-    border-radius:999px;padding:7px 10px;cursor:pointer;}
+  /* Moduliki trybów online: trzy w rzędzie, symetryczne i równe,
+     trochę dłuższe, w każdym przycisk „Zasady” pod opisem. */
+  .lobby-mode-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;align-items:stretch;}
+  .lobby-mode-card{display:flex;flex-direction:column;gap:6px;
+    min-height:138px;padding:8px 6px;border-radius:14px;
+    background:rgba(255,255,252,.55);
+    border:2px solid rgba(38,64,48,.16);}
+  .lobby-mode-card.mode-selected{border-color:var(--accent);
+    background:rgba(201,106,18,.12);}
+  .lobby-mode-row .lobby-mode-btn{flex:1 1 auto;width:100%;
+    background:none;border:0;padding:2px 2px 0;min-width:0;}
+  .lobby-mode-btn .lobby-mode-name{font-size:15px;font-weight:900;
+    line-height:1.15;overflow-wrap:break-word;}
+  .lobby-mode-card .lobby-mode-rules-btn{flex:0 0 auto;width:100%;
+    font:inherit;font-size:12.5px;font-weight:900;color:var(--accent);
+    background:#fff7ea;border:1px solid rgba(201,106,18,.5);
+    border-radius:999px;padding:7px 6px;cursor:pointer;}
   .color-menu{z-index:121;}
   /* Mikrofon na końcu rzędu, za śnieżynką, w pikselowym kółku
      z obwódką - wizualnie odróżniony od emotek, odległości
@@ -2644,7 +2765,7 @@ body {
   .stosy-root[data-bg="drewno"] .game-mode-label{color:#9a958e;}
   .game-clock[hidden]{display:none;}
   .game-clock{
-    position:absolute;left:0;top:calc(100% + 19px);
+    position:absolute;left:12px;top:calc(100% + 19px);
     z-index:6;font:inherit;font-size:15px;font-weight:600;line-height:1;
     letter-spacing:.02em;color:var(--table-ink);background:none;border:0;
     padding:2px 0;margin:0;cursor:pointer;white-space:nowrap;
@@ -2654,7 +2775,7 @@ body {
   .game-clock:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px;}
   @media (max-width:430px){
     .game-mode-label{left:10px;}
-    .game-clock{left:0;top:calc(100% + 19px);font-size:13px;}
+    .game-clock{left:10px;top:calc(100% + 19px);font-size:13px;}
   }
   /* Kropka koloru i nick odsunięte od lewej krawędzi modułu
      o dwie małe spacje; moduł o tyle szerszy, gwiazdki bez zmian. */
@@ -2793,10 +2914,22 @@ body {
     padding:0;z-index:70;}
   #wild-overlay.wild-blur-on{background:rgba(8,16,12,.38);
     backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
-  .wild-present-head{position:absolute;left:50%;top:8dvh;z-index:5;
-    transform:translateX(-50%);width:min(92vw,480px);text-align:center;
-    font-size:21px;font-weight:900;color:#fff7ea;line-height:1.25;
+  /* Napis stoi tuż nad kartą: dolna krawędź napisu ok. 18 px
+     nad górną krawędzią złotej karty (karta jest wyśrodkowana
+     pionowo, jej wysokość to szerokość / 1.58), niezależnie
+     od zawinięcia tekstu. */
+  .wild-present-head{position:absolute;left:50%;z-index:5;
+    top:calc(50dvh - min(25.95vw,136px) - 18px);
+    transform:translate(-50%,-100%);width:min(92vw,480px);text-align:center;
+    font-size:23px;font-weight:900;color:#fff7ea;line-height:1.25;
     text-shadow:0 2px 12px rgba(0,0,0,.75);pointer-events:none;}
+  /* Ten sam napis nad znaczkiem osiągnięcia / gwiazdką statusu:
+     ta sama czcionka i ta sama odległość od znaczka. */
+  .status-celebration-head{position:absolute;left:50%;z-index:20;
+    transform:translate(-50%,-100%);width:min(92vw,480px);text-align:center;
+    font-size:23px;font-weight:900;color:#fff7ea;line-height:1.25;
+    text-shadow:0 2px 12px rgba(0,0,0,.75);pointer-events:none;
+    opacity:0;}
   .wild-phys-btn.gift{background:#5b3a8e;}
   .wild-phys-btns{flex-wrap:wrap;}
   /* Zasłonięta karta prezentu: bez ikonki i treści, tylko napis. */
@@ -2924,7 +3057,7 @@ body {
   /* Zamrożona / zablokowana kolumna i zamrożony środek: lód na
      kartach, śnieżynka u góry, przy próbie położenia karty lód
      błyska i kolumna drży. */
-  .pile.frozen-col::after,.pile.frozen-center::after{
+  .pile.frozen-center::after{
     content:"";position:absolute;inset:-3px;z-index:6;
     border-radius:12px;pointer-events:none;
     background:
@@ -2933,25 +3066,88 @@ body {
       linear-gradient(160deg,rgba(190,230,255,.52),rgba(110,180,235,.34));
     box-shadow:inset 0 0 0 2px rgba(220,245,255,.85),
       inset 0 0 18px rgba(160,220,255,.75),0 4px 14px rgba(60,140,200,.4);}
-  .pile.frozen-col::before,.pile.frozen-center::before{
+  .pile.frozen-center::before{
     content:"❄";position:absolute;left:50%;top:50%;z-index:7;
     transform:translate(-50%,-50%);
     font-size:calc(var(--colw)*.42);line-height:1;
     color:#dff4ff;text-shadow:0 1px 5px rgba(20,90,150,.9),
       0 0 10px rgba(140,210,255,.95);pointer-events:none;}
-  /* Kolumna przeciwnika: wierzchnia karta jest u gory kaskady,
-     sniezynka w jej srodku. Kolumna gracza: wierzchnia na dole. */
-  .cols.mirror .pile.frozen-col::before{top:calc(var(--colw)*.7);}
-  .cols:not(.mirror) .pile.frozen-col::before{top:auto;
-    bottom:calc(var(--colw)*.7);transform:translate(-50%,50%);}
-  .pile.frozen-hit::after{animation:frozen-hit .5s ease;}
+  /* Lód obejmuje całą kolumnę od początku do końca: całą
+     wysokość tacki kolumn plus zakres rozsunięcia kaskady
+     w obie strony, po obu stronach stołu. */
+  .frozen-ice{position:absolute;left:-3px;right:-3px;z-index:60;
+    border-radius:12px;pointer-events:none;
+    background:
+      repeating-linear-gradient(125deg,rgba(255,255,255,.34) 0 3px,
+        rgba(160,215,255,.10) 3px 9px),
+      linear-gradient(160deg,rgba(190,230,255,.52),rgba(110,180,235,.34));
+    box-shadow:inset 0 0 0 2px rgba(220,245,255,.85),
+      inset 0 0 18px rgba(160,220,255,.75),0 4px 14px rgba(60,140,200,.4);}
+  .cascade .frozen-ice{
+    top:calc(-3px - var(--spread-top,0px));
+    bottom:calc(-3px - var(--spread-bottom,0px)
+      - (var(--cascade-space) - var(--cascade-extra,0px)));}
+  .cols.mirror .cascade .frozen-ice{
+    top:calc(-3px - var(--spread-top,0px)
+      - (var(--cascade-space) - var(--cascade-extra,0px)));
+    bottom:calc(-3px - var(--spread-bottom,0px));}
+  .card.frozen-empty{position:relative;}
+  .card.frozen-empty .frozen-ice{
+    top:-3px;height:calc(var(--colw)*1.4 + var(--cascade-space) + 6px);}
+  .card.frozen-empty.frozen-mirror .frozen-ice{
+    top:auto;bottom:-3px;}
+  .card.frozen-empty .frozen-snow{position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);z-index:61;
+    font-size:calc(var(--colw)*.42);line-height:1;color:#dff4ff;
+    text-shadow:0 1px 5px rgba(20,90,150,.9),
+      0 0 10px rgba(140,210,255,.95);pointer-events:none;}
+  /* Śnieżynka bezwarunkowo na wierzchniej karcie zamrożonej
+     kolumny, zamiast symbolu koloru (kier/pik/karo/trefl):
+     symbol znika, a lodowy dysk przykrywa go także na
+     klasycznych awersach, gdzie symbol jest w grafice. */
+  .card.frozen-top{position:relative;}
+  .card.frozen-top .mid{opacity:0;}
+  .card.frozen-top::after{content:"❄";position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);z-index:8;
+    width:calc(var(--w)*.66);height:calc(var(--w)*.66);
+    display:flex;align-items:center;justify-content:center;
+    border-radius:50%;font-size:calc(var(--w)*.42);line-height:1;
+    color:#eaf8ff;
+    background:radial-gradient(circle,rgba(210,240,255,.92) 0%,
+      rgba(150,205,245,.78) 62%,rgba(150,205,245,0) 78%);
+    text-shadow:0 1px 5px rgba(20,90,150,.9),
+      0 0 10px rgba(140,210,255,.95);pointer-events:none;}
+  .pile.frozen-center .card .mid{opacity:0;}
+  .pile.frozen-hit::after,.pile.frozen-hit .frozen-ice{
+    animation:frozen-hit .5s ease;}
   @keyframes frozen-hit{
     0%{filter:brightness(1);}
     35%{filter:brightness(1.75);}
     100%{filter:brightness(1);}
   }
   @media (prefers-reduced-motion: reduce){
-    .pile.frozen-hit::after{animation:none;}
+    .pile.frozen-hit::after,.pile.frozen-hit .frozen-ice{animation:none;}
+  }
+  /* Karta wachlarza drży przed podmianą w sabotażu. */
+  .sabotage-shake{animation:sabotage-shake .72s ease-in-out;}
+  @keyframes sabotage-shake{
+    0%,100%{transform:translateX(0) rotate(var(--fan-rot,0deg))
+      translateY(var(--fan-y,0px));}
+    15%{transform:translateX(-5px) rotate(var(--fan-rot,0deg))
+      translateY(var(--fan-y,0px));}
+    30%{transform:translateX(5px) rotate(var(--fan-rot,0deg))
+      translateY(var(--fan-y,0px));}
+    45%{transform:translateX(-4px) rotate(var(--fan-rot,0deg))
+      translateY(var(--fan-y,0px));}
+    60%{transform:translateX(4px) rotate(var(--fan-rot,0deg))
+      translateY(var(--fan-y,0px));}
+    75%{transform:translateX(-2px) rotate(var(--fan-rot,0deg))
+      translateY(var(--fan-y,0px));}
+    90%{transform:translateX(2px) rotate(var(--fan-rot,0deg))
+      translateY(var(--fan-y,0px));}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .sabotage-shake{animation:none;}
   }
   /* Zamiana rąk: licznik tur do zamiany stoi w prawym górnym
      rogu talii do dobierania, na samej krawędzi wierzchniej
@@ -3113,28 +3309,6 @@ body {
   </div>
 
 
-  <div class="diff-menu" id="diff-menu" role="menu" aria-label="Tryby gry i poziom trudności" hidden>
-    <button type="button" class="diff-menu-close" id="btn-diff-menu-close" aria-label="Zamknij">×</button>
-    <div class="mode-panel-title">Wybierz tryb gry</div>
-    <div id="mode-list"></div>
-    <div class="diff-sep" aria-hidden="true"></div>
-    <div class="mode-panel-title">Poziom trudności <small>(można zmienić podczas gry)</small></div>
-    <button type="button" role="menuitemradio" aria-checked="false" data-diff="easy">Łatwy<span class="check" aria-hidden="true">✓</span></button>
-    <button type="button" role="menuitemradio" aria-checked="true" data-diff="normal">Neutralny<span class="check" aria-hidden="true">✓</span></button>
-    <button type="button" role="menuitemradio" aria-checked="false" data-diff="hard">Trudny<span class="check" aria-hidden="true">✓</span></button>
-    <div class="diff-sep" aria-hidden="true"></div>
-    <button type="button" role="menuitemradio" aria-checked="false" data-diff="pvp">Gracz na gracz<span class="check" aria-hidden="true">✓</span></button>
-    <div class="diff-sep" aria-hidden="true"></div>
-    <button type="button" role="menuitemradio" aria-checked="false" data-diff="online">Online we dwoje<span class="check" aria-hidden="true">✓</span></button>
-  </div>
-
-  <div class="color-menu" id="color-menu" role="dialog" aria-label="Gracze i profil" hidden>
-    <button type="button" class="color-menu-close" id="btn-color-menu-close" aria-label="Zamknij">×</button>
-    <div class="color-menu-title">Gracze i profil</div>
-    <div id="color-menu-body"></div>
-    <p class="color-menu-note">Prywatność: gra działa na GitHubie, a baza danych graczy opiera się na Firebase. Żadne informacje prywatne nie są przechowywane ani wykorzystywane. Własne zdjęcia koszulek są przechowywane jedynie na telefonie gracza i nie trafiają na zewnętrzne serwery.</p>
-  </div>
-
   <div id="board"></div>
 
   <div class="emote-row" role="group" aria-label="Emotki, mikrofon i śnieg">
@@ -3185,6 +3359,33 @@ body {
 <div class="emote-fly-layer" id="emote-fly-layer" aria-hidden="true"></div>
 <div class="sweep-layer" id="sweep-layer" aria-hidden="true"></div>
 <button class="ctl primary peek-return" id="btn-back-to-result" type="button" hidden>Wróć do wyniku</button>
+<!-- Panel trybów i menu gracza poza .wrap: tabliczki zawsze
+     na wierzchu kart, także rozsypanych po końcu partii
+     (warstwa sweep jest rodzeństwem .wrap o wyższym z-index). -->
+  <div class="diff-menu" id="diff-menu" role="menu" aria-label="Tryby gry i poziom trudności" hidden>
+    <button type="button" class="sheet-close-top diff-menu-close" id="btn-diff-menu-close" aria-label="Zamknij">×</button>
+    <div class="mode-panel-title">Wybierz tryb gry</div>
+    <div id="mode-list"></div>
+    <div class="diff-module">
+      <div class="mode-panel-title">Poziom trudności <small>(można zmienić podczas gry)</small></div>
+      <button type="button" role="menuitemradio" aria-checked="false" data-diff="easy">Łatwy<span class="check" aria-hidden="true">✓</span></button>
+      <button type="button" role="menuitemradio" aria-checked="true" data-diff="normal">Neutralny<span class="check" aria-hidden="true">✓</span></button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-diff="hard">Trudny<span class="check" aria-hidden="true">✓</span></button>
+    </div>
+    <div class="diff-plain">
+      <button type="button" role="menuitemradio" aria-checked="false" data-diff="pvp">Gracz na gracz<span class="check" aria-hidden="true">✓</span></button>
+      <div class="diff-sep" aria-hidden="true"></div>
+      <button type="button" role="menuitemradio" aria-checked="false" data-diff="online">Online we dwoje<span class="check" aria-hidden="true">✓</span></button>
+    </div>
+  </div>
+
+  <div class="color-menu" id="color-menu" role="dialog" aria-label="Gracze i profil" hidden>
+    <button type="button" class="color-menu-close" id="btn-color-menu-close" aria-label="Zamknij">×</button>
+    <div class="color-menu-title">Gracze i profil</div>
+    <div id="color-menu-body"></div>
+    <p class="color-menu-note">Prywatność: gra działa na GitHubie, a baza danych graczy opiera się na Firebase. Żadne informacje prywatne nie są przechowywane ani wykorzystywane. Własne zdjęcia koszulek i tła stołu są przechowywane jedynie na telefonie gracza i nie trafiają na zewnętrzne serwery.</p>
+  </div>
+
 
 
 <!-- Opcje pod zębatką, w osobnych modułach: na samej górze
@@ -3236,8 +3437,9 @@ body {
 
     <section class="options-module" aria-labelledby="options-bg-title">
       <h3 id="options-bg-title">Tła stołu</h3>
-      <p>Wybierz tło, na którym leżą karty. „Losowe” generuje nowe, spokojne tło za każdym dotknięciem.</p>
+      <p>Wybierz tło, na którym leżą karty. „Losowe” generuje nowe, spokojne tło za każdym dotknięciem, a własne zdjęcie ustawisz tak jak własną koszulkę kart.</p>
       <div class="back-grid" id="bg-grid"></div>
+      <p class="custom-back-note" id="custom-bg-note" role="status"></p>
       <button type="button" class="tray-toggle" id="btn-tray-toggle" aria-pressed="false">
         <span>Podświetlenie kolumn<small>Prostokąty pod kolumnami na planszy - widoczne albo ukryte.</small></span>
         <span class="switch" aria-hidden="true"></span>
@@ -3356,7 +3558,7 @@ body {
     <h3>Rewanż</h3>
     <p>Po partii plansza pokazuje wynik i to, <b>do ilu kart</b> doszliście. <b>Rewanż nie wchodzi sam</b>: najpierw wybierasz tryb - zwykły, z nowym rozdaniem, albo <b>to samo rozdanie z zamianą stron stołu</b> (dostajesz karty przeciwnika i odwrotnie, a kolejność dobierania z talii jest ta sama) - a potem druga strona dostaje zapytanie <b>„pragnie rewanżu. Wchodzisz w to?”</b> z przyciskami <b>„Jasne, lecimy”</b> i <b>„Grzecznie odmów”</b>. Odmowa pokazuje <b>„Opadłem z sił, spróbujemy innym razem”</b> i zamyka planszę po partii. Sprawdźcie, czy to los, czy umiejętności.</p>
     <h3>Obsługa</h3>
-    <p>Grasz <b>przeciąganiem palcem i click and point naraz</b> - oba sposoby działają zawsze, bez wybierania w opcjach. Przeciąganiem chwytasz kartę i przeciągasz ją dokładnie tam, gdzie ma leżeć - karta jest cały czas dokładnie pod palcem, w tym miejscu, w którym ją chwyciłeś, jak kursor myszy. Nad miejscem, na które karta pasuje, ma zielony obrys; gdy wyraźnie wjedzie na pole, gdzie nie można jej położyć, dostaje <b>czerwony obrys i razem z nim telefon delikatnie wibruje pod trzymanym palcem</b> - osobno dla każdego takiego pola, za każdym razem, gdy na nie wjedziesz (wibracje wyłączysz w opcjach). Upuszczona w złe miejsce <b>sama wraca na swoje pierwotne miejsce</b>, już bez wibracji. <b>Click and point</b> działa równolegle: dotykasz karty, a potem miejsca, na które ma trafić. <b>Kolejność kart w ręku układasz ręcznie</b>: przeciągnij kartę z ręki w bok, nad rząd ręki, a wstawi się w nowe miejsce i porządek zostaje zafiksowany - nowo dobierane karty wskakują po kolei za ostatnią kartą w ręku, nie mieszając ułożonego porządku. Podświetlone miejsca to dozwolone ruchy. <b>Dwuklik</b> to trzeci sposób grania: podwójne dotknięcie karty z kolumny, wachlarza albo stosu do zejścia wysyła ją samą na środek, tam gdzie pasuje - tylko na środek i nigdy jokera. <b>Kolumnę i stos środkowy możesz rozsunąć</b>: działa to po obu stronach stołu, na Twoich kartach i kartach przeciwnika, także gdy nie jest Twoja tura. Dotknięcie poza kartą na wierzchu wysuwa karty spod spodu ku właścicielowi kolumny (Twoje do Ciebie, przeciwnika do niego) tylko tyle, żeby każda pokazała swoje oznaczenie, z mocnym cieniem bloku; cała kolumna rozsuwa się jak wachlarz ku właścicielowi, a karta na wierzchu jedzie razem z rozsunięciem, najdalej ze wszystkich. Dopiero bardzo długa kolumna, która ku właścicielowi się nie mieści, wychodzi też w stronę środkowych stosów. Rozsunięta kolumna <b>zostaje rozsunięta na stałe</b> - możesz rozsunąć dowolną ilość kolumn naraz i każdą zsuwasz ręcznie ponownym dotknięciem poza kartą na wierzchu; dotknięcie samej wierzchniej karty działa jak zwykły ruch i kolumny nie ściska. Po aktualizacji łapka raz pokazuje tę mechanikę na przykładowym stole w złotej obwódce z plakietką „Nowa mechanika” - to animacja, nie Twoja partia. Wszystkie animacje mechanik gry obejrzysz też na górze tego okna, na liście pod nagłówkiem <b>„Zobacz animowany samouczek”</b> - po każdej animacji wrócisz do zasad i możesz wybrać kolejną. Karta położona przez przeciwnika ma <b>jaśniejszą obwódkę, która płynnie gaśnie przez ok. 2 sekundy</b> - po niej poznasz jego ostatni ruch. <b>Nowo dobrane karty mają subtelną pomarańczową obwódkę, która przez 3 sekundy stopniowo gaśnie</b>, żeby było widać, które właśnie doszły. Zielona obwódka oznacza kartę, którą możesz od razu położyć na środek, a musztardowa - wybraną kartę i miejsca, na które możesz ją położyć. W lewym górnym rogu nicki graczy stoją <b>pionowo, jeden pod drugim</b> w module gracza, a pod modułem stoi nazwa trybu gry i - po włączeniu w opcjach - zegarek partii. Dotknięcie modułu otwiera profil gracza. Ikony u góry, od lewej: słupki - panel trybów gry (po dotknięciu wybierasz tryb gry z opisami i przyciskami „Poznaj zasady”, poziom trudności - łatwy, neutralny albo trudny, także w trakcie partii - oraz gracz na gracz albo online we dwoje), zębatka - <b>opcje</b> w osobnych modułach: na samej górze opcje gry (dźwięk - domyślnie wyłączony, wibracje, pokazywanie ilości kart i mikrofon w trybie czystego stołu), potem koszulki kart (wygląd kart - proste albo klasyczne z dużymi indeksami - oraz koszulki: klasyczna w stylu dawnych talii i Twoje własne zdjęcie z telefonu z pustej koszulki z plusem „Dodaj zdjęcie”), tła stołu (domyślne <b>matowe bordowe gradientowe</b>, a poza tym jednolity ciemny drewniany stół, obrus, sukno, jasna zieleń i tło losowe; tam też włączysz lub ukryjesz podświetlenie kolumn - bez obwódki i ledwo widoczne) oraz własne emotki, puchar - statystyki wygranych i przegranych, filiżanka z kawą - <b>czysty stół</b> (zostają tylko karty; ikonka wędruje na miejsce plusa nowej gry, a ponowne kliknięcie przywraca wszystko), „i” - zasady, lista - <b>historia zmian</b> (pełna, długa lista; po aktualizacji na starcie pokazuje się plansza „Co nowego” z najważniejszymi zmianami wersji, raz, a czerwone wykrzykniki przy ikonach pokazują, gdzie coś się zmieniło, i znikają po wejściu w to miejsce), <b>biała flaga - poddaję się</b> i plus - nowa gra (gra najpierw zapyta, czy na pewno; bez tego partia sama się zapisuje i po wyjściu wraca w to samo miejsce). Aktualna wersja gry to <b><span id="rules-version">v2.5</span></b>, a jej numer stoi w stopce na dole ekranu, po nazwisku autora.</p>
+    <p>Grasz <b>przeciąganiem palcem i click and point naraz</b> - oba sposoby działają zawsze, bez wybierania w opcjach. Przeciąganiem chwytasz kartę i przeciągasz ją dokładnie tam, gdzie ma leżeć - karta jest cały czas dokładnie pod palcem, w tym miejscu, w którym ją chwyciłeś, jak kursor myszy. Nad miejscem, na które karta pasuje, ma zielony obrys; gdy wyraźnie wjedzie na pole, gdzie nie można jej położyć, dostaje <b>czerwony obrys i razem z nim telefon delikatnie wibruje pod trzymanym palcem</b> - osobno dla każdego takiego pola, za każdym razem, gdy na nie wjedziesz (wibracje wyłączysz w opcjach). Upuszczona w złe miejsce <b>sama wraca na swoje pierwotne miejsce</b>, już bez wibracji. <b>Click and point</b> działa równolegle: dotykasz karty, a potem miejsca, na które ma trafić. <b>Kolejność kart w ręku układasz ręcznie</b>: przeciągnij kartę z ręki w bok, nad rząd ręki, a wstawi się w nowe miejsce i porządek zostaje zafiksowany - nowo dobierane karty wskakują po kolei za ostatnią kartą w ręku, nie mieszając ułożonego porządku. Podświetlone miejsca to dozwolone ruchy. <b>Dwuklik</b> to trzeci sposób grania: podwójne dotknięcie karty z kolumny, wachlarza albo stosu do zejścia wysyła ją samą na środek, tam gdzie pasuje - tylko na środek i nigdy jokera. <b>Kolumnę i stos środkowy możesz rozsunąć</b>: działa to po obu stronach stołu, na Twoich kartach i kartach przeciwnika, także gdy nie jest Twoja tura. Dotknięcie poza kartą na wierzchu wysuwa karty spod spodu ku właścicielowi kolumny (Twoje do Ciebie, przeciwnika do niego) tylko tyle, żeby każda pokazała swoje oznaczenie, z mocnym cieniem bloku; cała kolumna rozsuwa się jak wachlarz ku właścicielowi, a karta na wierzchu jedzie razem z rozsunięciem, najdalej ze wszystkich. Dopiero bardzo długa kolumna, która ku właścicielowi się nie mieści, wychodzi też w stronę środkowych stosów. Rozsunięta kolumna <b>zostaje rozsunięta na stałe</b> - możesz rozsunąć dowolną ilość kolumn naraz i każdą zsuwasz ręcznie ponownym dotknięciem poza kartą na wierzchu; dotknięcie samej wierzchniej karty działa jak zwykły ruch i kolumny nie ściska. Po aktualizacji łapka raz pokazuje tę mechanikę na przykładowym stole w złotej obwódce z plakietką „Nowa mechanika” - to animacja, nie Twoja partia. Wszystkie animacje mechanik gry obejrzysz też na górze tego okna, na liście pod nagłówkiem <b>„Zobacz animowany samouczek”</b> - po każdej animacji wrócisz do zasad i możesz wybrać kolejną. Karta położona przez przeciwnika ma <b>jaśniejszą obwódkę, która płynnie gaśnie przez ok. 2 sekundy</b> - po niej poznasz jego ostatni ruch. <b>Nowo dobrane karty mają subtelną pomarańczową obwódkę, która przez 3 sekundy stopniowo gaśnie</b>, żeby było widać, które właśnie doszły. Zielona obwódka oznacza kartę, którą możesz od razu położyć na środek, a musztardowa - wybraną kartę i miejsca, na które możesz ją położyć. W lewym górnym rogu nicki graczy stoją <b>pionowo, jeden pod drugim</b> w module gracza, a pod modułem stoi nazwa trybu gry i - po włączeniu w opcjach - zegarek partii. Dotknięcie modułu otwiera profil gracza. Ikony u góry, od lewej: słupki - panel trybów gry (po dotknięciu wybierasz tryb gry z opisami i przyciskami „Poznaj zasady”, poziom trudności - łatwy, neutralny albo trudny, także w trakcie partii - oraz gracz na gracz albo online we dwoje), zębatka - <b>opcje</b> w osobnych modułach: na samej górze opcje gry (dźwięk - domyślnie wyłączony, wibracje, pokazywanie ilości kart i mikrofon w trybie czystego stołu), potem koszulki kart (wygląd kart - proste albo klasyczne z dużymi indeksami - oraz koszulki: klasyczna w stylu dawnych talii i Twoje własne zdjęcie z telefonu z pustej koszulki z plusem „Dodaj zdjęcie”), tła stołu (domyślne <b>matowe bordowe gradientowe</b>, a poza tym jednolity ciemny drewniany stół, obrus, sukno, jasna zieleń, tło losowe i <b>własne zdjęcie z telefonu</b> - puste tło z plusem „Dodaj zdjęcie”, kadr ustawiasz palcem w proporcjach ekranu bez rozciągania, zdjęcie zostaje tylko na tym telefonie; tam też włączysz lub ukryjesz podświetlenie kolumn - bez obwódki i ledwo widoczne) oraz własne emotki, puchar - statystyki wygranych i przegranych, filiżanka z kawą - <b>czysty stół</b> (zostają tylko karty; ikonka wędruje na miejsce plusa nowej gry, a ponowne kliknięcie przywraca wszystko), „i” - zasady, lista - <b>historia zmian</b> (pełna, długa lista; po aktualizacji na starcie pokazuje się plansza „Co nowego” z najważniejszymi zmianami wersji, raz, a czerwone wykrzykniki przy ikonach pokazują, gdzie coś się zmieniło, i znikają po wejściu w to miejsce), <b>biała flaga - poddaję się</b> i plus - nowa gra (gra najpierw zapyta, czy na pewno; bez tego partia sama się zapisuje i po wyjściu wraca w to samo miejsce). Aktualna wersja gry to <b><span id="rules-version">v2.5</span></b>, a jej numer stoi w stopce na dole ekranu, po nazwisku autora.</p>
     <p>Jeśli coś w grze nie działa tak, jak powinno, albo grało Ci się w coś inaczej (liczba kart, dobieranie, rola jokera), daj znać: <a href="mailto:pejot@muse.ai">pejot@muse.ai</a> - dopracujemy zasady.</p>
     <div class="row-btns">
       <button class="ctl primary" id="btn-rules-close" type="button">Gramy</button>
@@ -3385,7 +3587,7 @@ body {
       <p class="end-achievements" id="end-achievements" role="status"></p>
     <p class="end-stats" id="end-stats" role="status"></p>
       <div class="row-btns" style="justify-content:center;">
-        <button class="ctl primary" id="btn-again" type="button">Rewanż</button>
+        <button class="ctl primary" id="btn-again" type="button">Zagrajcie jeszcze raz</button>
         <button class="ctl" id="btn-peek-table" type="button">Pokaż stół</button>
         <button class="ctl" id="btn-end-stats" type="button">Statystyki</button>
         <button class="ctl" id="btn-end-achievements" type="button">Osiągnięcia</button>
@@ -3453,7 +3655,6 @@ body {
       <div class="lobby-mode" role="group" aria-label="Tryb gry">
         <div class="lobby-backs-label">Tryb gry</div>
         <div class="lobby-mode-row" id="lobby-mode-row"></div>
-        <div class="lobby-mode-rules" id="lobby-mode-rules"></div>
         <p class="lobby-mode-note">Tryb startowy wybiera osoba zakładająca pokój. W trakcie gry online każdy z graczy może w panelu trybów zaproponować zmianę trybu - drugi gracz ją akceptuje albo odrzuca. Rewanż gra się w tym samym trybie.</p>
       </div>
       <div class="online-saved" id="online-saved" hidden>
@@ -3701,23 +3902,26 @@ var V24_WHATS_NEW = [
 var V25_HIGHLIGHTS = [
   "**Nowe tryby gry** - panel trybów pod ikoną słupków: Zwykły, Turbo, Zamiana rąk, Losowy sabotaż, Na opak i Dziki Zachód. Tryb wybierzesz przed partią bądź w jej trakcie, także online - drugi gracz akceptuje propozycję albo ją odrzuca. Przy każdym trybie przycisk „Poznaj zasady”, a plansza trybów ma zamykający X.",
   "**Dzikie karty jak prawdziwe karty** - w Dzikim Zachodzie nad wylosowaną kartą stoi napis „Otrzymujesz dziką kartę”, a karta leci z talii na środek rozmytego stołu. Rozmycie wchodzi i schodzi dokładnie razem z kartą. Zachowane karty gromadzą się pod ikonką gwiazdki, która zostaje też na czystym stole.",
-  "**Trzy nowe dzikie karty** - „Nie musisz zakładać” oddaje kartę z wachlarza do talii i kończy turę bez karty kończącej, „Cofnij swój ruch” cofa własny ruch w tej turze, a ultra rzadkie „Miażdżące zwycięstwo” kończy partię od razu wygraną. Każdą zachowaną kartę możesz też podarować przeciwnikowi - zobaczy zasłoniętą kartę z napisem o prezencie i dopiero po dotknięciu pozna jej treść.",
-  "**Karta przeciwnika na stole** - gdy przeciwnik użyje dzikiej karty, wyskakuje ona od góry stołu z jego nickiem i znika dopiero po dotknięciu, żeby był czas ją przeczytać. Komputer używa swoich dzikich kart przemyślanie i część zachowuje na lepszy moment.",
-  "**Kolekcjoner kart i 12 osiągnięć** - plansza ma teraz dwanaście mniejszych znaczków w układzie 4×3, ale sama plansza jest tej samej wielkości. Nowy znaczek Kolekcjonera kart dostaniesz po zebraniu wszystkich rodzajów dzikich kart, a dwa puste pola „Wkrótce” czekają na przyszłe osiągnięcia. Status gwiazdkowy stoi w jednym wierszu z zakładkami graczy.",
-  "**Losowy sabotaż po dotknięciu plakietki** - plakietka wyskakuje od razu przy losowaniu: „Losowy sabotaż”, „Karta dla Ciebie” albo „Karta dla przeciwnika”, nazwa karty na czerwono i opis dopasowany do osoby. Efekt następuje dopiero po dotknięciu plakietki - dopiero wtedy zamraża się kolumna albo środek, podmienia się karta (przy przeciwniku widać kartę, którą traci) albo dokłada się karta do zejścia.",
-  "**Zamrożona kolumna i środek** - zamrożona kolumna jest nieużywalna przez całą turę: nie grasz z niej na środek i nie kładziesz na niej żadnej karty, a dobranie nowych kart zamrożenia nie resetuje. Zamrożony środek stołu dotyczy wszystkich graczy przez dwie tury i widać na nim lód ze śnieżynką. Niedozwolone przeciągnięcie karty kończącej ma czerwoną obwódkę i drży.",
+  "**Trzy nowe dzikie karty** - „Nie musisz zakładać” działa na koniec tury: zamiast zakładać kartę na kolumnę przeciągasz dowolną kartę z wachlarza na stos kart do pobierania na środku stołu i to kończy turę, „Cofnij swój ruch” cofa własny ruch w tej turze, a ultra rzadkie „Miażdżące zwycięstwo” kończy partię od razu wygraną. Każdą zachowaną kartę możesz też podarować przeciwnikowi - zobaczy zasłoniętą kartę z napisem o prezencie i dopiero po dotknięciu pozna jej treść.",
+  "**Karta przeciwnika na stole** - gdy przeciwnik użyje dzikiej karty, wyskakuje ona od góry stołu z napisem z jego nickiem tuż nad kartą i znika dopiero po dotknięciu, żeby był czas ją przeczytać - bez tabliczek systemowych przed i po. Komputer używa swoich dzikich kart przemyślanie i część zachowuje na lepszy moment.",
+  "**Kolekcjoner kart i 12 osiągnięć** - plansza ma teraz dwanaście mniejszych znaczków w układzie 4×3, ale sama plansza jest tej samej wielkości. Nowy znaczek Kolekcjonera kart dostaniesz po zebraniu wszystkich rodzajów dzikich kart, a dwa puste pola „Wkrótce” czekają na przyszłe osiągnięcia. Status gwiazdkowy stoi w jednym wierszu z zakładkami graczy. Nad nowym znaczkiem stoi napis z nickiem gracza, który go otrzymuje, a daty zdobycia znaczków zachowują się przy synchronizacji profilu i przebudowach gry.",
+  "**Losowy sabotaż po dotknięciu plakietki** - plakietka wyskakuje od razu przy losowaniu: „Losowy sabotaż”, „Karta dla Ciebie” albo „Karta dla przeciwnika”, nazwa karty na czerwono i opis dopasowany do osoby. Efekt następuje dopiero po dotknięciu plakietki - dopiero wtedy zamraża się kolumna albo środek, podmienia się karta (wybrana karta najpierw drży w wachlarzu, a przy przeciwniku widać kartę, którą traci) albo dokłada się karta do zejścia.",
+  "**Zamrożona kolumna i środek** - zamrożona kolumna jest nieużywalna przez całą turę: nie grasz z niej na środek i nie kładziesz na niej żadnej karty, a dobranie nowych kart zamrożenia nie resetuje. Lód obejmuje całą kolumnę od początku do końca, a na wierzchniej karcie stoi śnieżynka zamiast symbolu koloru. Zamrożenie i blokada nigdy nie trafiają w pustą kolumnę, a każdy gracz zawsze kończy turę z czterema kolumnami. Zamrożony środek stołu dotyczy wszystkich graczy przez dwie tury i widać na nim lód ze śnieżynką. Niedozwolone przeciągnięcie karty kończącej ma czerwoną obwódkę i drży.",
   "**Nowe sekrety** - gdzieś przy stole czają się nowe niespodzianki. Znaczek wszystkich sekretów trzeba będzie odzyskać.",
-  "**Szybkie udostępnianie gry online** - zamiast przepisywać kod pokoju, wysyłasz link gry: kopiujesz go albo udostępniasz przez WhatsApp, Messenger i inne aplikacje. Kliknięcie linku wrzuca drugą osobę prosto do pokoju.",
+  "**Szybkie udostępnianie gry online** - zamiast przepisywać kod pokoju, wysyłasz link gry: kopiujesz go albo udostępniasz przez WhatsApp, Messenger i inne aplikacje. Kliknięcie linku wrzuca drugą osobę prosto do gry, bez wpisywania nicku i kodu, a rozpoczynającego gracza gra wybiera losowo. Kod zostaje do skopiowania jako zapasowa droga, a gdy gracz dołączy do pokoju, rozlega się głośny gong.",
+  "**Własne tło stołu** - w opcjach, w module teł stołu, wstawisz własne zdjęcie jako tło gry, tak jak własną koszulkę kart: kadr ustawiasz palcem w proporcjach ekranu, powiększenie suwakiem albo szczypnięciem, bez rozciągania. Zdjęcie zostaje tylko na Twoim telefonie.",
   "**Losowe tła jak sukno** - ciemne i subtelne jak zielone sukno stołu: mix jednolitego koloru, delikatnego gradientu i ledwo widocznych kropeczek, także w wersjach czystych bez kropeczek. Każde kliknięcie losuje inny wariant.",
-  "**Drobne poprawki przy stole** - nazwa trybu gry pod modułem gracza jest cienka jak stopka i zaczyna się równo z kropką gracza: „Tryb zwykły” i „Tryb turbo”, pozostałe tryby samą nazwą własną. Po skończonej partii zostaje samo „Pokaż stół”. Plumknięcie ikonki mikrofonu jest cichsze i subtelniejsze, głos rozmowy bez zmian.",
+  "**Drobne poprawki przy stole** - nazwa trybu gry pod modułem gracza jest cienka jak stopka i zaczyna się równo z kropką gracza: „Tryb zwykły” i „Tryb turbo”, pozostałe tryby samą nazwą własną, a zegarek partii stoi pod nią w tej samej linii. Tryby gry stoją w modulikach jak opcje, poziomy trudności w jednym moduliku, a moduliki trybów online stoją trzy w rzędzie, symetryczne i równe, każdy z przyciskiem „Zasady”. Przycisk zamykania wszędzie jest tym samym ładnym X w kółeczku, a tabliczki zawsze stoją na wierzchu kart. Po skończonej partii zostaje samo „Pokaż stół”. Plumknięcie ikonki mikrofonu jest cichsze i subtelniejsze, głos rozmowy bez zmian.",
   "Mniejsze poprawki plus kosmetyka: profil gracza oraz nick i kolory w osobnych modułach, napis o nowych sekretach na środku znaczka, dopracowane losowe tła, menu animacji w trybie dewelopera uporządkowane w moduły z nazwami i drobne zmiany przy stole."
 ];
 /* Plansza „Co nowego” v2.5: same główne zmiany, krótko i bez
    spoilerów - niespodzianki zostają do odkrycia przy stole. */
 var V25_WHATS_NEW = [
-  "**Nowe tryby gry** - Wybierz tryb przed partią bądź w jej trakcie: Zwykły, Turbo, Zamiana rąk, Losowy sabotaż, Na opak albo Dziki Zachód. Online drugi gracz akceptuje propozycję zmiany trybu albo ją odrzuca.",
-  "**Dwa nowe sekrety** - Do odkrycia doszły dwa nowe sekrety. Stare sekrety zostają, osiągnięcie wszystkich sekretów odzyskasz po znalezieniu nowych.",
-  "**Dzika karta** - Nowa mechanika (tylko w trybie Dziki Zachód). Zebrane dzikie karty znajdziesz pod ikonką obok mikrofonu, możesz je też podarować przeciwnikowi.",
+  "**Nowe tryby gry** - Wybierz tryb przed partią bądź w jej trakcie: Zwykły, Turbo, Zamiana rąk, Losowy sabotaż, Na opak albo Dziki Zachód. W grze online każdy z graczy może zaproponować zmianę trybu, drugi ją akceptuje albo odrzuca.",
+  "**Nowe sekrety** - Do odkrycia doszły nowe sekrety. Stare sekrety zostają, osiągnięcie wszystkich sekretów odzyskasz po znalezieniu nowych.",
+  "**Dzika karta** - Nowa mechanika (tylko w trybie Dziki Zachód). Zebrane dzikie karty znajdziesz pod ikonką obok mikrofonu.",
+  "**Własne tło stołu** - Wstaw własne zdjęcie jako tło gry, tak jak własną koszulkę kart.",
+  "**Powiększona baza osiągnięć** - Do zgarnięcia jest teraz więcej osiągnięć. Kolekcjonerzy mają co robić.",
   "**Szybkie udostępnianie gry online** - Zamiast kodu pokoju wyślij link gry. Kliknięcie linku wrzuca drugą osobę prosto do pokoju.",
   "**Mniejsze zmiany** - Dopracowane losowe tła, poprawa czytelności i inne zmiany kosmetyczne."
 ];
@@ -3835,6 +4039,10 @@ function emptyProgressProfile() {
       normal: emptyPlayerProgress(),
       hard: emptyPlayerProgress(),
     },
+    /* Komputer pamiętany po imieniu i poziomie trudności:
+       inne imię to inny profil z własnymi osiągnięciami. */
+    cpuByName: {},
+    cpuLegacyMigrated: {},
   };
 }
 
@@ -4285,17 +4493,17 @@ function shuffle(arr, rng){
    pokoju rozsyła ten sam stan, a zasady egzekwuje ten sam kod. */
 var GAME_MODES = [
   { id: "normal", name: "Zwykły", short: "stos 20 kart · 8 jokerów",
-    desc: "Klasyczne Stosy. Schodzisz z kart do zejścia na środek stołu, budujesz kolumny i kończysz turę kartą kończącą. Wygrywa ten, kto pierwszy zejdzie ze wszystkich kart." },
+    desc: "Klasyczne Stosy. Karty do zejścia schodzą na środek stołu, kolumny budują się kartami z wachlarza, a turę kończy karta kończąca. Wygrywa strona, która pierwsza zejdzie ze wszystkich kart do zejścia." },
   { id: "turbo", name: "Turbo", short: "stos 10 kart · 12 jokerów",
-    desc: "Szybsza, bardziej dynamiczna rozgrywka: stos do zejścia ma tylko 10 kart, a w talii krąży 12 jokerów. Mniej czekania, więcej akcji - idealna na krótką partię." },
+    desc: "Szybsza rozgrywka: stos do zejścia ma 10 kart, a w talii krąży 12 jokerów." },
   { id: "zamiana", name: "Zamiana rąk", short: "wachlarze zamieniają się co pięć tur",
-    desc: "Co pięć tur zamieniasz się wachlarzem z przeciwnikiem. Na talii do dobierania duża liczba odlicza 5, 4, 3, 2, 1 tur do zamiany. Planuj tak, żeby zostawić mu jak najgorsze karty, a sam dostać lepsze. Kolumny i stosy do zejścia zostają przy właścicielach - wędruje tylko ręka." },
+    desc: "Co pięć tur wachlarze zamieniają się miejscami. Na talii do dobierania duża liczba odlicza 5, 4, 3, 2, 1 tur do zamiany. Kolumny i stosy do zejścia zostają przy właścicielach - wędruje tylko ręka." },
   { id: "sabotaz", name: "Losowy sabotaż", short: "utrudnienie co 4-6 tur, na zmianę",
-    desc: "Co kilka tur gra losuje utrudnienie: zamrożoną kolumnę, zamianę karty z wachlarza, kartę kończącą figurą, zamrożony środek stołu albo dodatkową kartę do zejścia. Plakietka od razu pokazuje, kogo dotyczy karta, a efekt następuje dopiero po jej dotknięciu. Zamrożona kolumna jest nieużywalna przez całą turę, a zamrożony środek dotyczy wszystkich graczy przez dwie tury." },
+    desc: "Co 4-6 tur losowane jest utrudnienie, na zmianę dla każdego gracza: zamrożona kolumna, zamiana karty z wachlarza, karta kończąca figurą, zamrożony środek stołu albo dodatkowa karta do zejścia. Efekt następuje dopiero po dotknięciu plakietki. Zamrożona kolumna jest nieużywalna przez całą turę, a zamrożony środek dotyczy wszystkich graczy przez dwie tury." },
   { id: "na-opak", name: "Na opak", short: "wygrywa ten, komu karty zostaną",
-    desc: "W tej wersji wszystko jest na odwrót. Wygrywa ten, komu karty zostaną, więc Twoim zadaniem jest tak układać karty na środku stołu, żeby przeciwnik musiał schodzić ze swoich. Jeżeli na środku jest miejsce na kartę do zejścia, zejście jest obowiązkowe - nie możesz się wstrzymać na następną kolejkę. Podkładaj przeciwnikowi karty tak, żeby otwierać mu drogę do zejścia, a sam unikaj schodzenia ze swoich." },
+    desc: "Wygrywa strona, której karty do zejścia zostaną. Zejście z karty do zejścia jest obowiązkowe, gdy na środku stołu jest na nią miejsce - nie da się go odłożyć na następną turę. Zejście ze wszystkich kart do zejścia przegrywa partię." },
   { id: "dziki-zachod", name: "Dziki Zachód", short: "dzika karta co 4-6 tur, na zmianę",
-    desc: "Podczas gry pojawiają się dzikie karty z dodatkowymi mocami: dodatkowy ruch, karta do zejścia dla przeciwnika, blokada kolumny, joker gratis, podwójne zejście, cofnięcie ruchu przeciwnika, nie musisz zakładać, cofnij swój ruch, bardzo rzadka zamiana kart do zejścia i ultra rzadkie miażdżące zwycięstwo. Dzika karta trafia do gracza co 4-6 tur, na zmianę dla każdego gracza, jak sabotaż. Niektóre wykorzystasz od razu, inne zachowasz na później albo podarujesz przeciwnikowi - gromadzą się przy ikonce gwiazdki pod kartami. Gdy przeciwnik użyje dzikiej karty, zobaczysz ją na środku stołu." }
+    desc: "Co 4-6 tur, na zmianę dla każdego gracza, pojawia się dzika karta z dodatkową mocą: dodatkowy ruch, karta do zejścia dla przeciwnika, blokada kolumny, joker gratis, podwójne zejście, cofnięcie ruchu przeciwnika, bez karty kończącej, cofnięcie własnego ruchu, bardzo rzadka zamiana kart do zejścia albo ultra rzadkie miażdżące zwycięstwo. Zachowane dzikie karty gromadzą się przy ikonce gwiazdki pod kartami i mogą zostać podarowane przeciwnikowi. Użyta dzika karta przeciwnika pokazuje się na środku stołu i działa dopiero po dotknięciu." }
 ];
 function gameModeInfo(id){
   for (var i = 0; i < GAME_MODES.length; i++)
@@ -4325,25 +4533,25 @@ function swapTurnsLeft(state){
    kart. Losowość resetuje się co rozgrywkę. */
 var WILD_CARDS = [
   { id: "extra", name: "Dodatkowy ruch", weight: 14, keep: true,
-    desc: "Grasz jeszcze raz: po zakończeniu tej tury dobierasz rękę do pięciu i masz kolejną turę z rzędu. Wykorzystaj teraz albo zachowaj na później." },
+    desc: "Dodatkowa tura po zakończeniu bieżącej tury. Ręka dobierana jest do pięciu kart. Kilka użytych kart daje kilka dodatkowych tur z rzędu." },
   { id: "stock-opp", name: "Karta do zejścia dla przeciwnika", weight: 12, keep: true,
-    desc: "Przeciwnikowi automatycznie dokładana jest karta z talii w losowe miejsce jego kart do zejścia. Wykorzystaj teraz albo zachowaj na później." },
+    desc: "Do kart do zejścia przeciwnika dokładana jest karta z talii w losowe miejsce." },
   { id: "block", name: "Blokada kolumny", weight: 12, keep: true,
-    desc: "Wybierasz kolumnę przeciwnika - w swojej następnej turze nie będzie mógł z niej korzystać: ani grać z niej na środek, ani położyć na niej żadnej karty. Wykorzystaj teraz albo zachowaj na później." },
+    desc: "Wybrana kolumna przeciwnika jest zamrożona przez jego następną turę: nie da się z niej grać na środek ani położyć na niej żadnej karty." },
   { id: "joker", name: "Joker gratis", weight: 9, keep: true,
-    desc: "Wybierasz kartę z wachlarza i zamieniasz ją na jokera z talii. Liczba kart w ręku się nie zmienia. Wykorzystaj teraz albo zachowaj na później." },
+    desc: "Wybrana karta z wachlarza zamienia się na jokera z talii. Liczba kart w ręku się nie zmienia." },
   { id: "double", name: "Podwójne zejście", weight: 6, keep: false,
-    desc: "W tej turze kładziesz dwie karty kończące na kolumny i dopiero to kończy ruch - potem dobierzesz więcej kart. Działa natychmiast, bez odkładania na później." },
+    desc: "W tej turze kładzione są dwie karty kończące na kolumny i dopiero druga kończy turę. Działa natychmiast, bez odkładania na później." },
   { id: "undo", name: "Cofnięcie ruchu przeciwnika", weight: 4, keep: true,
-    desc: "Cofa całą ostatnią turę przeciwnika: stół wraca do układu sprzed jego ruchu, a Ty grasz dalej. Użyj po jego turze, teraz albo zachowaj na później." },
-  { id: "no-discard", name: "Nie musisz zakładać", weight: 15, keep: true,
-    desc: "Wybierasz kartę z wachlarza i oddajesz ją do talii kart do dobierania, a Twoja tura kończy się bez zakładania karty kończącej. Wykorzystaj teraz albo zachowaj na później." },
-  { id: "undo-own", name: "Cofnij swój ruch", weight: 25, keep: true,
-    desc: "Cofa Twój ostatni ruch w tej turze - na przykład kartę omyłkowo położoną na środek. Karty kończącej turę cofnąć nie można. Wykorzystaj teraz albo zachowaj na później." },
+    desc: "Cofa całą ostatnią turę przeciwnika: stół wraca do układu sprzed jego tury. Działa po turze przeciwnika." },
+  { id: "no-discard", name: "Bez karty kończącej", weight: 15, keep: true,
+    desc: "Na koniec tury dowolna karta z wachlarza wraca na talię kart do pobierania na środku stołu zamiast zakładania karty kończącej na kolumnę. To kończy turę." },
+  { id: "undo-own", name: "Cofnięcie własnego ruchu", weight: 25, keep: true,
+    desc: "Cofa ostatni własny ruch w tej turze. Karty kończącej turę cofnąć nie można." },
   { id: "swap-stocks", name: "Zamiana kart do zejścia", weight: 2, keep: false,
-    desc: "Bardzo rzadka. Zamieniacie się stosami kart do zejścia - automatycznie, od razu po wylosowaniu, bez odkładania na później." },
+    desc: "Bardzo rzadka. Stosy kart do zejścia zamieniają się miejscami - automatycznie, od razu po wylosowaniu, bez odkładania na później." },
   { id: "crushing", name: "Miażdżące zwycięstwo", weight: 1, keep: true,
-    desc: "Ultra rzadka. Użyj jej w swojej turze, a partia kończy się od razu Twoją wygraną, niezależnie od kart na stole. Wykorzystaj teraz albo zachowaj na później." }
+    desc: "Ultra rzadka. Użycie w swojej turze kończy partię od razu wygraną, niezależnie od kart na stole." }
 ];
 function wildCardInfo(id){
   for (var i = 0; i < WILD_CARDS.length; i++)
@@ -4354,19 +4562,15 @@ function wildCardInfo(id){
    Sabotaż co 4-6 tur, na zmianę dla każdego gracza. */
 var SABOTAGES = [
   { id: "block", name: "Zamrożona kolumna", weight: 30,
-    desc: "W tej turze ta kolumna jest zamrożona: nie możesz z niej grać na środek ani położyć na niej żadnej karty. Zamrożenie działa przez całą Twoją turę i nie znika po dobraniu nowych kart.",
-    descOpp: "W tej turze przeciwnik nie może grać z tej kolumny na środek ani położyć na niej żadnej karty. Zamrożenie działa przez całą jego turę i nie znika po dobraniu nowych kart." },
+    desc: "W tej turze ta kolumna jest zamrożona: nie da się z niej grać na środek ani położyć na niej żadnej karty. Zamrożenie działa przez całą turę i nie znika po dobraniu nowych kart." },
   { id: "hand-swap", name: "Zamiana karty z wachlarza", weight: 25,
-    desc: "Jedna losowa karta z Twojego wachlarza zamienia się na inną losową kartę z talii. Może pomóc, może zaszkodzić - czysty sabotaż losu.",
-    descOpp: "Jedna losowa karta z wachlarza przeciwnika zamienia się na inną losową kartę z talii. Zobaczysz kartę, którą traci - nowa karta pojawi się koszulką do góry." },
+    desc: "Jedna losowa karta z wachlarza zamienia się na inną losową kartę z talii." },
   { id: "figure", name: "Karta kończąca figurą", weight: 20,
-    desc: "W tej turze karta kończąca musi być figurą (walet, dama, król albo joker), jeżeli masz taką w wachlarzu.",
-    descOpp: "W tej turze karta kończąca przeciwnika musi być figurą (walet, dama, król albo joker), jeżeli ma taką w wachlarzu." },
+    desc: "W tej turze karta kończąca musi być figurą (walet, dama, król albo joker), jeżeli taka karta jest w wachlarzu." },
   { id: "freeze", name: "Zamrożony środek stołu", weight: 15, all: true,
-    desc: "Środek stołu jest zamrożony dla wszystkich graczy przez dwie tury - gracie tylko na kolumny. Lód i śnieżynka zostają na środku przez obie tury." },
+    desc: "Środek stołu jest zamrożony dla wszystkich graczy przez dwie tury - gra toczy się tylko na kolumny. Lód i śnieżynka zostają na środku przez obie tury." },
   { id: "stock-plus", name: "Karta do zejścia", weight: 10,
-    desc: "Do Twoich kart do zejścia dokładana jest karta z talii w losowe miejsce.",
-    descOpp: "Do kart do zejścia przeciwnika dokładana jest karta z talii w losowe miejsce." }
+    desc: "Do kart do zejścia dokładana jest karta z talii w losowe miejsce." }
 ];
 function sabotageInfo(id){
   for (var i = 0; i < SABOTAGES.length; i++)
@@ -4391,9 +4595,24 @@ function ensureModeState(state){
   if (!state || typeof state !== "object") return state;
   if (!validGameMode(state.mode)) state.mode = "normal";
   if (!state.fx || typeof state.fx !== "object")
-    state.fx = { extraTurn: null, doubleEnding: null, pending: [],
-                 active: null, sabotagePending: null };
+    state.fx = { extraTurn: null, extraTurns: [0, 0], doubleEnding: null, pending: [],
+                 active: null, sabotagePending: null,
+                 noDiscardArmed: null };
+  if (state.fx.noDiscardArmed !== 0 && state.fx.noDiscardArmed !== 1)
+    state.fx.noDiscardArmed = null;
   if (!Array.isArray(state.fx.pending)) state.fx.pending = [];
+  /* Dodatkowe tury liczą się w sztukach, osobno dla każdego
+     gracza: dwie użyte karty to +2 i dwie tury z rzędu.
+     Stary zapis miał jedną flagę extraTurn z numerem gracza. */
+  if (!Array.isArray(state.fx.extraTurns) ||
+      state.fx.extraTurns.length !== 2)
+    state.fx.extraTurns = [0, 0];
+  state.fx.extraTurns = state.fx.extraTurns.map(function(n){
+    return Number.isInteger(n) && n > 0 ? Math.min(n, 9) : 0; });
+  if (state.fx.extraTurn === 0 || state.fx.extraTurn === 1){
+    state.fx.extraTurns[state.fx.extraTurn]++;
+    state.fx.extraTurn = null;
+  }
   /* Aktywne utrudnienie: zamrożone kolumny gracza (blockCols),
      figura i zamrożony środek. Środek zamrożony sabotażem działa
      dla wszystkich graczy przez dwie tury (freezeAll/freezeTurns).
@@ -4419,8 +4638,11 @@ function ensureModeState(state){
   if (!sp || typeof sp !== "object" || !sabotageInfo(sp.type) ||
       (sp.player !== 0 && sp.player !== 1))
     state.fx.sabotagePending = null;
-  else if (!(sp.col === 0 || sp.col === 1 || sp.col === 2 || sp.col === 3))
-    sp.col = null;
+  else {
+    if (!(sp.col === 0 || sp.col === 1 || sp.col === 2 || sp.col === 3))
+      sp.col = null;
+    if (!Number.isInteger(sp.handIdx) || sp.handIdx < 0) sp.handIdx = null;
+  }
   if (!state.wild || typeof state.wild !== "object")
     state.wild = { turnsUntil: modeRandInt(state, 4, 6),
                    nextRecipient: modeRandInt(state, 0, 1), hands: [[], []] };
@@ -4486,8 +4708,27 @@ function awardWildCard(state, playerIdx){
    gracza, a nie pod plakietką. */
 function rollSabotage(state, victim){
   var info = weightedPick(state, SABOTAGES);
-  var col = info.id === "block" ? modeRandInt(state, 0, 3) : null;
-  state.fx.sabotagePending = { player: victim, type: info.id, col: col };
+  var discards = state.players[victim].discards;
+  var nonEmpty = [0, 1, 2, 3].filter(function(c){
+    return discards[c].length > 0; });
+  /* Zamrożona kolumna nigdy nie jest pusta: losujemy tylko spośród
+     kolumn z kartami, a gdy wszystkie są puste, zamiast blokady
+     wchodzi inne utrudnienie. Dzięki temu gracz zawsze kończy
+     turę z czterema kolumnami. */
+  if (info.id === "block" && !nonEmpty.length)
+    info = weightedPick(state, SABOTAGES.filter(function(x){
+      return x.id !== "block"; }));
+  var col = info.id === "block"
+    ? nonEmpty[Math.floor(modeRand(state) * nonEmpty.length)] : null;
+  /* Karta wachlarza do podmiany wybiera się już przy losowaniu,
+     żeby po dotknięciu plakietki dokładnie ta karta zadrżała
+     przed podmianą. Ręka nie zmienia się, dopóki plakietka
+     blokuje stół. */
+  var hand = state.players[victim].hand;
+  var handIdx = info.id === "hand-swap" && hand.length
+    ? Math.floor(modeRand(state) * hand.length) : null;
+  state.fx.sabotagePending = { player: victim, type: info.id, col: col,
+                               handIdx: handIdx };
   fxEvent(state, "sabotage", victim, info.id, col);
   return info;
 }
@@ -4507,7 +4748,8 @@ function resolveSabotage(state){
   if (type === "block"){
     var a1 = activeFor();
     a1.player = victim;
-    if (col != null && a1.blockCols.indexOf(col) < 0) a1.blockCols.push(col);
+    if (col != null && state.players[victim].discards[col].length &&
+        a1.blockCols.indexOf(col) < 0) a1.blockCols.push(col);
   } else if (type === "figure"){
     var a2 = activeFor();
     a2.player = victim;
@@ -4521,7 +4763,10 @@ function resolveSabotage(state){
     var hand = state.players[victim].hand;
     var fresh = takeDeckCard(state);
     if (hand.length && fresh){
-      var idx = Math.floor(modeRand(state) * hand.length);
+      var idx = Number.isInteger(pending.handIdx) &&
+          hand[pending.handIdx]
+        ? pending.handIdx
+        : Math.floor(modeRand(state) * hand.length);
       var old = hand[idx];
       hand[idx] = fresh;
       state.draw.splice(Math.floor(modeRand(state) * (state.draw.length + 1)), 0, old);
@@ -4583,6 +4828,8 @@ function isFigureCard(card){
 /* Blokada karty kończącej: zablokowana kolumna, figura, Na opak. */
 function endingDiscardBlock(state, playerIdx, card, col){
   ensureModeState(state);
+  if (state.fx.noDiscardArmed === playerIdx)
+    return "Bez karty kończącej: na koniec tury przeciągnij dowolną kartę z wachlarza na talię kart do pobierania na środku stołu. To zakończy Twoją turę.";
   if (state.mode === "na-opak" && stockPlayable(state, playerIdx))
     return "Na opak: zejście z karty do zejścia jest obowiązkowe - najpierw zejdź ze stosu.";
   if (columnFrozen(state, playerIdx, col))
@@ -4593,10 +4840,14 @@ function endingDiscardBlock(state, playerIdx, card, col){
     return "Sabotaż: karta kończąca w tej turze musi być figurą (walet, dama, król albo joker).";
   return null;
 }
+function extraTurnsOf(state, playerIdx){
+  ensureModeState(state);
+  return state.fx.extraTurns[playerIdx] || 0;
+}
 function consumeExtraTurn(state, playerIdx){
   ensureModeState(state);
-  if (state.fx.extraTurn === playerIdx){
-    state.fx.extraTurn = null;
+  if (state.fx.extraTurns[playerIdx] > 0){
+    state.fx.extraTurns[playerIdx]--;
     fxEvent(state, "extra-turn", playerIdx, "extra", null);
     return true;
   }
@@ -4611,22 +4862,26 @@ function applyWildUse(state, seat, type, target, snapshots){
   ensureModeState(state);
   if (state.mode !== "dziki-zachod") return { error: "Dziki Zachód nie jest włączony." };
   if (state.phase === "over") return { error: "Partia jest już zakończona." };
-  if (state.turn !== seat) return { error: "Dzikiej karty użyjesz w swojej turze." };
+  if (state.turn !== seat) return { error: "Dzika karta działa tylko w turze właściciela." };
   var hand = state.wild.hands[seat];
   var at = hand.indexOf(type);
-  if (at < 0) return { error: "Nie masz tej dzikiej karty." };
+  if (at < 0) return { error: "Tej dzikiej karty nie ma w zasobniku." };
   var opp = 1 - seat, msg = "";
   if (type === "extra"){
-    state.fx.extraTurn = seat;
-    msg = "Dodatkowy ruch - po tej turze grasz jeszcze raz.";
+    state.fx.extraTurns[seat]++;
+    msg = "Dodatkowy ruch - po tej turze kolejna tura z rzędu" +
+      (state.fx.extraTurns[seat] > 1
+        ? " (razem +" + state.fx.extraTurns[seat] + ")." : ".");
   } else if (type === "stock-opp"){
     var card = takeDeckCard(state);
     if (!card) return { error: "Talia jest pusta - nie ma karty do dołożenia." };
     insertIntoStock(state, opp, card);
-    msg = "Przeciwnikowi dołożono kartę do zejścia w losowe miejsce.";
+    msg = "Do kart do zejścia przeciwnika dołożona została karta z talii w losowe miejsce.";
   } else if (type === "block"){
     if (!(target === 0 || target === 1 || target === 2 || target === 3))
       return { error: "Wybierz kolumnę przeciwnika do zablokowania." };
+    if (!state.players[opp].discards[target].length)
+      return { error: "Ta kolumna przeciwnika jest pusta - wybierz kolumnę z kartami do zablokowania." };
     state.fx.pending.push({ player: opp, kind: "block", col: target });
     msg = "Kolumna " + (target + 1) + " przeciwnika zablokowana na jego następną turę.";
   } else if (type === "joker"){
@@ -4645,16 +4900,18 @@ function applyWildUse(state, seat, type, target, snapshots){
     myHand[target] = joker;
     msg = "Karta z wachlarza zamieniona na jokera.";
   } else if (type === "no-discard"){
-    var giveBack = state.players[seat].hand[target];
-    if (!giveBack)
-      return { error: "Wybierz kartę z wachlarza, którą oddasz do talii." };
-    state.players[seat].hand.splice(target, 1);
-    state.draw.splice(Math.floor(modeRand(state) *
-      (state.draw.length + 1)), 0, giveBack);
-    hand.splice(at, 1);
-    fxEvent(state, "wild-used", seat, type, null);
-    return { ok: true, endTurn: true,
-      msg: "Karta z wachlarza wraca do talii do dobierania - tura kończy się bez zakładania karty kończącej." };
+    /* Efekt tylko się uzbraja na koniec bieżącej tury: gracz gra
+       dalej normalnie, a turę kończy przeciągnięciem dowolnej
+       karty z wachlarza na talię na środku stołu zamiast
+       zakładania karty kończącej na kolumnę. */
+    if (state.fx.noDiscardArmed === seat)
+      return { error: "Bez karty kończącej już działa w tej turze - na jej koniec przeciągnij kartę z wachlarza na talię na środku stołu." };
+    if (endingPlaced(state, seat))
+      return { error: "Karta kończąca już leży - uzupełnij pustą kolumnę, a tura skończy się sama." };
+    if (!state.players[seat].hand.length && !canDrawMidTurn(state, seat))
+      return { error: "Nie masz karty w wachlarzu, którą mógłbyś oddać na talię." };
+    state.fx.noDiscardArmed = seat;
+    msg = "Na koniec tury zamiast zakładać kartę na kolumnę przeciągnij dowolną kartę z wachlarza na stos kart do pobierania na środku stołu. To zakończy Twoją turę.";
   } else if (type === "undo-own"){
     if (!ownSnapshot)
       return { error: "Nie ma własnego ruchu do cofnięcia w tej turze. Karty kończącej turę cofnąć nie można." };
@@ -4671,7 +4928,7 @@ function applyWildUse(state, seat, type, target, snapshots){
     restoredOwn.fxSeq = state.fxSeq;
     fxEvent(restoredOwn, "wild-used", seat, type, null);
     return { ok: true, undoOwn: true,
-      msg: "Twój ostatni ruch cofnięty - stół wraca do układu sprzed niego, a tura trwa dalej.",
+      msg: "Ostatni własny ruch cofnięty - stół wraca do układu sprzed niego, a tura trwa dalej.",
       restoredState: restoredOwn };
   } else if (type === "crushing"){
     hand.splice(at, 1);
@@ -4682,11 +4939,11 @@ function applyWildUse(state, seat, type, target, snapshots){
     return { ok: true, won: true,
       msg: "Miażdżące zwycięstwo - partia kończy się od razu." };
   } else if (type === "undo"){
-    if (!snapshot) return { error: "Nie ma ruchu przeciwnika do cofnięcia." };
+    if (!snapshot) return { error: "Nie ma ostatniej tury przeciwnika do cofnięcia." };
     hand.splice(at, 1);
     var restored = JSON.parse(JSON.stringify(snapshot));
     restored.wild = state.wild;
-    restored.fx = { extraTurn: null, doubleEnding: null, pending: [], active: null, sabotagePending: null };
+    restored.fx = { extraTurn: null, extraTurns: [0, 0], doubleEnding: null, pending: [], active: null, sabotagePending: null, noDiscardArmed: null };
     restored.turn = seat;
     restored.winner = null;
     restored.drawGame = false;
@@ -4695,7 +4952,7 @@ function applyWildUse(state, seat, type, target, snapshots){
     restored.lastFxEvent = state.lastFxEvent;
     restored.fxSeq = state.fxSeq;
     fxEvent(restored, "wild-used", seat, type, null);
-    return { ok: true, msg: "Ruch przeciwnika cofnięty - stół wraca do układu sprzed jego tury.",
+    return { ok: true, msg: "Cała ostatnia tura przeciwnika cofnięta - stół wraca do układu sprzed niej.",
              restoredState: restored };
   } else {
     return { error: "Ta dzika karta działa sama, od razu po wylosowaniu." };
@@ -4712,15 +4969,15 @@ function applyWildGift(state, seat, type){
   ensureModeState(state);
   if (state.mode !== "dziki-zachod") return { error: "Dziki Zachód nie jest włączony." };
   if (state.phase === "over") return { error: "Partia jest już zakończona." };
-  if (state.turn !== seat) return { error: "Dziką kartę podarujesz w swojej turze." };
+  if (state.turn !== seat) return { error: "Dzika karta może zostać podarowana tylko w turze właściciela." };
   var hand = state.wild.hands[seat];
   var at = hand.indexOf(type);
-  if (at < 0) return { error: "Nie masz tej dzikiej karty." };
+  if (at < 0) return { error: "Tej dzikiej karty nie ma w zasobniku." };
   hand.splice(at, 1);
   state.wild.hands[1 - seat].push(type);
   fxEvent(state, "wild-gift", 1 - seat, type, null, { from: seat });
   return { ok: true,
-    msg: "Dzika karta podarowana przeciwnikowi - trafiła do jego zasobnika." };
+    msg: "Dzika karta trafiła do zasobnika przeciwnika." };
 }
 
 function newGame(seed, mode){
@@ -4753,7 +5010,7 @@ function newGame(seed, mode){
     // z bieżącej „piątki" na ręce wyłożono na środek. Od tego zależy,
     // czy pusta ręka daje od razu kolejne pięć kart.
     turnInfo: { player: 0, batchSize: 5, handPlayedToCenter: 0, usedColumn: false,
-                endingPlaced: false, endingCardId: null, endingPile: null,
+                endingPlaced: false, endingCount: 0, endingCardId: null, endingPile: null,
                 endingSerial: null },
     turnSerial: 1,             // numer kolejnej tury w partii (nie mylić z turnCount)
     phase: "player",           // player | cpu | over
@@ -4762,7 +5019,7 @@ function newGame(seed, mode){
     turnCount: 1,
     passStreak: 0,
     noCenterPlays: 0, // odrzuty z rzędu bez ruchu na środek (zabezpieczenie przed zastojem)
-    fx: { extraTurn: null, doubleEnding: null, pending: [], active: null, sabotagePending: null },
+    fx: { extraTurn: null, extraTurns: [0, 0], doubleEnding: null, pending: [], active: null, sabotagePending: null, noDiscardArmed: null },
     wild: { turnsUntil: 4 + Math.floor(rng() * 3),
             nextRecipient: Math.floor(rng() * 2), hands: [[], []] },
     sabotage: { turnsUntil: 4 + Math.floor(rng() * 3),
@@ -4843,6 +5100,7 @@ function freshTurnInfo(state, playerIdx){
     handPlayedToCenter: 0,
     usedColumn: false,
     endingPlaced: false,
+    endingCount: 0,
     endingCardId: null,
     endingPile: null,
     endingSerial: null
@@ -4854,6 +5112,19 @@ function freshTurnInfo(state, playerIdx){
    i nie wędruje po sieci, więc gość nie widzi cudzych kart. */
 var lastTurnSnapshot = null;
 var lastTurnSnapshotPlayer = null;
+/* Migawka sprzed ostatniej tury przeciwnika, gotowa do użycia
+   w bieżącej turze. Sama migawka startu tury nadpisuje się
+   na początku własnej tury, więc poprzednia migawka przechodzi
+   tu przy zmianie gracza - inaczej cofnięcie nigdy nie miało
+   czego cofać i karta zostawała w zasobniku. */
+var undoTurnSnapshot = null;
+var undoTurnSnapshotPlayer = null;
+function clearUndoSnapshots(){
+  lastTurnSnapshot = null;
+  lastTurnSnapshotPlayer = null;
+  undoTurnSnapshot = null;
+  undoTurnSnapshotPlayer = null;
+}
 /* Migawka sprzed ostatniego własnego ruchu w bieżącej turze -
    do dzikiej karty „Cofnij swój ruch”. Zapisuje się przed ruchem
    na środek, uzupełnieniem kolumny i dobraniem kart, ale nigdy
@@ -4879,6 +5150,16 @@ function startTurn(state, playerIdx){
   ensureModeState(state);
   if (typeof G !== "undefined" && state === G &&
       state.mode === "dziki-zachod" && !devMode){
+    if (lastTurnSnapshot && lastTurnSnapshotPlayer !== playerIdx){
+      undoTurnSnapshot = lastTurnSnapshot;
+      undoTurnSnapshotPlayer = lastTurnSnapshotPlayer;
+    } else if (lastTurnSnapshot &&
+               lastTurnSnapshotPlayer === playerIdx){
+      /* Dodatkowa tura tego samego gracza: ostatnia tura
+         przeciwnika nie jest już ostatnią turą partii. */
+      undoTurnSnapshot = null;
+      undoTurnSnapshotPlayer = null;
+    }
     lastTurnSnapshot = JSON.parse(JSON.stringify(state, function(k, v){
       return k === "_rng" ? undefined : v;
     }));
@@ -4905,6 +5186,10 @@ function startTurn(state, playerIdx){
   }
   if (state.fx.doubleEnding !== null && state.fx.doubleEnding !== playerIdx)
     state.fx.doubleEnding = null;
+  /* „Nie musisz zakładać” działa tylko do końca tury, w której
+     zostało użyte - nowa tura (także dodatkowa tego samego
+     gracza) zaczyna się bez niego. */
+  state.fx.noDiscardArmed = null;
   state.fx.pending = state.fx.pending.filter(function(p){
     if (p.player !== playerIdx) return true;
     if (p.kind === "block"){
@@ -4935,6 +5220,12 @@ function startTurn(state, playerIdx){
   state.turn = playerIdx;
   state.turnSerial = currentTurnSerial(state) + 1;
   state.turnInfo = freshTurnInfo(state, playerIdx);
+  /* Ręka dobiera się do pięciu przed losowaniem sabotażu
+     i dzikiej karty: sabotaż podmiany wybiera kartę z wachlarza
+     już przy losowaniu (ma zadrżeć przed podmianą), więc wachlarz
+     musi być kompletny. */
+  var d = drawUpToFive(state, playerIdx);
+  state.turnInfo.batchSize = state.players[playerIdx].hand.length;
   /* Losowy sabotaż co 4-6 tur, na zmianę dla każdego gracza,
      sprawiedliwie i z równą losowością. */
   if (state.mode === "sabotaz"){
@@ -4957,8 +5248,6 @@ function startTurn(state, playerIdx){
       state.wild.turnsUntil = modeRandInt(state, 4, 6);
     }
   }
-  var d = drawUpToFive(state, playerIdx);
-  state.turnInfo.batchSize = state.players[playerIdx].hand.length;
   return d;
 }
 function ensureTurnInfo(state, playerIdx){
@@ -5004,6 +5293,7 @@ function pendingColumn(state, playerIdx){
 function clearEndingPlaced(state){
   if (!state.turnInfo) return;
   state.turnInfo.endingPlaced = false;
+  state.turnInfo.endingCount = 0;
   state.turnInfo.endingCardId = null;
   state.turnInfo.endingPile = null;
   state.turnInfo.endingSerial = null;
@@ -5025,9 +5315,26 @@ function endingPlaced(state, playerIdx){
   }
   return true;
 }
+/* Podwójne zejście: w tej turze potrzebne są dwie karty
+   kończące i dopiero druga kończy turę. Pierwsza karta
+   kończąca nie kończy tury ani nie znika z licznika. */
+function endingsNeeded(state, playerIdx){
+  ensureModeState(state);
+  return state.fx.doubleEnding === playerIdx ? 2 : 1;
+}
+function endingsDone(state, playerIdx){
+  if (!endingPlaced(state, playerIdx)) return 0;
+  var n = state.turnInfo.endingCount;
+  return Number.isInteger(n) && n > 0 ? n : 1;
+}
+function endingsComplete(state, playerIdx){
+  return endingsDone(state, playerIdx) >= endingsNeeded(state, playerIdx);
+}
 function markEndingPlaced(state, playerIdx, card, pileIdx){
   var info = ensureTurnInfo(state, playerIdx);
   info.endingPlaced = true;
+  info.endingCount = (Number.isInteger(info.endingCount)
+    ? info.endingCount : 0) + 1;
   info.endingCardId = card ? card.id : null;
   info.endingPile = pileIdx;
   info.endingSerial = currentTurnSerial(state);
@@ -5142,6 +5449,43 @@ function executeDiscard(state, playerIdx, handIdx, pileIdx){
   state.noCenterPlays = (state.noCenterPlays || 0) + 1;
   return card;
 }
+/* Bezpiecznik czterech kolumn: gracz zawsze kończy turę
+   z czterema wypełnionymi kolumnami. Pusta kolumna, której nie
+   dało się uzupełnić z ręki (np. zamrożona pusta ze starego
+   zapisu), dostaje kartę z talii tuż przed zmianą tury. */
+function ensureFourColumns(state, playerIdx){
+  var fills = [];
+  emptyColumns(state, playerIdx).filter(function(pileIdx){
+    return !columnFrozen(state, playerIdx, pileIdx);
+  }).forEach(function(pileIdx){
+    var fill = executeColumnRefillFromDeck(state, playerIdx, pileIdx);
+    if (fill) fills.push({ pile: pileIdx, card: fill.card,
+                           reshuffled: fill.reshuffled });
+  });
+  return fills;
+}
+/* Koniec tury przez „Nie musisz zakładać”: dowolna karta
+   z wachlarza wraca losowo do talii kart do pobierania zamiast
+   zakładania karty kończącej na kolumnę. Kolumny muszą być
+   wcześniej uzupełnione, karta kończąca nie może leżeć. */
+function executeNoDiscardEnd(state, playerIdx, handIdx){
+  ensureModeState(state);
+  if (state.fx.noDiscardArmed !== playerIdx)
+    return { error: "Bez karty kończącej nie działa w tej turze." };
+  if (endingPlaced(state, playerIdx))
+    return { error: "Karta kończąca już leży - uzupełnij pustą kolumnę, a tura skończy się sama." };
+  if (pendingColumn(state, playerIdx) !== null)
+    return { error: "Najpierw uzupełnij pustą kolumnę kartą z ręki, a dopiero potem oddaj kartę na talię na środku stołu." };
+  var card = state.players[playerIdx].hand[handIdx];
+  if (!card) return { error: "Tej karty już nie ma na ręce." };
+  state.players[playerIdx].hand.splice(handIdx, 1);
+  state.draw.splice(Math.floor(modeRand(state) *
+    (state.draw.length + 1)), 0, card);
+  state.fx.noDiscardArmed = null;
+  state.passStreak = 0;
+  state.noCenterPlays = (state.noCenterPlays || 0) + 1;
+  return { card: card };
+}
 
 /* ---------- gra online: walidacja ruchu i widok gościa ----------
    Gospodarz trzyma pełny stan i wykonuje ruchy obu graczy tą samą
@@ -5153,6 +5497,13 @@ function onlineSwitchTurn(state, result){
   ownMoveSnapshots[state.turn] = null;
   var starter = state.starter || 0;
   ensureModeState(state);
+  ensureFourColumns(state, state.turn).forEach(function(fill){
+    result.fills.push({ pile: fill.pile, card: fill.card });
+    if (fill.reshuffled) result.reshuffled = true;
+  });
+  state.fx.noDiscardArmed = null;
+  if (state.fx.doubleEnding === state.turn)
+    state.fx.doubleEnding = null;
   /* Dzika karta dodatkowego ruchu: ten sam gracz gra jeszcze raz. */
   var extra = consumeExtraTurn(state, state.turn);
   for (var guard = 0; guard < 4; guard++){
@@ -5166,6 +5517,7 @@ function onlineSwitchTurn(state, result){
     result.turnStartDrawn = d.drawn;
     if (d.reshuffled) result.reshuffled = true;
     if (state.players[next].hand.length) break;
+    ensureFourColumns(state, next);
     // Pusta ręka na początku tury i nie ma kart do dobrania - pas,
     // tak jak w grze z komputerem i gracz na gracz.
     state.passStreak++;
@@ -5194,6 +5546,11 @@ function onlineApplyMove(state, seat, move){
        następuje dopiero teraz, po kliknięciu. Drugie kliknięcie
        jest bezpiecznie ignorowane. */
     ensureModeState(state);
+    if (state.fx.sabotagePending &&
+        state.fx.sabotagePending.type === "hand-swap" &&
+        Number.isInteger(move.handIdx) &&
+        state.players[state.fx.sabotagePending.player].hand[move.handIdx])
+      state.fx.sabotagePending.handIdx = move.handIdx;
     if (state.fx.sabotagePending) resolveSabotage(state);
     return { moveType: "sabotageAck", seat: seat, kind: null,
              cardId: null, card: null, pile: null, refill: false,
@@ -5263,7 +5620,7 @@ function onlineApplyMove(state, seat, move){
       var r = executeColumnRefill(state, seat, move.handIdx, move.pile);
       result.card = r.card; result.cardId = r.card.id;
       result.kind = "soft"; result.refill = true;
-      if (endingPlaced(state, seat)){
+      if (endingPlaced(state, seat) && endingsComplete(state, seat)){
         if (pendingColumn(state, seat) !== null && p.hand.length === 0){
           var restR = emptyColumns(state, seat);
           for (var ri = 0; ri < restR.length; ri++){
@@ -5278,14 +5635,11 @@ function onlineApplyMove(state, seat, move){
       return result;
     }
     ensureModeState(state);
-    var doubleEnding = endingPlaced(state, seat) &&
-      state.fx.doubleEnding === seat;
-    if (endingPlaced(state, seat) && !doubleEnding)
+    if (endingPlaced(state, seat) && endingsComplete(state, seat))
       return { error: "Karta kończąca już leży - uzupełnij jeszcze pustą kolumnę, a tura skończy się sama." };
     var endBlock = endingDiscardBlock(state, seat,
       p.hand[move.handIdx], move.pile);
     if (endBlock) return { error: endBlock };
-    if (doubleEnding) state.fx.doubleEnding = null;
     // Kolejność dowolna: karta kończąca może leżeć, zanim pusta
     // kolumna zostanie uzupełniona. Tura kończy się, gdy oba
     // warunki są spełnione.
@@ -5301,8 +5655,11 @@ function onlineApplyMove(state, seat, move){
         if (fillD.reshuffled) result.reshuffled = true;
       }
     }
-    if (pendingColumn(state, seat) === null) onlineSwitchTurn(state, result);
-    else result.endingPlaced = true;
+    if (pendingColumn(state, seat) === null &&
+        (endingsComplete(state, seat) || p.hand.length === 0)){
+      if (endingsComplete(state, seat)) state.fx.doubleEnding = null;
+      onlineSwitchTurn(state, result);
+    } else result.endingPlaced = true;
     return result;
   }
   if (move.type === "draw"){
@@ -5329,13 +5686,9 @@ function onlineApplyMove(state, seat, move){
       result.restoredState = wildRes.restoredState;
       result.undoOwn = !!wildRes.undoOwn;
       if (wildRes.undoOwn) ownMoveSnapshots[seat] = null;
-      else {
-        lastTurnSnapshot = null;
-        lastTurnSnapshotPlayer = null;
-      }
+      else clearUndoSnapshots();
     }
     if (wildRes.won) result.won = true;
-    if (wildRes.endTurn) onlineSwitchTurn(state, result);
     return result;
   }
   if (move.type === "wildGift"){
@@ -5344,6 +5697,15 @@ function onlineApplyMove(state, seat, move){
     result.kind = "wild";
     result.wildType = move.wildType;
     result.wildMsg = giftRes.msg;
+    return result;
+  }
+  if (move.type === "noDiscardEnd"){
+    var nd = executeNoDiscardEnd(state, seat, move.handIdx);
+    if (nd.error) return { error: nd.error };
+    result.card = nd.card; result.cardId = nd.card.id;
+    result.kind = "soft";
+    result.source = "hand"; result.sourceIdx = move.handIdx;
+    onlineSwitchTurn(state, result);
     return result;
   }
   if (move.type === "endTurn"){
@@ -5628,7 +5990,11 @@ function shortestRouteToStock(state, playerIdx, difficulty){
 function routeFirstMove(state, playerIdx, seq){
   var p = state.players[playerIdx];
   var hand = p.hand.map(function(c, i){ return { card: c, idx: i }; });
-  var cols = p.discards.map(function(col){ return col.slice(); });
+  /* Zamrożona kolumna jest nieużywalna przez całą turę, więc
+     droga do zejścia nie może z niej startować ani przez nią
+     przechodzić - dla planowania jest pusta. */
+  var cols = p.discards.map(function(col, ci){
+    return columnFrozen(state, playerIdx, ci) ? [] : col.slice(); });
   function search(step){
     if (step >= seq.length) return [];
     var want = seq[step], i, t, rest;
@@ -5812,6 +6178,7 @@ function planMove(state, playerIdx, difficulty){
   // 4) Joker z kolumny - tylko gdy naprawdę się opłaca (zejście ze
   //    stosu albo krytyczna blokada), nigdy jako duplikat.
   for (i = 0; i < 4; i++){
+    if (columnFrozen(state, playerIdx, i)) continue;
     var dt = topOf(p.discards[i]);
     if (dt && dt.joker){
       piles = playablePiles(state, dt);
@@ -6049,6 +6416,7 @@ function planDiscard(state, playerIdx, difficulty, onlyPile){
    Interfejs
    ============================================================ */
 var G = null;               // stan gry
+var idleStart = false;      // start: porozrzucane karty, wybór typu gry
 var selected = null;        // {source, sourceIdx} - tylko gracz
 var soundOn = false; // domyślnie bez dźwięku (v2.4)
 /* Przenoszenie kart: przeciąganie palcem i click and point
@@ -6707,6 +7075,46 @@ function snapshotSettings(){
    lokalnie na tym telefonie - jak
    koszulka i tło. Drugi gracz ma własne, niezależne. */
 var LOCAL_OPTIONS_KEY = "stosy-online-opcje-v1";
+var LOCAL_IDENTITY_KEY = "stosy-profil-lokalny-v2";
+/* Profil zapisuje się najpierw lokalnie na telefonie, w jednym
+   solidnym zapisie: imię gracza, imię komputera, kod profilu
+   i kopia osiągnięć. Baza Firebase jest tylko kopią zapasową -
+   bez sieci i bez kodu profil działa z tego zapisu, a puste
+   imię nigdy nie nadpisuje zapisanego. */
+function saveLocalIdentity(){
+  try {
+    var prev = {};
+    try {
+      prev = JSON.parse(window.localStorage.getItem(
+        LOCAL_IDENTITY_KEY) || "{}") || {};
+    } catch (e) { prev = {}; }
+    var nick = normalizeStatsName(
+      (typeof online !== "undefined" && online.name) ||
+      playerNames[0] || lastEnteredName || prev.nick || "");
+    var cpuName = normalizeStatsName(playerNames[1] || prev.cpuName || "");
+    var identity = {
+      v: 2,
+      nick: nick || prev.nick || "",
+      cpuName: cpuName || prev.cpuName || "",
+      profileCode: (typeof profileCode !== "undefined" && profileCode)
+        ? profileCode : (prev.profileCode || ""),
+      progress: (typeof progressProfile !== "undefined" &&
+          progressProfile && progressProfile.players)
+        ? progressProfile.players[0] : (prev.progress || null),
+      updatedAt: Date.now()
+    };
+    window.localStorage.setItem(LOCAL_IDENTITY_KEY,
+      JSON.stringify(identity));
+    return identity;
+  } catch (e) { return null; }
+}
+function loadLocalIdentity(){
+  try {
+    var parsed = JSON.parse(window.localStorage.getItem(
+      LOCAL_IDENTITY_KEY) || "null");
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch (e) { return null; }
+}
 var PLAYER_SETTINGS_KEY = "stosy-ustawienia-graczy-v1";
 var lastEnteredName = "";
 var profileColorLoaded = false;
@@ -6755,6 +7163,11 @@ function playerSettingsSnapshot(){
 }
 function saveLocalOptions(){
   if (settingsApplying) return;
+  if (!playerNames[0] && (online.name || lastEnteredName))
+    playerNames[0] = online.name || lastEnteredName;
+  if (!online.name && playerNames[0]) online.name = playerNames[0];
+  if (!lastEnteredName && playerNames[0])
+    lastEnteredName = playerNames[0];
   try {
     window.localStorage.setItem(LOCAL_OPTIONS_KEY, JSON.stringify({
       vibrationOn: vibrationOn,
@@ -6772,6 +7185,7 @@ function saveLocalOptions(){
   var map = readPlayerSettingsMap();
   map[key] = playerSettingsSnapshot();
   writePlayerSettingsMap(map);
+  saveLocalIdentity();
 }
 function applyPlayerSettings(s){
   if (!s || typeof s !== "object") return;
@@ -6823,7 +7237,7 @@ function applyPlayerSettings(s){
     rootEl.setAttribute("data-tray", trayHighlight ? "on" : "off");
     var toggle = $("btn-tray-toggle");
     if (toggle) toggle.setAttribute("aria-pressed", String(trayHighlight));
-    if (["bordo", "drewno", "obrus", "sukno", "zielen", "losowe"]
+    if (["bordo", "drewno", "obrus", "sukno", "zielen", "losowe", "wlasne"]
         .indexOf(s.bgId) >= 0)
       applyBg(s.bgId);
     renderEmotes();
@@ -6910,10 +7324,29 @@ function loadLocalOptions(){
      bez wpisu per gracz zostają dotychczasowe wybory z tego telefonu
      (tło i koszulka wczytane wcześniej), tylko dźwięk i podświetlenia
      startują domyślnie wyłączone, dopóki gracz ich nie włączy. */
+  /* Solidny zapis lokalny uzupełnia puste miejsca: imię gracza,
+     imię komputera i osiągnięcia wracają nawet, gdy dawne
+     ustawienia zostały nadpisane pustymi wartościami. */
+  var identity = loadLocalIdentity();
+  if (identity){
+    if (!playerNames[0] && identity.nick) playerNames[0] = identity.nick;
+    if (!playerNames[1] && identity.cpuName)
+      playerNames[1] = identity.cpuName;
+    if (!online.name && identity.nick) online.name = identity.nick;
+    if (!lastEnteredName && identity.nick)
+      lastEnteredName = identity.nick;
+    var ownProgress = progressProfile.players[0];
+    var ownEmpty = !ownProgress.games &&
+      !Object.keys(ownProgress.unlocked || {}).length;
+    if (ownEmpty && identity.progress)
+      progressProfile.players[0] =
+        sanitizePlayerProgress(identity.progress);
+  }
   currentSettingsKey = ownSettingsKey();
   var entry = readPlayerSettingsMap()[currentSettingsKey];
   if (entry) applyPlayerSettings(entry);
   else refreshCleanButton();
+  saveLocalIdentity();
 }
 var lastEmittedSettingsJson = "";
 function emitSettings(){
@@ -6943,8 +7376,9 @@ function applyInitialSettings(s){
     if (ids[0] !== ids[1]) playerColorIds = ids;
   }
   if (Array.isArray(s.playerNames) && s.playerNames.length === 2)
-    playerNames = s.playerNames.map(function(n){
-      return typeof n === "string" ? n.slice(0, 24) : "";
+    s.playerNames.forEach(function(n, idx){
+      if (typeof n === "string" && n.trim())
+        playerNames[idx] = n.slice(0, 24);
     });
   if (typeof s.soundOn === "boolean"){
     soundOn = s.soundOn;
@@ -6977,7 +7411,7 @@ function applyInitialSettings(s){
   if (s.faceStyle === "klasyczne" || s.faceStyle === "stosy")
     faceStyle = s.faceStyle;
   if (safeGradient(s.randomBg)) randomBgValue = s.randomBg;
-  if (["bordo", "drewno", "obrus", "sukno", "zielen", "losowe"].indexOf(s.bgId) >= 0)
+  if (["bordo", "drewno", "obrus", "sukno", "zielen", "losowe", "wlasne"].indexOf(s.bgId) >= 0)
     applyBg(s.bgId);
   /* Śnieg celowo nie czyta się z ustawień wspólnych (dawne pole
      snowOn): wybór jest lokalny dla każdego gracza z osobna. */
@@ -7023,7 +7457,7 @@ function stateForSave(state){
 }
 
 function persistGameState(force){
-  if (!G || persistSuspended || testMode || devMode || isOnline()) return;
+  if (!G || idleStart || persistSuspended || testMode || devMode || isOnline()) return;
   if (G.phase === "over"){
     if (savedGameCleared && !force) return;
     savedGameCleared = true;
@@ -7051,6 +7485,8 @@ function persistGameState(force){
     learn: LEARN,
     usedJoker: usedJokerByPlayer.slice(),
     cpuStage: G.phase === "cpu" ? (cpuStage || "playing") : null,
+    playerNames: playerNames.slice(),
+    onlineName: online.name || "",
     initialDeal: initialDeal,
     spreadColumns: Object.keys(spreadColumns),
     state: JSON.parse(stateJson)
@@ -7194,6 +7630,17 @@ function restoreSavedGame(serverJson){
   clearSweep();
   gameMode = snap.mode;
   difficulty = snap.difficulty;
+  if (Array.isArray(snap.playerNames))
+    snap.playerNames.forEach(function(n, idx){
+      if (typeof n === "string" && n.trim())
+        playerNames[idx] = n.slice(0, 24);
+    });
+  if (typeof snap.onlineName === "string" && snap.onlineName.trim()){
+    online.name = snap.onlineName.slice(0, 24);
+    lastEnteredName = online.name;
+    if (!playerNames[0]) playerNames[0] = online.name;
+  }
+  saveLocalIdentity();
   currentGameId = (typeof snap.gameId === "string" &&
     snap.gameId.length >= 8 && snap.gameId.length <= 64)
     ? snap.gameId : makeGameId();
@@ -7632,12 +8079,17 @@ function generateAndApplyRandomBack(){
    do ponownego wyboru i da się ją usunąć. Na serwer idzie wyłącznie
    sam wybór koszulki („wlasna” w ustawieniach), nigdy zdjęcie. */
 var CUSTOM_BACK_KEY = "stosy-custom-back-v1";
-var customBack = loadCustomBack(); // { photo: dataURL } albo null
+var CUSTOM_BG_KEY = "stosy-custom-bg-v1";
+var customBack = loadCustomPhotoStored(CUSTOM_BACK_KEY);
+var customBg = loadCustomPhotoStored(CUSTOM_BG_KEY);
 var customDeleteArmed = false;     // usuwanie wymaga drugiego dotknięcia
 var customDeleteTimer = null;
-function loadCustomBack(){
+var customBgDeleteArmed = false;
+var customBgDeleteTimer = null;
+var pendingPhotoKind = "back";     // "back" koszulka | "bg" tło stołu
+function loadCustomPhotoStored(key){
   try {
-    var raw = window.localStorage.getItem(CUSTOM_BACK_KEY);
+    var raw = window.localStorage.getItem(key);
     if (!raw) return null;
     var parsed = JSON.parse(raw);
     if (parsed && typeof parsed.photo === "string" &&
@@ -7659,11 +8111,19 @@ function deleteCustomBack(){
   else renderGallery();
   cardSound("pick");
 }
+function deleteCustomBg(){
+  customBg = null;
+  customBgDeleteArmed = false;
+  try { window.localStorage.removeItem(CUSTOM_BG_KEY); } catch (e) { /* nic */ }
+  if (currentBgId === "wlasne") applyBg("bordo");
+  else renderBgGallery();
+  cardSound("pick");
+}
 /* Kadrowanie własnego zdjęcia: scena ma dokładnie proporcje karty,
    zdjęcie wypełnia ją w trybie „cover” i da się je przesuwać palcem
    oraz powiększać suwakiem albo szczypnięciem. Skala jest zawsze
    jednakowa w obu osiach, więc nic się nie rozciąga. */
-var cropState = null; // { src, iw, ih, zoom, x, y, pointers, pinchDist }
+var cropState = null; // { kind, src, iw, ih, zoom, x, y, pointers, pinchDist }
 function cropStageSize(){
   var stage = $("crop-stage");
   return { w: stage.clientWidth, h: stage.clientHeight };
@@ -7701,9 +8161,18 @@ function cropSetZoom(zoom, centerX, centerY){
   cropState.y = cy - iy * newScale;
   cropPaint();
 }
-function openCrop(src, iw, ih, previewUrl){
-  cropState = { src: src, iw: iw, ih: ih, zoom: 1, x: 0, y: 0,
+function openCrop(src, iw, ih, previewUrl, kind){
+  cropState = { kind: kind === "bg" ? "bg" : "back",
+    src: src, iw: iw, ih: ih, zoom: 1, x: 0, y: 0,
     pointers: {}, pinchDist: 0 };
+  var isBg = cropState.kind === "bg";
+  $("crop-stage").classList.toggle("crop-bg", isBg);
+  $("crop-title").textContent = isBg ? "Twoje tło" : "Twoja koszulka";
+  $("btn-crop-save").textContent =
+    isBg ? "Ustaw jako tło" : "Załóż na karty";
+  $("crop-stage").setAttribute("aria-label", isBg
+    ? "Kadr tła stołu w proporcjach ekranu - przeciągnij zdjęcie palcem albo użyj strzałek, powiększenie suwakiem poniżej"
+    : "Kadr koszulki w proporcjach karty - przeciągnij zdjęcie palcem albo użyj strzałek, powiększenie suwakiem poniżej");
   $("crop-img").src = previewUrl;
   $("crop-error").textContent = "";
   $("crop-overlay").hidden = false;
@@ -7715,10 +8184,12 @@ function openCrop(src, iw, ih, previewUrl){
 }
 function closeCrop(){
   $("crop-overlay").hidden = true;
+  $("crop-stage").classList.remove("crop-bg");
   cropState = null;
 }
-function loadCustomPhoto(file){
-  var note = $("custom-back-note");
+function loadCustomPhoto(file, kind){
+  kind = kind === "bg" ? "bg" : "back";
+  var note = $(kind === "bg" ? "custom-bg-note" : "custom-back-note");
   function fail(){
     if (note) note.textContent =
       "Nie udało się wczytać tego zdjęcia. Spróbuj innego pliku, najlepiej JPG albo PNG.";
@@ -7727,16 +8198,18 @@ function loadCustomPhoto(file){
   if (file.type && file.type.indexOf("image/") !== 0){ fail(); return; }
   function done(source, iw, ih){
     try {
-      /* Kopia robocza co najwyżej 1600 px na dłuższym boku -
-         proporcje zachowane, pamięć telefonu oszczędzona. */
-      var k = Math.min(1, 1600 / Math.max(iw, ih));
+      /* Kopia robocza: koszulka co najwyżej 1600 px na dłuższym
+         boku, tło stołu 2200 px - proporcje zachowane, pamięć
+         telefonu oszczędzona. */
+      var k = Math.min(1, (kind === "bg" ? 2200 : 1600) /
+        Math.max(iw, ih));
       var canvas = document.createElement("canvas");
       canvas.width = Math.max(1, Math.round(iw * k));
       canvas.height = Math.max(1, Math.round(ih * k));
       canvas.getContext("2d").drawImage(source, 0, 0, canvas.width, canvas.height);
       if (note) note.textContent = "";
       openCrop(canvas, canvas.width, canvas.height,
-        canvas.toDataURL("image/jpeg", 0.88));
+        canvas.toDataURL("image/jpeg", 0.88), kind);
     } catch (e) { fail(); }
   }
   function loadViaImg(){
@@ -7762,14 +8235,18 @@ function loadCustomPhoto(file){
 }
 function saveCustomBack(){
   if (!cropState) return;
+  var isBg = cropState.kind === "bg";
   var st = cropStageSize();
   var scale = cropBaseScale() * cropState.zoom;
   var sx = -cropState.x / scale, sy = -cropState.y / scale;
   var sw = st.w / scale, sh = st.h / scale;
   /* Karta na stole ma co najwyżej ~90 px szerokości, więc kopia
-     500×700 jest ostra także w galerii; przy braku miejsca
-     w pamięci przeglądarki próbujemy mniejszych kopii. */
-  var attempts = [[500, 700, 0.86], [400, 560, 0.82], [320, 448, 0.78]];
+     koszulki 500×700 jest ostra także w galerii. Tło pokrywa
+     cały ekran telefonu, więc kopia jest większa, w proporcjach
+     ekranu. Przy braku miejsca próbujemy mniejszych kopii. */
+  var attempts = isBg
+    ? [[900, 1900, 0.84], [720, 1520, 0.8], [540, 1140, 0.76]]
+    : [[500, 700, 0.86], [400, 560, 0.82], [320, 448, 0.78]];
   for (var i = 0; i < attempts.length; i++){
     try {
       var canvas = document.createElement("canvas");
@@ -7778,14 +8255,21 @@ function saveCustomBack(){
       canvas.getContext("2d").drawImage(cropState.src, sx, sy, sw, sh,
         0, 0, canvas.width, canvas.height);
       var photo = canvas.toDataURL("image/jpeg", attempts[i][2]);
-      window.localStorage.setItem(CUSTOM_BACK_KEY,
+      window.localStorage.setItem(isBg ? CUSTOM_BG_KEY : CUSTOM_BACK_KEY,
         JSON.stringify({ photo: photo }));
-      customBack = { photo: photo };
-      customDeleteArmed = false;
       closeCrop();
       $("options-overlay").hidden = true;
-      applyBack(customBackDesign(), "wlasna");
-      setStatus("Twoja koszulka założona na karty. Znajdziesz ją w galerii koszulek.");
+      if (isBg){
+        customBg = { photo: photo };
+        customBgDeleteArmed = false;
+        applyBg("wlasne");
+        setStatus("Twoje tło ustawione na stole. Znajdziesz je w galerii teł.");
+      } else {
+        customBack = { photo: photo };
+        customDeleteArmed = false;
+        applyBack(customBackDesign(), "wlasna");
+        setStatus("Twoja koszulka założona na karty. Znajdziesz ją w galerii koszulek.");
+      }
       render();
       cardSound("pick");
       return;
@@ -8041,9 +8525,15 @@ function isOldIntenseRandomBg(v){
 function applyBg(id){
   if (id === "losowe" && (!randomBgValue || isOldIntenseRandomBg(randomBgValue)))
     randomBgValue = generateRandomBg();
+  /* Własne tło żyje tylko na tym telefonie; bez zdjęcia na tym
+     urządzeniu wraca bordowe. Na serwer idzie sam wybór. */
+  if (id === "wlasne" && !customBg) id = "bordo";
   currentBgId = id;
   rootEl.setAttribute("data-bg", id);
   if (id === "losowe") rootEl.style.setProperty("--rand-bg", randomBgValue);
+  if (id === "wlasne" && customBg)
+    rootEl.style.setProperty("--custom-bg-img",
+      'url("' + customBg.photo + '")');
   try { window.localStorage.setItem(BG_STORAGE_KEY,
     JSON.stringify({ id: id, randomBg: randomBgValue })); } catch (e) { /* nic */ }
   renderBgGallery();
@@ -8064,7 +8554,7 @@ function loadSavedBg(){
        subtelne sukno, niezależnie od tego, czy jest wybrane. */
     if (isOldIntenseRandomBg(randomBgValue))
       randomBgValue = generateRandomBg();
-    if (saved && ["bordo","drewno","obrus","sukno","zielen","losowe"].indexOf(saved.id) >= 0){ applyBg(saved.id); return; }
+    if (saved && ["bordo","drewno","obrus","sukno","zielen","losowe","wlasne"].indexOf(saved.id) >= 0){ applyBg(saved.id); return; }
   } catch (e) { /* brak localStorage */ }
   applyBg("bordo");
 }
@@ -8085,6 +8575,33 @@ function renderBgGallery(){
     '<span class="bg-preview" data-bg="losowe"' +
     (randomBgValue ? ' style="background:' + escAttr(randomBgValue) + '"' : '') + '></span>' +
     '<span class="back-name">Losowe</span></button>';
+  /* Własne tło ze zdjęcia jak własna koszulka: kafelek „Twoje
+     tło” do ponownego wyboru, usuwanie po drugim dotknięciu
+     i puste tło z plusem do dodania albo zmiany zdjęcia. */
+  if (customBg){
+    html += '<div class="back-tile custom-tile' +
+      (currentBgId === "wlasne" ? " selected" : "") + '">' +
+      '<button type="button" class="back-tile-main" data-bg-tile="wlasne"' +
+      ' aria-pressed="' + (currentBgId === "wlasne") + '"' +
+      ' aria-label="Tło stołu: Twoje tło - własne zdjęcie z telefonu">' +
+      '<span class="bg-preview" data-bg="wlasne"><img src="' +
+      escAttr(customBg.photo) + '" alt="" draggable="false"></span>' +
+      '<span class="back-name">Twoje tło</span></button>' +
+      '<button type="button" class="back-delete' +
+      (customBgDeleteArmed ? " armed" : "") + '" data-delete-custom-bg' +
+      ' aria-label="' + (customBgDeleteArmed
+        ? "Potwierdź usunięcie swojego tła"
+        : "Usuń swoje tło") + '">' +
+      (customBgDeleteArmed ? "Usuń?" : "×") + '</button></div>';
+  }
+  html += '<button type="button" class="back-tile add-tile" ' +
+    'data-add-custom-bg aria-label="' + (customBg
+      ? "Zmień zdjęcie tła - wybierz nowe zdjęcie z telefonu"
+      : "Dodaj zdjęcie tła - wybierz zdjęcie z telefonu") + '">' +
+    '<span class="bg-preview add-bg-preview" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>' +
+    '<span class="back-name">' + (customBg ? "Zmień zdjęcie" : "Dodaj zdjęcie") +
+    '</span></button>';
   grid.innerHTML = html;
 }
 var gameToken = 0;          // unieważnia asynchroniczną turę komputera
@@ -8218,6 +8735,33 @@ function softThump(ctx, t, freq, peak, dur){
   o.connect(g); g.connect(masterGain || ctx.destination);
   o.start(t); o.stop(t + dur + 0.05);
 }
+/* Głośny, jednorazowy gong, gdy gracz dołączy do pokoju:
+   ma być słyszalny z kuchni, gdy telefon leży na stole.
+   Działa niezależnie od wyłączenia dźwięków gry. */
+function playJoinGong(){
+  var ctx = ensureAudio(true);
+  if (!ctx) return;
+  try {
+    var t = ctx.currentTime + 0.02;
+    var master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, t);
+    master.gain.exponentialRampToValueAtTime(0.9, t + 0.015);
+    master.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+    master.connect(ctx.destination);
+    [[196, 0.55], [294, 0.34], [392, 0.26], [587, 0.16],
+     [784, 0.1], [1175, 0.05]].forEach(function(part){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(part[0], t);
+      g.gain.setValueAtTime(part[1], t);
+      g.gain.exponentialRampToValueAtTime(0.0001,
+        t + 2.2 + part[1] * 1.6);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 3.3);
+    });
+    noiseBurst(ctx, t, 0.12, "bandpass", 900, 2400, 0.7, 0.12);
+  } catch (e) { /* cisza nie blokuje gry */ }
+}
 function cardSound(kind, delay, vol, force){
   if (tutorialRunning && kind !== "click" && !force) return;
   var ctx = ensureAudio(force);
@@ -8316,7 +8860,7 @@ function paintToast(){
     if (backdrop) backdrop.hidden = true;
   }
 }
-function setStatus(msg, sub, keyTransition, sticky, html, kind){
+function setStatus(msg, sub, keyTransition, sticky, html, kind, durationMs){
   var devMsg = devMode || /^(Tryb dewelopera|Plansza testowa)/.test(msg);
   // Tylko jawnie oznaczony kluczowy moment przejścia może pokazać
   // plakietkę. Treść komunikatu nigdy sama jej nie wywołuje, więc
@@ -8335,7 +8879,7 @@ function setStatus(msg, sub, keyTransition, sticky, html, kind){
        az gracz przeczyta tekst. */
     toastUntil = Infinity;
   } else if (show){
-    var ms = 5000;
+    var ms = durationMs || 5000;
     toastUntil = Date.now() + ms;
     toastTimer = setTimeout(hideToast, ms);
   } else {
@@ -8471,8 +9015,15 @@ function columnStep(n){
   // nie przesuwa się w trakcie gry.
   return Math.min(0.46, 1.4 / (n - 1));
 }
-function columnHTML(cards, emptyLabel, mirror, spread){
-  if (!cards.length) return '<div class="card empty col">' + emptyLabel + '</div>';
+function columnHTML(cards, emptyLabel, mirror, spread, frozen){
+  if (!cards.length){
+    if (frozen)
+      return '<div class="card empty col frozen-empty' +
+        (mirror ? " frozen-mirror" : "") + '">' +
+        '<span class="frozen-ice" aria-hidden="true"></span>' +
+        '<span class="frozen-snow" aria-hidden="true">❄</span></div>';
+    return '<div class="card empty col">' + emptyLabel + '</div>';
+  }
   var n = cards.length;
   var step = columnStep(n);
   // Krok kaskady ograniczony też miejscem w tacce na niskich ekranach,
@@ -8537,10 +9088,12 @@ function columnHTML(cards, emptyLabel, mirror, spread){
     '" style="--n:' + n + ';--step:' +
     (spreadStepCss || stepCss) +
     ';height:calc(var(--colw)*1.4 + ' + (n - 1) + '*(' + stepCss + '))' +
+    ';--cascade-extra:calc(' + (n - 1) + '*(' + stepCss + '))' +
     (spreadStepCss
       ? ';--spread-top:' + (mirror ? spreadExtraCss : spreadShiftCss) +
         ';--spread-bottom:' + (mirror ? spreadShiftCss : spreadExtraCss)
-      : "") + '">';
+      : "") + '">' +
+    (frozen ? '<span class="frozen-ice" aria-hidden="true"></span>' : "");
   for (var i = 0; i < n; i++){
     var isTop = i === n - 1;
     /* Pasek z rangą karty pod spodem widać z tej samej strony co
@@ -8549,6 +9102,7 @@ function columnHTML(cards, emptyLabel, mirror, spread){
        właścicielowi - klasa widocznego rogu się nie zmienia. */
     var buriedCls = mirror ? "buried-up" : "buried-down";
     var cls = "col" + (isTop ? "" : " buried " + buriedCls) +
+      (isTop && frozen ? " frozen-top" : "") +
       (isTop && fxCardId === cards[i].id ? " just-played" : "");
     var topCss;
     if (spreadStepCss && mirror){
@@ -8628,6 +9182,8 @@ function frozenHit(selector){
     el.classList.remove("shake", "frozen-hit");
   }, 560);
 }
+var lastOppStockCount = null;
+var oppStockBadgePopSeq = 0;
 function renderBoard(){
   /* Samouczek nowej mechaniki zajmuje planszę przykładowym układem;
      prawdziwa partia pod spodem toczy się dalej (np. tura komputera),
@@ -8673,6 +9229,30 @@ function renderBoard(){
 
   paintToast();
 
+  if (idleStart){
+    /* Stół startowy: porozrzucane karty bez rozdawania i napis
+       wyboru typu gry. Karty są tylko ozdobą stołu. */
+    $("btn-end-turn").hidden = true;
+    var scatter = "";
+    var idleCards = [];
+    G.players[0].hand.concat(G.players[1].hand,
+      G.players[0].discards[0], G.players[1].discards[0],
+      G.draw.slice(0, 8)).forEach(function(c){ idleCards.push(c); });
+    idleCards.slice(0, 18).forEach(function(card, i){
+      var x = 4 + ((i * 37) % 82);
+      var y = 3 + ((i * 53) % 74);
+      var rot = ((i * 47) % 70) - 35;
+      scatter += '<span class="idle-card" style="left:' + x +
+        '%;top:' + y + '%;transform:rotate(' + rot + 'deg)" ' +
+        'aria-hidden="true">' +
+        (i % 3 === 2 ? backHTML("col") : cardFaceHTML(card, "col")) +
+        '</span>';
+    });
+    $("board").innerHTML = '<div class="idle-scatter">' + scatter +
+      '<div class="idle-choose">Wybierz typ gry</div></div>';
+    return;
+  }
+
   var myTurn = devMode ? G.phase !== "over"
     : G.phase === "player" && !resumeCovered;
   var myEmpty = emptyColumns(G, view);
@@ -8681,6 +9261,10 @@ function renderBoard(){
   // i dobieranie pięciu kart po dotknięciu talii na środku. Przycisk
   // końca tury pokazuje się tylko, gdy w talii nie ma już kart.
   var awaitingDraw = myTurn && canDrawMidTurn(G, view);
+  ensureModeState(G);
+  var noDiscardArmed = myTurn && G.fx.noDiscardArmed === view;
+  var noDiscardReady = noDiscardArmed &&
+    pendingColumn(G, view) === null && !endingPlaced(G, view);
   $("btn-end-turn").hidden = devMode ||
     !(myTurn && me.hand.length === 0 && !awaitingDraw);
   if (cleanTable) positionCleanButton();
@@ -8760,14 +9344,16 @@ function renderBoard(){
     var cpuColTop = topOf(cpu.discards[i]);
     var cpuSpread = isColumnSpread(opp, i) && cpu.discards[i].length > 1;
     html += pileHTML({
-      inner: columnHTML(cpu.discards[i], "", true, cpuSpread),
+      inner: columnHTML(cpu.discards[i], "", true, cpuSpread,
+        blockedOppCols.indexOf(i) >= 0),
       // W trybie dewelopera kolumna przeciwnika jest też celem
       // i źródłem karty, więc klika się ją zawsze, nie tylko do
       // rozsuwania.
       action: devMode && G.phase !== "over" ? "opp-discard"
         : (wildPick && wildPick.type === "block") ? "opp-discard"
         : cpu.discards[i].length > 1 ? "opp-discard" : null, idx: i,
-      cls: (wildPick && wildPick.type === "block" ? "wild-pick-target " : "") +
+      cls: (wildPick && wildPick.type === "block"
+          ? (cpuColEmpty ? "wild-pick-dim " : "wild-pick-target ") : "") +
         (blockedOppCols.indexOf(i) >= 0 ? "frozen-col " : "") +
         (!devMode && cpuColEmpty ? "must-fill " : "") +
         (cpuHighlight === "cpu-discard-" + i ? "cpu-hl " : "") +
@@ -8808,11 +9394,13 @@ function renderBoard(){
     // Talia jest dotykalna zawsze (nie tylko w Twojej turze) -
     // poza turą dotknięcie niczego w grze nie zmienia.
     action: "deck", idx: 0,
-    cls: "deck-pile" + (awaitingDraw ||
+    cls: "deck-pile" + (awaitingDraw || noDiscardReady ||
       (devMode && G.phase !== "over" &&
         (!me.hand.length || !cpu.hand.length) &&
         (G.draw.length || G.recycle.length)) ? " target" : ""),
-    label: (awaitingDraw ? "Talia - dotknij, żeby dobrać pięć kart. "
+    label: (noDiscardReady
+        ? "Talia kart do pobierania - przeciągnij tu dowolną kartę z wachlarza, aby zakończyć turę bez zakładania karty na kolumnę. "
+        : awaitingDraw ? "Talia - dotknij, żeby dobrać pięć kart. "
       : devMode && (!me.hand.length || !cpu.hand.length)
         ? "Talia - tryb dewelopera: dotknij, żeby dobrać pięć kart pustej ręce. "
         : "Talia kart do dobierania. ") +
@@ -8823,7 +9411,14 @@ function renderBoard(){
         '" aria-hidden="true">' + swapLeft + '</span>'
       : "") +
     '<span class="deck-count" aria-hidden="true" title="Kart do pobrania: ' +
-    G.draw.length + '">' + G.draw.length + '</span></div>';
+    G.draw.length + '">' + G.draw.length + '</span>' +
+    (extraTurnsOf(G, opp) > 0
+      ? '<span class="extra-turn-count opp" title="Dodatkowe tury przeciwnika: +' +
+        extraTurnsOf(G, opp) + '">+' + extraTurnsOf(G, opp) + '</span>' : "") +
+    (extraTurnsOf(G, view) > 0
+      ? '<span class="extra-turn-count mine" title="Dodatkowe tury: +' +
+        extraTurnsOf(G, view) + '">+' + extraTurnsOf(G, view) + '</span>' : "") +
+    '</div>';
   html += '<div class="center-cols">';
   var frozenCenter = centerFrozenFor(view);
   for (i = 0; i < 4; i++){
@@ -8906,7 +9501,8 @@ function renderBoard(){
     var mySpread = isColumnSpread(view, i) && me.discards[i].length > 1;
     if (mySpread) cls += "spread ";
     html += pileHTML({
-      inner: columnHTML(me.discards[i], "", false, mySpread),
+      inner: columnHTML(me.discards[i], "", false, mySpread,
+        blockedMyCols.indexOf(i) >= 0),
       // Kolumna z kartami pod spodem jest klikalna także poza turą
       // gracza (tura komputera, przekazanie telefonu, zerkanie na
       // stół po partii) - wyłącznie do rozsunięcia i podejrzenia,
@@ -8988,6 +9584,39 @@ function renderBoard(){
   html += '</div></section>';
 
   $("board").innerHTML = html;
+  /* Dołożenie karty do zejścia przeciwnikowi (dzika karta albo
+     sabotaż): ikonka z ilością jego kart powiększa się na
+     chwilę z nową liczbą i wraca do poprzedniego wyglądu. */
+  var oppStockNow = cpu.stock.length;
+  if (lastOppStockCount !== null && oppStockNow > lastOppStockCount &&
+      G.phase !== "over"){
+    oppStockBadgePopSeq++;
+    var popSeq = oppStockBadgePopSeq;
+    var badgeEl = document.querySelector(".stock-opp-stack .badge");
+    if (badgeEl && !fxReducedMotion()){
+      badgeEl.classList.remove("badge-pop");
+      void badgeEl.offsetWidth;
+      if (popSeq === oppStockBadgePopSeq)
+        badgeEl.classList.add("badge-pop");
+    }
+  }
+  lastOppStockCount = G.phase === "over" ? null : oppStockNow;
+  /* Stała podpowiedź uzbrojonego „Nie musisz zakładać”: ta sama
+     plakietka co przy wyborze celu dzikiej karty, tylko bez
+     przycisku Anuluj - efekt czeka do końca tury. */
+  if (!wildPick){
+    var ndHint = $("wild-pick-hint");
+    if (noDiscardArmed){
+      $("wild-pick-hint-text").textContent =
+        pendingColumn(G, view) !== null
+          ? "Bez karty kończącej: najpierw uzupełnienie pustej kolumny, a na koniec tury dowolna karta z wachlarza wraca na talię na środku stołu."
+          : "Bez karty kończącej: na koniec tury dowolna karta z wachlarza wraca na talię kart do pobierania na środku stołu. To kończy turę.";
+      $("btn-wild-pick-cancel").hidden = true;
+      ndHint.hidden = false;
+    } else {
+      ndHint.hidden = true;
+    }
+  }
 }
 
 function pileHTML(o){
@@ -9018,7 +9647,7 @@ function pileHTML(o){
    systemową tabliczkę bez animacji, ze statusami obu graczy. */
 var shownFxSeq = 0;
 var wildHighlightType = null;
-var wildPick = null; // wybor celu na stole: { type: "block" | "joker" | "no-discard" }
+var wildPick = null; // wybor celu na stole: { type: "block" | "joker" }
 var wildPresentation = null; // { kind: drawn|instant|opp|gift-covered|gift, type, player }
 var wildPresentResolve = null;
 var wildPresentQueue = [];
@@ -9168,23 +9797,19 @@ function wildCardHTML(info, mode){
   }
   var extra = "";
   if ((mode === "drawn" || mode === "stored") && !myTurn){
-    extra = '<div class="wild-phys-note">Użyjesz jej w swojej turze.</div>';
+    extra = '<div class="wild-phys-note">Działa w turze właściciela.</div>';
   } else if (mode === "instant"){
     extra = '<div class="wild-phys-note">Działa od razu.</div>';
-  } else if (mode === "drawn" && info.id === "block"){
-    extra = '<div class="wild-phys-note">Po dotknięciu „Wykorzystaj teraz” ' +
-      'wybierzesz kolumnę przeciwnika palcem na stole.</div>';
-  } else if (mode === "drawn" && info.id === "joker"){
-    extra = '<div class="wild-phys-note">Po dotknięciu „Wykorzystaj teraz” ' +
-      'wybierzesz kartę palcem w swoim wachlarzu na stole.</div>';
-  } else if (mode === "drawn" && info.id === "no-discard"){
-    extra = '<div class="wild-phys-note">Po dotknięciu „Wykorzystaj teraz” ' +
-      'wybierzesz kartę z wachlarza, która wróci do talii.</div>';
+  } else if ((mode === "drawn" || mode === "stored") &&
+      info.id === "block"){
+    extra = '<div class="wild-phys-note">Cel wybiera się palcem ' +
+      'na stole: kolumna przeciwnika z kartami.</div>';
+  } else if ((mode === "drawn" || mode === "stored") &&
+      info.id === "joker"){
+    extra = '<div class="wild-phys-note">Cel wybiera się palcem ' +
+      'na stole: karta w wachlarzu.</div>';
   }
   var desc = info.desc;
-  if (mode === "stored" || mode === "opp" || mode === "gift")
-    desc = desc.replace(/\s*Wykorzystaj teraz albo zachowaj na później\.$/, "")
-      .replace(/, teraz albo zachowaj na później\.$/, ".");
   return '<div class="wild-phys" data-wild-card="' + info.id + '">' +
     '<span class="wild-phys-icon" aria-hidden="true">' +
       wildIconSVG(info.id) + '</span>' +
@@ -9197,11 +9822,12 @@ function wildPresentHeadText(){
   if (!wildPresentation) return "";
   if (wildPresentation.kind === "drawn" ||
       wildPresentation.kind === "instant")
-    return "Otrzymujesz dziką kartę";
+    return "Dzika karta";
   if (wildPresentation.kind === "opp")
-    return whoName(wildPresentation.player) + " używa dzikiej karty";
+    return playerDisplayName(wildPresentation.player) +
+      " - dzika karta";
   if (wildPresentation.kind === "gift")
-    return "Otrzymałeś w prezencie dziką kartę";
+    return "Dzika karta w prezencie";
   return "";
 }
 function wildEmptyHTML(){
@@ -9220,12 +9846,13 @@ function wildEmptyHTML(){
       '" style="' + badgeStyle + '">' + count + '</span></div>';
   }
   return '<div class="sheet wild-empty-sheet" role="document">' +
+    '<button type="button" class="sheet-close-top" ' +
+    'data-wild-close="1" aria-label="Zamknij">×</button>' +
     '<h2>Dzikie karty</h2>' +
-    '<p>Nie masz jeszcze zebranych dzikich kart - zasobnik jest pusty. ' +
+    '<p>Zasobnik dzikich kart jest pusty. ' +
     'Dzika karta pojawia się co 4-6 tur, na zmianę dla ' +
-    'każdego gracza, jak sabotaż, a losowość resetuje się ' +
-    'co rozgrywkę.</p>' +
-    row(seat, playerDisplayName(seat) + " (Ty)") +
+    'każdego gracza, a losowość resetuje się co rozgrywkę.</p>' +
+    row(seat, playerDisplayName(seat)) +
     row(1 - seat, playerDisplayName(1 - seat)) +
     '<div class="row-btns"><button type="button" class="ctl primary" ' +
     'data-wild-close="1">Zamknij</button></div></div>';
@@ -9252,10 +9879,10 @@ function renderWildOverlay(){
     if (wildPresentation.kind === "gift-covered"){
       stage.innerHTML = '<div class="wild-slot"><div class="wild-phys ' +
         'wild-covered" data-wild-covered="1" role="button" tabindex="0" ' +
-        'aria-label="Zasłonięta dzika karta w prezencie - dotknij, aby odkryć">' +
-        '<div class="wild-covered-text">Otrzymałeś w prezencie ' +
-        'dziką kartę</div><div class="wild-covered-hint">' +
-        'Dotknij, aby odkryć</div></div></div>';
+        'aria-label="Zasłonięta dzika karta w prezencie - dotknięcie odkrywa kartę">' +
+        '<div class="wild-covered-text">Dzika karta ' +
+        'w prezencie</div><div class="wild-covered-hint">' +
+        'Dotknięcie odkrywa kartę</div></div></div>';
     } else {
       stage.innerHTML = hi
         ? '<div class="wild-slot">' +
@@ -9453,10 +10080,9 @@ function beginWildPick(type){
   selected = null;
   var hint = $("wild-pick-hint");
   $("wild-pick-hint-text").textContent = type === "block"
-    ? "Dotknij kolumny przeciwnika, którą chcesz zamrozić."
-    : type === "no-discard"
-    ? "Dotknij karty w wachlarzu, którą oddasz do talii."
-    : "Dotknij karty w wachlarzu, którą zamienisz na jokera.";
+    ? "Kolumna przeciwnika z kartami - dotknięcie zamraża ją na następną turę."
+    : "Karta w wachlarzu - dotknięcie zamienia ją na jokera.";
+  $("btn-wild-pick-cancel").hidden = false;
   hint.hidden = false;
   render();
 }
@@ -9495,7 +10121,7 @@ function useWildCardAnimated(type, target, cardEl){
 }
 function wildSnapshotsFor(seat){
   return {
-    undo: lastTurnSnapshotPlayer === 1 - seat ? lastTurnSnapshot : null,
+    undo: undoTurnSnapshotPlayer === 1 - seat ? undoTurnSnapshot : null,
     undoOwn: ownMoveSnapshotFor(G, seat)
   };
 }
@@ -9525,17 +10151,15 @@ function useWildCard(type, target){
   } else if (res.restoredState){
     G = res.restoredState;
     G._rng = Math.random;
-    lastTurnSnapshot = null;
-    lastTurnSnapshotPlayer = null;
+    clearUndoSnapshots();
     var beforeUndo = handIdSet(seat);
     startTurn(G, seat);
     markNewlyDrawn(cardsDrawnSince(seat, beforeUndo));
     G.phase = "player";
   }
   cardSound("win", 0, 0.7);
-  setStatus("Dzika karta: " + wildCardInfo(type).name + ".", res.msg, true);
+  setStatus("Dzika karta: " + wildCardInfo(type).name + ".", res.msg);
   if (res.won){ render(); endGame(); return; }
-  if (res.endTurn){ render(); localEndTurn(seat); return; }
   render();
 }
 function giftWildCard(type, cardEl){
@@ -9555,7 +10179,7 @@ function giftWildCard(type, cardEl){
     }
     closeWildOverlay(false);
     cardSound("win", 0, 0.6);
-    setStatus("Dzika karta podarowana przeciwnikowi.", res.msg, true);
+    setStatus("Dzika karta podarowana przeciwnikowi.", res.msg);
     render();
   };
   if (!cardEl || fxReducedMotion()){ apply(); return; }
@@ -9588,7 +10212,7 @@ function recordWildCollected(seat, type){
     profileIdx = seat;
   } else if (seat === 1){
     progress = cpuProgress(difficulty);
-    profileIdx = "cpu-" + difficulty;
+    profileIdx = "cpu-" + cpuProfileKey(difficulty);
   } else {
     progress = progressProfile.players[0];
     profileIdx = 0;
@@ -9616,11 +10240,8 @@ function sabotagePlaqueHTML(ev){
   var info = sabotageInfo(ev.type);
   var seat = myWildSeat();
   var who = info.all ? "Karta dla wszystkich graczy"
-    : ev.player === seat ? "Karta dla Ciebie"
-    : "Karta dla przeciwnika";
-  var desc = info.all ? info.desc
-    : ev.player === seat ? info.desc
-    : (info.descOpp || info.desc);
+    : "Karta: " + playerDisplayName(ev.player);
+  var desc = info.desc;
   if (ev.col != null)
     desc += " Zamrożona kolumna " + (ev.col + 1) + ".";
   return '<div class="sab-kicker">Losowy sabotaż</div>' +
@@ -9635,17 +10256,56 @@ function presentSabotagePlaque(ev){
     true, true, sabotagePlaqueHTML(ev), "sabotage");
   cardSound("invalid", 0, 0.8);
 }
-/* Dotknięcie plakietki sabotażu: dopiero teraz następuje efekt. */
+/* Podmiana karty z wachlarza: wybrana karta najpierw drży
+   w wachlarzu ofiary, dopiero potem następuje podmiana. */
+var sabotageAnimating = false;
+function shakeSabotageCard(pending){
+  if (!pending || pending.type !== "hand-swap" ||
+      !Number.isInteger(pending.handIdx)) return 0;
+  var victim = pending.player;
+  var els = victim === viewIdx()
+    ? document.querySelectorAll('.hand-row .pile[data-action="hand"]')
+    : document.querySelectorAll(".cpu-hand .cpu-hand-card");
+  var el = els[pending.handIdx] || els[0];
+  if (!el || fxReducedMotion()) return fxReducedMotion() ? 80 : 0;
+  el.classList.add("sabotage-shake");
+  setTimeout(function(){ el.classList.remove("sabotage-shake"); }, 760);
+  return 720;
+}
+/* Dotknięcie plakietki sabotażu: dopiero teraz następuje efekt.
+   Przy podmianie karty karta najpierw drży w wachlarzu. */
 function dismissSabotagePlaque(){
+  if (sabotageAnimating) return;
   if (isOnline() && online.role === "guest" && online.busy) return;
-  hideToast();
-  if (!G || !G.fx || !G.fx.sabotagePending) return;
-  if (isOnline()){
-    onlineLocalMove({ type: "sabotageAck" }, true);
-    return;
+  if (!G || !G.fx || !G.fx.sabotagePending){ hideToast(); return; }
+  var pending = G.fx.sabotagePending;
+  if (pending.type === "hand-swap" &&
+      !Number.isInteger(pending.handIdx)){
+    var hand = G.players[pending.player].hand;
+    if (hand.length)
+      pending.handIdx = Math.floor(Math.random() * hand.length);
   }
-  resolveSabotage(G);
-  render();
+  hideToast();
+  var finish = function(){
+    sabotageAnimating = false;
+    var backdrop = $("toast-backdrop");
+    if (backdrop) backdrop.hidden = true;
+    if (!G || !G.fx || !G.fx.sabotagePending) return;
+    if (isOnline()){
+      onlineLocalMove({ type: "sabotageAck",
+        handIdx: pending.handIdx }, true);
+      return;
+    }
+    resolveSabotage(G);
+    render();
+  };
+  var waitMs = shakeSabotageCard(pending);
+  if (waitMs > 0){
+    sabotageAnimating = true;
+    var backdrop = $("toast-backdrop");
+    if (backdrop) backdrop.hidden = false;
+    setTimeout(finish, waitMs);
+  } else finish();
 }
 /* Podmiana karty przeciwnika: przez chwilę widać kartę, którą
    traci, a potem w jej miejsce wchodzi nowa koszulką do góry. */
@@ -9683,7 +10343,7 @@ function showSwapReveal(ev){
 }
 function checkFxEvent(){
   updateWildButton();
-  if (!G || devMode || testMode) return;
+  if (!G || idleStart || devMode || testMode) return;
   ensureModeState(G);
   var ev = G.lastFxEvent;
   /* Wylosowany sabotaż bez dotkniętej plakietki (np. po
@@ -9713,12 +10373,13 @@ function checkFxEvent(){
       cardSound("win", 0, 0.8);
       openWildOverlay(ev.type);
     } else if (!mine){
-      /* Plakietka wylosowania dzikiej karty przez przeciwnika:
-         większa, jak plakietka sabotażu, i znika dopiero po
-         kliknięciu - sama nigdy. Komputer czeka z ruchem,
-         aż ją zamkniesz (pętla toastSticky w cpuTurn). */
-      setStatus(who + " wylosował dziką kartę.",
-        "Co to za karta - okaże się, gdy jej użyje.", true, true);
+      /* Plakietka wylosowania dzikiej karty przez przeciwnika
+         znika sama po trzech sekundach. Komputer czeka z ruchem
+         tylko do jej zniknięcia. */
+      setStatus(playerDisplayName(ev.player) +
+          " - wylosowana dzika karta.",
+        "Treść karty pokazuje się przy jej użyciu.",
+        true, false, "", "wild-drawn", 3000);
     }
   } else if (ev.kind === "wild-used"){
     /* Karta przeciwnika pojawia się jako prawdziwa dzika karta
@@ -9749,9 +10410,9 @@ function checkFxEvent(){
   } else if (ev.kind === "swap-hands"){
     setStatus("Zamiana rąk - wachlarze zamieniły się miejscami.",
       "Grasz kartami, które przed chwilą miał przeciwnik.", true);
-  } else if (ev.kind === "extra-turn" && !mine){
-    setStatus(who + ": dodatkowy ruch - gra jeszcze raz.", "", true);
   }
+  /* Dodatkowy ruch przeciwnika nie pokazuje osobnej plakietki -
+     sama dzika karta z napisem nad nią już wszystko powiedziała. */
 }
 /* „Poznaj zasady” wraca tam, skąd zostało otwarte: z paletki
    trybów gry wraca do paletki trybów (Zamknij, Rozumiem
@@ -9769,14 +10430,13 @@ function openModeRules(modeId, returnTo){
         esc(w.desc) + '</li>';
     });
     html += '</ul><p>Dzika karta pojawia się co 4-6 tur, na ' +
-      'zmianę dla każdego gracza, jak sabotaż, a losowość ' +
-      'resetuje się co rozgrywkę: na starcie każdej partii ' +
-      'szansa jest taka sama. Zachowaną kartę możesz podarować ' +
-      'przeciwnikowi - zobaczy zasłoniętą kartę i dopiero po ' +
-      'dotknięciu pozna jej treść. Gdy przeciwnik użyje dzikiej ' +
-      'karty, zobaczysz ją na środku stołu z jego nickiem. ' +
-      'Zebranie wszystkich rodzajów dzikich kart daje znaczek ' +
-      'Kolekcjonera kart.</p>';
+      'zmianę dla każdego gracza, a losowość resetuje się ' +
+      'co rozgrywkę. Zachowana karta może zostać podarowana ' +
+      'przeciwnikowi - najpierw pokazuje się zasłonięta, ' +
+      'a dotknięcie odkrywa jej treść. Użyta dzika karta ' +
+      'przeciwnika pokazuje się na środku stołu i działa ' +
+      'dopiero po dotknięciu. Zebranie wszystkich rodzajów ' +
+      'dzikich kart daje znaczek Kolekcjonera kart.</p>';
   }
   if (modeId === "sabotaz"){
     html += '<h3>Utrudnienia i ich częstotliwość</h3><ul>';
@@ -9785,9 +10445,7 @@ function openModeRules(modeId, returnTo){
         '%) - ' + esc(sab.desc) + '</li>';
     });
     html += '</ul><p>Sabotaż co 4-6 tur, na zmianę dla każdego ' +
-      'gracza, sprawiedliwie, w równych proporcjach i z równą ' +
-      'losowością. Plakietka od razu pokazuje, kogo dotyczy ' +
-      'karta, a efekt następuje dopiero po jej dotknięciu. ' +
+      'gracza. Efekt następuje dopiero po dotknięciu plakietki. ' +
       'Zamrożona kolumna jest nieużywalna przez całą turę i nie ' +
       'resetuje się po dobraniu nowych kart, a zamrożony środek ' +
       'stołu dotyczy wszystkich graczy przez dwie tury.</p>';
@@ -9842,7 +10500,7 @@ function swappedDealState(deal){
     recycle: [],
     turn: 0,
     turnInfo: { player: 0, batchSize: 5, handPlayedToCenter: 0, usedColumn: false,
-                endingPlaced: false, endingCardId: null, endingPile: null,
+                endingPlaced: false, endingCount: 0, endingCardId: null, endingPile: null,
                 endingSerial: null },
     turnSerial: 1,
     phase: "player",
@@ -9853,7 +10511,7 @@ function swappedDealState(deal){
     noCenterPlays: 0,
     mode: (typeof G !== "undefined" && G && validGameMode(G.mode))
       ? G.mode : "normal",
-    fx: { extraTurn: null, doubleEnding: null, pending: [], active: null, sabotagePending: null },
+    fx: { extraTurn: null, extraTurns: [0, 0], doubleEnding: null, pending: [], active: null, sabotagePending: null, noDiscardArmed: null },
     wild: { turnsUntil: 4 + Math.floor(Math.random() * 3),
             nextRecipient: Math.floor(Math.random() * 2), hands: [[], []] },
     sabotage: { turnsUntil: 4 + Math.floor(Math.random() * 3),
@@ -9866,8 +10524,36 @@ function swappedDealState(deal){
   state._rng = mulberry32(deal.seed == null ? (Math.random() * 1e9) : deal.seed);
   return state;
 }
+/* Start bez zapisanej partii: karty leżą porozrzucane na stole,
+   nic nie jest rozdane. Dopiero wybór typu gry w panelu trybów
+   (pulsujący przycisk słupków) rozdaje karty w wybranym trybie. */
+function showIdleStart(){
+  idleStart = true;
+  gameToken++;
+  selected = null;
+  cpuStage = null;
+  resumeCovered = false;
+  surrenderedBy = null;
+  clearSweep();
+  $("end-overlay").hidden = true;
+  $("btn-back-to-result").hidden = true;
+  G = newGame(Math.floor(Math.random() * 1e9), selectedGameMode);
+  G.phase = "over";
+  shownFxSeq = 0;
+  clearUndoSnapshots();
+  ownMoveSnapshots = [null, null];
+  var btn = $("btn-difficulty");
+  if (btn) btn.classList.add("idle-pulse");
+  setStatus("Wybierz typ gry.", "", false);
+  updateModeMenu();
+  render();
+}
 function startGame(swapDeal){
   if (isOnline()) return; // partię online rozdaje gospodarz pokoju
+  idleStart = false;
+  lastOppStockCount = null;
+  var idleBtn = $("btn-difficulty");
+  if (idleBtn) idleBtn.classList.remove("idle-pulse");
   wildPick = null;
   $("wild-pick-hint").hidden = true;
   applyOwnProfileColor(profileColorId);
@@ -9896,8 +10582,7 @@ function startGame(swapDeal){
   clearSpreadColumns();
   usedJokerByPlayer = [false, false];
   invalidAttemptStreak = 0;
-  lastTurnSnapshot = null;
-  lastTurnSnapshotPlayer = null;
+  clearUndoSnapshots();
   shownFxSeq = 0;
   ownMoveSnapshots = [null, null];
   pendingGiftPresentation = null;
@@ -9960,10 +10645,14 @@ function describePlay(who, ev, pileIdx){
 /* Koniec tury lokalnie, z dziką kartą dodatkowego ruchu:
    ten sam gracz dobiera rękę do pięciu i gra jeszcze raz. */
 function localEndTurn(idx){
+  ensureFourColumns(G, idx);
+  ensureModeState(G);
+  G.fx.noDiscardArmed = null;
   clearNewlyDrawn();
   /* Karta kończąca zamyka turę - cofnięcie własnego ruchu
      nie może jej cofnąć. */
   ownMoveSnapshots[idx] = null;
+  if (G.fx.doubleEnding === idx) G.fx.doubleEnding = null;
   if (consumeExtraTurn(G, idx)){
     if (isPvP()){ beginHandover(idx, true); return; }
     if (idx === 1){ beginCpuTurn(); return; }
@@ -10090,11 +10779,12 @@ function playerColumnRefill(pileIdx){
   selected = null;
   cardSound("soft");
   var pending = pendingColumn(G, idx);
-  if (endingPlaced(G, idx) && pending === null){
+  if (endingPlaced(G, idx) && endingsComplete(G, idx) &&
+      pending === null){
     localEndTurn(idx);
     return;
   }
-  if (endingPlaced(G, idx) && r.handEmpty){
+  if (endingPlaced(G, idx) && endingsComplete(G, idx) && r.handEmpty){
     // Ręka pusta, karta kończąca leży - resztę pustych kolumn
     // uzupełnia talia i tura się kończy.
     var rest = emptyColumns(G, idx);
@@ -10104,8 +10794,7 @@ function playerColumnRefill(pileIdx){
       setFx(fill.card.id);
     }
     if (pendingColumn(G, idx) === null){
-      clearNewlyDrawn();
-      if (isPvP()) beginHandover(1 - idx); else beginCpuTurn();
+      localEndTurn(idx);
       return;
     }
     pending = pendingColumn(G, idx);
@@ -10156,9 +10845,7 @@ function playerDiscard(pileIdx){
   // gdy karta kończąca leży ORAZ wszystkie cztery kolumny są pełne.
   if (!G.players[idx].discards[pileIdx].length){ playerColumnRefill(pileIdx); return; }
   ensureModeState(G);
-  var doubleEndingLocal = endingPlaced(G, idx) &&
-    G.fx.doubleEnding === idx;
-  if (endingPlaced(G, idx) && !doubleEndingLocal){
+  if (endingPlaced(G, idx) && endingsComplete(G, idx)){
     cardSound("invalid");
     setStatus("Karta kończąca już leży - uzupełnij jeszcze: " + emptyColsLabel(idx) + ".",
               "Drugiej karty kończącej nie trzeba. Uzupełnij pustą kolumnę kartą z ręki, a tura skończy się sama.");
@@ -10175,7 +10862,6 @@ function playerDiscard(pileIdx){
       frozenHit('[data-action="discard"][data-idx="' + pileIdx + '"]');
     return;
   }
-  if (doubleEndingLocal) G.fx.doubleEnding = null;
   if (!isPvP()) observePlayerDiscard(G, selected.sourceIdx, pileIdx);
   var card = executeDiscard(G, idx, selected.sourceIdx, pileIdx);
   markEndingPlaced(G, idx, card, pileIdx);
@@ -10192,13 +10878,44 @@ function playerDiscard(pileIdx){
     }
     pending = pendingColumn(G, idx);
   }
-  if (pending === null){
+  if (pending === null &&
+      (endingsComplete(G, idx) || G.players[idx].hand.length === 0)){
+    if (endingsComplete(G, idx)) G.fx.doubleEnding = null;
     localEndTurn(idx);
     return;
   }
+  if (pending === null && !endingsComplete(G, idx)){
+    setStatus("Podwójne zejście - pierwsza karta kończąca leży.",
+              "Druga karta kończąca na dowolną kolumnę kończy turę.");
+    render();
+    return;
+  }
   setStatus("Karta kończąca położona - uzupełnij jeszcze: " + emptyColsLabel(idx) + ".",
-            "Połóż kartę z ręki na pustą kolumnę, a tura skończy się sama. Na środek nie grasz już w tej turze.");
+            endingsComplete(G, idx)
+              ? "Połóż kartę z ręki na pustą kolumnę, a tura skończy się sama. Na środek nie grasz już w tej turze."
+              : "Po uzupełnieniu pustej kolumny potrzebna jest jeszcze druga karta kończąca.");
   render();
+}
+
+/* Koniec tury przez „Nie musisz zakładać”: karta z wachlarza
+   ląduje na talii kart do pobierania na środku stołu zamiast
+   na kolumnie i to kończy turę. */
+function playerNoDiscardEnd(handIdx){
+  if (isOnline()){
+    onlineLocalMove({ type: "noDiscardEnd", handIdx: handIdx });
+    return;
+  }
+  var idx = activeIdx();
+  var nd = executeNoDiscardEnd(G, idx, handIdx);
+  if (nd.error){
+    cardSound("invalid");
+    setStatus(nd.error, "");
+    render();
+    return;
+  }
+  selected = null;
+  cardSound("soft");
+  localEndTurn(idx);
 }
 
 /* Tryb gracz na gracz: po skończonym ruchu karty grającego są zakryte,
@@ -10246,6 +10963,7 @@ function revealHand(){
   selected = null;
   if (d.drawn) cardSound("draw");
   if (!G.players[idx].hand.length){
+    ensureFourColumns(G, idx);
     G.passStreak++;
     if (G.passStreak >= 2 && !G.draw.length && !G.recycle.length){
       G.phase = "over"; G.drawGame = true;
@@ -10312,15 +11030,17 @@ async function cpuUseWildCards(token){
     } else if (type === "block"){
       /* Blokuje kolumnę gracza, która najbardziej mu pomaga:
          długą albo z wierzchem pasującym na środek. */
-      var bestCol = 0, bestScore = -1;
+      var bestCol = -1, bestScore = -1;
       for (var c = 0; c < 4; c++){
         var col = G.players[0].discards[c];
+        if (!col.length) continue;
         var top = topOf(col);
         var score = col.length * 2 +
           (top && playablePiles(G, top).length ? 6 : 0) +
           (top && !top.joker && top.rank <= 4 ? 2 : 0);
         if (score > bestScore){ bestScore = score; bestCol = c; }
       }
+      if (bestCol < 0) continue;
       target = bestCol;
     } else if (type === "joker"){
       var bestIdx = -1, bestRank = -1, lowCards = 0;
@@ -10335,31 +11055,37 @@ async function cpuUseWildCards(token){
       target = bestIdx;
     } else if (type === "undo"){
       if (oppStock > 8) continue; // zachowa na gorsze czasy
-      if (lastTurnSnapshotPlayer !== 0 || !lastTurnSnapshot) continue;
+      if (undoTurnSnapshotPlayer !== 0 || !undoTurnSnapshot) continue;
     } else {
       /* no-discard i undo-own komputer rozważa w trakcie tury,
          nie na jej początku. */
       continue;
     }
+    /* Dzika karta przeciwnika działa dopiero po kliknięciu:
+       najpierw złota karta na środku stołu, efekt po dotknięciu. */
+    wildPresentPromise = presentWildPresentation(
+      { kind: "opp", type: type, player: 1 });
+    await wildPresentPromise;
+    wildPresentPromise = null;
+    if (token !== gameToken || !G || G.phase === "over") return;
+    if (G.wild.hands[1].indexOf(type) < 0) continue;
     var res = applyWildUse(G, 1, type, target, wildSnapshotsFor(1));
     if (res.error) continue;
     if (res.restoredState){
       G = res.restoredState;
       G._rng = Math.random;
-      lastTurnSnapshot = null;
-      lastTurnSnapshotPlayer = null;
+      clearUndoSnapshots();
       startTurn(G, 1);
     }
-    setStatus("Komputer używa dzikiej karty: " +
-      wildCardInfo(type).name + ".", res.msg, true);
+    shownFxSeq = G.fxSeq || shownFxSeq;
     render();
     if (res.won){ endGame(); return; }
-    if (wildPresentPromise) await wildPresentPromise;
     if (token !== gameToken) return;
     /* Po dotknięciu karty przeciwnika plakietka wylosowania
        mogła zostać pod spodem - komputer czeka i na nią,
        i na ewentualny sabotaż. */
-    while ((toastSticky || (G.fx && G.fx.sabotagePending)) &&
+    while ((toastSticky || (G.fx && G.fx.sabotagePending) ||
+        (statusKind === "wild-drawn" && Date.now() < toastUntil)) &&
            token === gameToken && G.phase !== "over" && !devMode)
       await wait(200);
   }
@@ -10382,7 +11108,8 @@ async function cpuTurn(token, alreadyDrew){
   render();
   /* Plakietka sabotażu albo wylosowanej dzikiej karty: komputer
      czeka, aż gracz ją dotknie - efekt następuje po kliknięciu. */
-  while ((toastSticky || (G.fx && G.fx.sabotagePending)) &&
+  while ((toastSticky || (G.fx && G.fx.sabotagePending) ||
+      (statusKind === "wild-drawn" && Date.now() < toastUntil)) &&
          token === gameToken && G.phase !== "over" && !devMode){
     await wait(200);
   }
@@ -10417,6 +11144,14 @@ async function cpuTurn(token, alreadyDrew){
       continue;
     }
     var plan = planMove(G, 1, difficulty === "easy" && Math.random() < 0.3 ? "easy-skip-joker" : difficulty);
+    /* Twarda granica zamrożonej kolumny także dla komputera:
+       żaden plan nie gra z niej ani na nią, tak samo jak u gracza. */
+    if (plan && ((plan.source === "discard" &&
+          columnFrozen(G, 1, plan.sourceIdx)) ||
+        ((plan.type === "discard" || plan.type === "refillColumn" ||
+          plan.type === "refillColumnFromDeck") &&
+          columnFrozen(G, 1, plan.pile))))
+      plan = null;
     if (!plan){
       cpuStage = "done";
       G.passStreak++;
@@ -10449,6 +11184,11 @@ async function cpuTurn(token, alreadyDrew){
       if (difficulty !== "easy" &&
           G.wild.hands[1].indexOf("undo-own") >= 0 &&
           enablesOpponentStock(G, 1, plan.pile)){
+        wildPresentPromise = presentWildPresentation(
+          { kind: "opp", type: "undo-own", player: 1 });
+        await wildPresentPromise;
+        wildPresentPromise = null;
+        if (token !== gameToken) return;
         var undoRes = applyWildUse(G, 1, "undo-own", null,
           wildSnapshotsFor(1));
         if (!undoRes.error && undoRes.restoredState){
@@ -10456,10 +11196,8 @@ async function cpuTurn(token, alreadyDrew){
           G._rng = Math.random;
           G.phase = "cpu";
           ownMoveSnapshots[1] = null;
-          setStatus("Komputer używa dzikiej karty: Cofnij swój ruch.",
-            undoRes.msg, true);
+          shownFxSeq = G.fxSeq || shownFxSeq;
           render();
-          if (wildPresentPromise) await wildPresentPromise;
           if (token !== gameToken) return;
           continue;
         }
@@ -10493,13 +11231,19 @@ async function cpuTurn(token, alreadyDrew){
           endingCard && !endingCard.joker && endingCard.rank <= 4 &&
           G.players[1].stock.length > G.players[0].stock.length + 3 &&
           pendingColumn(G, 1) === null){
-        var ndRes = applyWildUse(G, 1, "no-discard", plan.sourceIdx,
+        wildPresentPromise = presentWildPresentation(
+          { kind: "opp", type: "no-discard", player: 1 });
+        await wildPresentPromise;
+        wildPresentPromise = null;
+        if (token !== gameToken) return;
+        var ndRes = applyWildUse(G, 1, "no-discard", null,
           wildSnapshotsFor(1));
         if (!ndRes.error){
-          setStatus("Komputer używa dzikiej karty: Nie musisz zakładać.",
-            ndRes.msg, true);
+          shownFxSeq = G.fxSeq || shownFxSeq;
           render();
-          if (wildPresentPromise) await wildPresentPromise;
+          if (token !== gameToken) return;
+          var ndEnd = executeNoDiscardEnd(G, 1, plan.sourceIdx);
+          if (!ndEnd.error) cardSound("soft", 0, 0.8);
           cpuStage = "done";
           break;
         }
@@ -10513,15 +11257,16 @@ async function cpuTurn(token, alreadyDrew){
       /* Podwójne zejście komputera: druga karta kończąca w tej
          samej turze, potem dobierze więcej kart. */
       ensureModeState(G);
+      markEndingPlaced(G, 1, card, plan.pile);
       if (G.fx.doubleEnding === 1 && G.players[1].hand.length &&
           pendingColumn(G, 1) === null){
-        G.fx.doubleEnding = null;
         var second = planDiscard(G, 1, difficulty);
-        if (second){
+        if (second && !columnFrozen(G, 1, second.pile)){
+          G.fx.doubleEnding = null;
           var card2 = executeDiscard(G, 1, second.sourceIdx, second.pile);
           setFx(card2.id, true);
           cardSound("soft", 0, 0.8);
-          setStatus("Komputer: podwójne zejście - dwie karty kończące w jednej turze.", "", true);
+          setStatus("Komputer: podwójne zejście - dwie karty kończące w jednej turze.", "");
           render();
           await wait(430);
           if (token !== gameToken) return;
@@ -10537,8 +11282,10 @@ async function cpuTurn(token, alreadyDrew){
     G.phase = "over"; G.drawGame = true;
     render(); endGame(); return;
   }
+  ensureFourColumns(G, 1);
+  ensureModeState(G);
+  G.fx.noDiscardArmed = null;
   if (consumeExtraTurn(G, 1)){
-    setStatus("Komputer: dodatkowy ruch - gra jeszcze raz.", "", true);
     cpuStage = "pending";
     render();
     cpuTurn(token);
@@ -10559,6 +11306,7 @@ function beginPlayerTurn(){
   markNewlyDrawn(cardsDrawnSince(0, beforeDraw));
   selected = null;
   if (!G.players[0].hand.length){
+    ensureFourColumns(G, 0);
     G.passStreak++;
     if (G.passStreak >= 2 && !G.draw.length && !G.recycle.length){
       G.phase = "over"; G.drawGame = true;
@@ -11373,15 +12121,40 @@ function displayProgress(player, boardPreview){
   if (!isPvP() && player === 1) return cpuProgress(difficulty);
   return progressProfile.players[player] || emptyPlayerProgress();
 }
+function cpuProfileKey(diff){
+  var d = ["easy", "normal", "hard"].indexOf(diff) >= 0 ? diff : "normal";
+  var name = (typeof playerNames !== "undefined" &&
+    playerNames[1] && playerNames[1].trim())
+    ? playerNames[1].trim() : "Komputer";
+  return name.toLocaleLowerCase("pl-PL") + "|" + d;
+}
 function cpuProgress(diff){
   var d = ["easy", "normal", "hard"].indexOf(diff) >= 0 ? diff : "normal";
   if (!progressProfile.cpu) progressProfile.cpu = emptyProgressProfile().cpu;
-  if (!progressProfile.cpu[d]) progressProfile.cpu[d] = emptyPlayerProgress();
-  return progressProfile.cpu[d];
+  if (!progressProfile.cpuByName) progressProfile.cpuByName = {};
+  if (!progressProfile.cpuLegacyMigrated)
+    progressProfile.cpuLegacyMigrated = {};
+  var key = cpuProfileKey(d);
+  if (!progressProfile.cpuByName[key]){
+    var legacy = progressProfile.cpu[d];
+    var legacyHas = legacy && (legacy.games > 0 ||
+      Object.keys(legacy.unlocked || {}).length > 0 ||
+      Object.keys(legacy.wildCollected || {}).length > 0);
+    if (legacyHas && !progressProfile.cpuLegacyMigrated[d]){
+      /* Dawny profil komputera (tylko poziom trudności) przechodzi
+         raz na bieżące imię komputera; inne imię zaczyna od zera. */
+      progressProfile.cpuByName[key] = legacy;
+      progressProfile.cpuLegacyMigrated[d] = true;
+    } else {
+      progressProfile.cpuByName[key] = emptyPlayerProgress();
+    }
+  }
+  progressProfile.cpu[d] = progressProfile.cpuByName[key];
+  return progressProfile.cpuByName[key];
 }
 function progressProfileIndex(player){
   if (isOnline()) return player === online.seat ? 0 : null;
-  if (!isPvP() && player === 1) return "cpu-" + difficulty;
+  if (!isPvP() && player === 1) return "cpu-" + cpuProfileKey(difficulty);
   return player;
 }
 /* Odkrycie sekretu gry (fontanna kart, ukryty tryb dewelopera,
@@ -11667,7 +12440,7 @@ function renderAchievements(){
     });
     html += '</div>';
     html += '<p class="achievements-foot">Dotknij znaczka, aby go ' +
-      'powiększyć. Szare to niespodzianki.</p>';
+      'powiększyć.</p>';
   }
   body.innerHTML = html;
 }
@@ -11856,15 +12629,22 @@ function playStatusCelebration(item, onDone){
     : item.title || entry.title;
   var player = item.player === 1 ? 1 : 0;
   var reduced = fxReducedMotion();
+  /* Napis nad znaczkiem mówi, kto go otrzymuje, z nickiem
+     gracza - ta sama czcionka i odległość co nad dziką kartą. */
+  var headName = playerDisplayName(player);
+  var headText = headName === "Ty"
+    ? (isAchievement ? "Ty otrzymujesz osiągnięcie"
+                     : "Ty otrzymujesz nowy status")
+    : headName + (isAchievement ? " otrzymuje osiągnięcie"
+                                : " otrzymuje nowy status");
   var overlay = document.createElement("div");
   overlay.className = "status-celebration";
   overlay.setAttribute("role", "button");
   overlay.setAttribute("tabindex", "0");
-  overlay.setAttribute("aria-label", isAchievement
-    ? "Nowe osiągnięcie: " + title + ". " + achievement.description +
-      " Dotknij, aby kontynuować."
-    : "Nowy status: " + title + ". " + statusFunnyText(entry) +
-      " Dotknij, aby kontynuować.");
+  overlay.setAttribute("aria-label", headText + ": " + title + ". " +
+    (isAchievement ? achievement.description
+                   : statusFunnyText(entry)) +
+    " Dotknij, aby kontynuować.");
   var fan = stars === 1
     ? [{ x: 0, y: 0, rot: 0 }]
     : stars === 2
@@ -11882,6 +12662,13 @@ function playStatusCelebration(item, onDone){
     overlay.appendChild(el);
     return { el: el, pos: pos };
   });
+  var head = document.createElement("div");
+  head.className = "status-celebration-head";
+  head.textContent = headText;
+  head.style.top = isAchievement
+    ? "calc(42% - clamp(74px,21.5vw,104px) - 18px)"
+    : "calc(42% - clamp(62px,18.5vw,92px) - 18px)";
+  overlay.appendChild(head);
   var caption = document.createElement("div");
   caption.className = "status-celebration-caption";
   caption.innerHTML =
@@ -11914,6 +12701,12 @@ function playStatusCelebration(item, onDone){
     ], { duration: 880, delay: i * 280,
          easing: "cubic-bezier(.2,.8,.3,1.12)", fill: "both" });
   });
+  head.animate([
+    { transform: "translate(-50%,calc(-100% + 10px))", opacity: 0 },
+    { transform: "translate(-50%,-100%)", opacity: 1 }
+  ], { duration: reduced ? 1 : 520,
+       delay: reduced ? 0 : 360 + stars * 280,
+       easing: "cubic-bezier(.22,.9,.3,1)", fill: "both" });
   caption.animate([
     { transform: "translate(-50%,14px)", opacity: 0 },
     { transform: "translate(-50%,0)", opacity: 1 }
@@ -11926,6 +12719,10 @@ function playStatusCelebration(item, onDone){
     if (dismissed) return;
     dismissed = true;
     rootEl.classList.remove("status-celebrating");
+    head.animate([
+      { transform: "translate(-50%,-100%)", opacity: 1 },
+      { transform: "translate(-50%,calc(-100% - 8px))", opacity: 0 }
+    ], { duration: 260, easing: "ease-in", fill: "both" });
     caption.animate([
       { transform: "translate(-50%,0)", opacity: 1 },
       { transform: "translate(-50%,10px)", opacity: 0 }
@@ -12016,13 +12813,13 @@ function applyProgressOutcome(detail, onDone){
     })[0];
     if (a) praise.push("Nowy znaczek: " + a.title +
       (item.player === 1 && !isOnline()
-        ? " (" + (isPvP() ? playerDisplayName(1) : "Komputer") + ")" : ""));
+        ? " (" + playerDisplayName(1) + ")" : ""));
   });
   (detail.newTitles || []).forEach(function(item){
     praise.push("Nowy status: " + item.title + " " +
       "★★★".slice(0, item.stars) +
       (item.player === 1 && !isOnline()
-        ? " (" + (isPvP() ? playerDisplayName(1) : "Komputer") + ")" : ""));
+        ? " (" + playerDisplayName(1) + ")" : ""));
   });
   var el = $("end-achievements");
   if (el && praise.length) el.textContent = praise.join(" · ");
@@ -12094,14 +12891,24 @@ function loadProgressProfile(){
       window.localStorage.getItem(PROGRESS_KEY) || "null");
     if (parsed && parsed.version === 1 &&
         Array.isArray(parsed.players) && parsed.players.length === 2)
-      return { version: 1, players: [
+      var loadedProfile = { version: 1, players: [
         sanitizePlayerProgress(parsed.players[0]),
         sanitizePlayerProgress(parsed.players[1]) ],
         cpu: {
           easy: sanitizePlayerProgress(parsed.cpu && parsed.cpu.easy),
           normal: sanitizePlayerProgress(parsed.cpu && parsed.cpu.normal),
           hard: sanitizePlayerProgress(parsed.cpu && parsed.cpu.hard)
-        } };
+        },
+        cpuByName: {},
+        cpuLegacyMigrated: (parsed.cpuLegacyMigrated &&
+          typeof parsed.cpuLegacyMigrated === "object")
+          ? parsed.cpuLegacyMigrated : {} };
+      if (parsed.cpuByName && typeof parsed.cpuByName === "object")
+        Object.keys(parsed.cpuByName).slice(0, 60).forEach(function(k){
+          loadedProfile.cpuByName[k] =
+            sanitizePlayerProgress(parsed.cpuByName[k]);
+        });
+      return loadedProfile;
   } catch (e) { /* uszkodzony profil odbuduje się poniżej */ }
   var profile = emptyProgressProfile();
   try {
@@ -12130,6 +12937,7 @@ function saveProgressProfile(){
     window.localStorage.setItem(PROGRESS_KEY,
       JSON.stringify(progressProfile));
   } catch (e) { /* brak localStorage - profil żyje do odświeżenia */ }
+  saveLocalIdentity();
   markProfileChanged();
 }
 function resetProgressProfile(){
@@ -12150,7 +12958,7 @@ function recordProgressResult(result){
   seats.forEach(function(seat){
     var isCpu = result.mode === "solo" && seat === 1;
     var profileIdx = result.mode === "online" ? 0
-      : isCpu ? "cpu-" + result.difficulty : seat;
+      : isCpu ? "cpu-" + cpuProfileKey(result.difficulty) : seat;
     var p = isCpu ? cpuProgress(result.difficulty)
       : progressProfile.players[profileIdx];
     var previousResult = p.lastResult;
@@ -12395,11 +13203,20 @@ function localProfileData(updatedAt){
   var achievements = ACHIEVEMENTS.filter(function(a){
     return achievementUnlocked(progress, a.id);
   }).map(function(a){ return a.id; });
+  /* Daty zdobycia jadą w profilu razem ze znaczkami, żeby
+     synchronizacja i przebudowy nigdy ich nie resetowały. */
+  var achievementDates = {};
+  achievements.forEach(function(id){
+    var at = progress.unlocked && progress.unlocked[id];
+    if (typeof at === "string" && !isNaN(Date.parse(at)))
+      achievementDates[id] = at;
+  });
   return {
     nick: nick,
     color: profileColorId || playerColorIds[0] || "bursztyn",
     statusLevel: starsForBestStreak(progress.bestStreak),
     achievements: achievements,
+    achievementDates: achievementDates,
     streak: statsCount(progress.currentStreak),
     stats: {
       games: statsCount(progress.games),
@@ -12460,6 +13277,14 @@ function sanitizeRemoteProfile(raw){
     return ACHIEVEMENTS.findIndex(function(x){ return x.id === a; }) -
       ACHIEVEMENTS.findIndex(function(x){ return x.id === b; });
   });
+  var achievementDates = {};
+  var rawDates = raw.achievementDates &&
+    typeof raw.achievementDates === "object" ? raw.achievementDates : {};
+  achievements.forEach(function(id){
+    var at = rawDates[id];
+    if (typeof at === "string" && !isNaN(Date.parse(at)))
+      achievementDates[id] = at;
+  });
   var color = typeof raw.color === "string" ? raw.color.slice(0, 16) : "";
   if (!PLAYER_COLOR_OPTIONS.some(function(o){ return o.id === color; }))
     color = "bursztyn";
@@ -12469,6 +13294,7 @@ function sanitizeRemoteProfile(raw){
     statusLevel: Math.max(0, Math.min(3,
       Math.floor(Number.isFinite(raw.statusLevel) ? raw.statusLevel : 0))),
     achievements: achievements,
+    achievementDates: achievementDates,
     streak: Math.max(0, Math.floor(
       Number.isFinite(raw.streak) ? raw.streak : 0)),
     stats: sanitizeProfileStats(raw.stats),
@@ -12501,6 +13327,12 @@ function profileToFirestoreFields(data){
       integerValue: String(Math.max(0, Math.floor(data.stats[field] || 0)))
     };
   });
+  var dateFields = {};
+  Object.keys(data.achievementDates || {}).forEach(function(id){
+    var at = data.achievementDates[id];
+    if (typeof at === "string" && !isNaN(Date.parse(at)))
+      dateFields[id] = { stringValue: at };
+  });
   return {
     nick: { stringValue: data.nick.slice(0, 24) },
     color: { stringValue: data.color.slice(0, 16) },
@@ -12512,6 +13344,7 @@ function profileToFirestoreFields(data){
         })
       }
     },
+    achievementDates: { mapValue: { fields: dateFields } },
     streak: { integerValue: String(data.streak) },
     stats: { mapValue: { fields: statsFields } },
     updatedAt: { integerValue: String(Math.floor(data.updatedAt)) },
@@ -12580,7 +13413,8 @@ function createProfileDocument(hash, data){
   });
 }
 function patchProfileDocument(hash, data){
-  var masks = ["nick", "color", "statusLevel", "achievements", "streak",
+  var masks = ["nick", "color", "statusLevel", "achievements",
+    "achievementDates", "streak",
     "stats", "updatedAt", "schemaVersion"].map(function(field){
       return "&updateMask.fieldPaths=" + encodeURIComponent(field);
     }).join("");
@@ -12707,24 +13541,58 @@ function applyProfileData(data, options){
   options = options || {};
   profileApplyingRemote = true;
   try {
-    playerNames[0] = data.nick;
-    online.name = data.nick;
-    lastEnteredName = data.nick;
-    lastCommittedOwnNick = data.nick;
-    if (online.role) online.names[online.seat] = data.nick;
+    var knownNick = normalizeStatsName(playerNames[0] ||
+      online.name || lastEnteredName || "");
+    var appliedNick = (data.nick && data.nick !== "Gracz")
+      ? data.nick : (knownNick || data.nick);
+    playerNames[0] = appliedNick;
+    online.name = appliedNick;
+    lastEnteredName = appliedNick;
+    lastCommittedOwnNick = appliedNick;
+    if (online.role) online.names[online.seat] = appliedNick;
     applyOwnProfileColor(data.color);
     var progress = emptyPlayerProgress();
-    var unlockedAt = new Date(data.updatedAt || Date.now()).toISOString();
-    data.achievements.forEach(function(id){ progress.unlocked[id] = unlockedAt; });
-    progress.games = data.stats.games;
-    progress.wins = data.stats.wins;
-    progress.losses = data.stats.losses;
-    progress.draws = data.stats.draws;
-    progress.currentStreak = data.streak;
+    /* Daty zdobycia zachowują się przy synchronizacji: wygrywa
+       najwcześniejsza znana data, lokalna albo zdalna. Data
+       aktualizacji profilu to tylko ostateczny zapas dla starych
+       profili bez dat. */
+    var localProgress = progressProfile.players[0] || {};
+    var localUnlocked = localProgress.unlocked || {};
+    var fallbackAt = new Date(data.updatedAt || Date.now()).toISOString();
+    /* Osiągnięcia łączą się z obu stron: lokalne znaczki nie
+       znikają przy synchronizacji z bazą. */
+    var allAchievementIds = data.achievements.slice();
+    Object.keys(localUnlocked).forEach(function(id){
+      if (allAchievementIds.indexOf(id) < 0)
+        allAchievementIds.push(id);
+    });
+    allAchievementIds.forEach(function(id){
+      var remoteAt = data.achievementDates &&
+        data.achievementDates[id];
+      var localAt = localUnlocked[id];
+      var candidates = [remoteAt, localAt].filter(function(at){
+        return typeof at === "string" && !isNaN(Date.parse(at));
+      });
+      progress.unlocked[id] = candidates.length
+        ? candidates.sort(function(a, b){
+            return Date.parse(a) - Date.parse(b); })[0]
+        : fallbackAt;
+    });
+    /* Statystyki nigdy nie cofają się przy synchronizacji:
+       lokalny zapis jest pierwszy, baza tylko kopią. */
+    progress.games = Math.max(data.stats.games, localProgress.games || 0);
+    progress.wins = Math.max(data.stats.wins, localProgress.wins || 0);
+    progress.losses = Math.max(data.stats.losses,
+      localProgress.losses || 0);
+    progress.draws = Math.max(data.stats.draws, localProgress.draws || 0);
+    progress.currentStreak = Math.max(data.streak,
+      localProgress.currentStreak || 0);
     progress.bestStreak = Math.max(data.stats.bestStreak,
+      localProgress.bestStreak || 0,
       [0, 3, 5, 10][data.statusLevel] || 0);
     progress.onlineGames = Math.max(data.stats.onlineGames,
-      data.stats.onlineNormalGames + data.stats.onlineTurboGames);
+      data.stats.onlineNormalGames + data.stats.onlineTurboGames,
+      localProgress.onlineGames || 0);
     progress.secrets.fountain = !!data.stats.secretFountain;
     progress.secrets.devMode = !!data.stats.secretDevMode;
     progress.secrets.invalidTrio = !!data.stats.secretInvalidTrio;
@@ -12732,6 +13600,11 @@ function applyProfileData(data, options){
     progress.secrets.footer = !!data.stats.secretFooter;
     progress.secrets.deckHold = !!data.stats.secretDeckHold;
     applyWildCollectedMask(progress, data.stats.wildCollectedMask || 0);
+    if (localProgress.wildCollected)
+      Object.keys(localProgress.wildCollected).forEach(function(id){
+        if (localProgress.wildCollected[id])
+          progress.wildCollected[id] = true;
+      });
     progress.lastResult = profileResultFromCode(data.stats.lastResultCode);
     progressProfile.players[0] = progress;
     saveProgressProfile();
@@ -12757,6 +13630,20 @@ function mergeProfileData(local, remote){
   merged.achievements = ACHIEVEMENTS.filter(function(a){
     return !!union[a.id];
   }).map(function(a){ return a.id; });
+  /* Łączenie profili zachowuje najwcześniejszą datę zdobycia
+     każdego znaczka z obu stron. */
+  merged.achievementDates = {};
+  merged.achievements.forEach(function(id){
+    var candidates = [
+      local.achievementDates && local.achievementDates[id],
+      remote.achievementDates && remote.achievementDates[id]
+    ].filter(function(at){
+      return typeof at === "string" && !isNaN(Date.parse(at));
+    });
+    if (candidates.length)
+      merged.achievementDates[id] = candidates.sort(function(a, b){
+        return Date.parse(a) - Date.parse(b); })[0];
+  });
   merged.statusLevel = Math.max(local.statusLevel, remote.statusLevel);
   merged.streak = Math.max(local.streak, remote.streak);
   merged.stats.bestStreak = Math.max(statsCount(local.stats.bestStreak),
@@ -12784,6 +13671,18 @@ function mergeProfileData(local, remote){
   merged.stats.secretDeckHold = Math.max(
     statsCount(local.stats.secretDeckHold),
     statsCount(remote.stats.secretDeckHold));
+  ["games", "wins", "losses", "draws", "onlineGames",
+   "onlineNormalGames", "onlineNormalWins", "onlineNormalLosses",
+   "onlineNormalDraws", "onlineTurboGames", "onlineTurboWins",
+   "onlineTurboLosses", "onlineTurboDraws"].forEach(function(k){
+    merged.stats[k] = Math.max(statsCount(local.stats[k]),
+      statsCount(remote.stats[k]));
+  });
+  merged.nick = (local.nick && local.nick !== "Gracz" &&
+      local.updatedAt >= remote.updatedAt)
+    ? local.nick
+    : (remote.nick && remote.nick !== "Gracz" ? remote.nick
+      : (local.nick || remote.nick));
   merged.updatedAt = Math.max(local.updatedAt, remote.updatedAt);
   return merged;
 }
@@ -13640,7 +14539,7 @@ function startTestBoard(emptyHand){
     recycle: [],
     turn: 0,
     turnInfo: { player: 0, batchSize: 5, handPlayedToCenter: 0,
-      usedColumn: false, endingPlaced: false, endingCardId: null,
+      usedColumn: false, endingPlaced: false, endingCount: 0, endingCardId: null,
       endingPile: null, endingSerial: null },
     turnSerial: 1,
     phase: "player",
@@ -14355,11 +15254,12 @@ function endGame(){
         onlineSummary.ownName + " - " + onlineSummary.opponentName +
         ": " + onlineStatsRecordText(onlineSummary) + "."
       : "";
-  /* Po poddaniu się rewanżu nie ma: tylko pokaż stół
-     i statystyki. */
+  /* Tabliczka po skończonej grze zawsze ma „Pokaż stół”
+     i „Zagrajcie jeszcze raz”, także po poddaniu się. */
   var surrendered = surrenderedBy !== null &&
     (!isOnline() || surrenderedBy === online.seat);
-  $("btn-again").hidden = surrendered;
+  $("btn-again").hidden = false;
+  $("btn-peek-table").hidden = false;
   $("end-rematch-note").hidden = surrendered;
   $("btn-test-again").hidden = !testMode;
   $("btn-back-to-result").hidden = true;
@@ -14511,25 +15411,53 @@ var PUBLIC_GAME_URL = "https://niesporczak-travelingu.github.io/stosy-online/";
 function onlineRoomLink(){
   return PUBLIC_GAME_URL + "?pokoj=" + encodeURIComponent(online.code || "");
 }
-function copyOnlineText(text, doneText){
+function copyTextRobust(text){
+  function fallback(){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand("copy");
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  }
   if (navigator.clipboard && navigator.clipboard.writeText)
-    navigator.clipboard.writeText(text).then(function(){
-      setOnlineConn(doneText, true);
-    }).catch(function(){ setOnlineConn(text, true); });
-  else setOnlineConn(text, true);
+    return navigator.clipboard.writeText(text).then(
+      function(){ return true; },
+      function(){ return fallback(); });
+  return Promise.resolve(fallback());
 }
-/* Wejście z linku pokoju (?pokoj=ABCDE): kod wypełnia się sam
-   i otwiera się lobby dołączania. */
+function copyOnlineText(text, doneText){
+  copyTextRobust(text).then(function(ok){
+    setOnlineConn(ok ? doneText : text, true);
+  });
+}
+/* Wejście z linku pokoju (?pokoj=ABCDE): druga osoba ląduje
+   prosto w grze, bez wpisywania nicku i kodu. Nick bierze się
+   z zapisanego na telefonie, a gdy go nie ma - neutralny
+   „Gracz”, bez blokowania wejścia. Kod zostaje do skopiowania
+   u gospodarza jako zapasowa droga, a rozpoczynającego gracza
+   gra wybiera losowo przy rozdaniu. */
 function openRoomFromLink(){
   var match = /[?&#](?:pokoj|kod)=([A-Za-z0-9]{5})/.exec(
     window.location.search + window.location.hash);
   if (!match || isOnline()) return;
   openOnlineLobby();
   $("online-code-input").value = match[1].toUpperCase();
+  if (!$("online-name").value.trim())
+    $("online-name").value = ownProfileNick();
   onlineLobbyError("");
-  setOnlineConn("Kod pokoju z linku wpisany - dotknij „Dołącz do pokoju”.", true);
+  startOnlineJoin();
 }
 function openOnlineLobby(){
+  var backBtn = $("btn-back-to-result");
+  if (backBtn) backBtn.hidden = true;
   if (isOnline()){
     setStatus("Gra online - kod pokoju " + online.code + ".",
       "Gracie z graczem " + whoName(1 - online.seat) + ". Aby wyjść, wybierz inny tryb gry.", true);
@@ -14733,6 +15661,9 @@ function restoreOnlineHostGame(saved){
   online.mode = saved.mode;
   online.names = [saved.names[0], saved.names[1] || ""];
   online.name = saved.names[0];
+  playerNames[0] = saved.names[0];
+  lastEnteredName = saved.names[0];
+  saveLocalIdentity();
   applyOwnProfileColor(profileColorId);
   online.code = saved.code;
   usedJokerByPlayer = Array.isArray(saved.usedJoker)
@@ -14793,6 +15724,7 @@ function restoreOnlineHostGame(saved){
   return true;
 }
 function startOnlineCreate(){
+  ensureAudio(true); // gest użytkownika odblokowuje gong dołączenia
   online.peerProgress = null;
   var name = readOnlineName();
   if (!name) return;
@@ -15068,6 +16000,9 @@ function onlineDesc(result, seat){
         (result.endingPlaced
           ? " - karta kończąca położona, do uzupełnienia pusta kolumna."
           : ". Koniec tury.");
+  else if (result.moveType === "noDiscardEnd")
+    s = who + " oddaje kartę na talię na środku stołu i kończy turę " +
+        "bez zakładania karty na kolumnę (Bez karty kończącej).";
   else if (result.moveType === "wildGift")
     s = who + " podarował przeciwnikowi dziką kartę.";
   else if (result.moveType === "sabotageAck")
@@ -15100,6 +16035,39 @@ function onlineEventFromResult(result, seat, desc){
            pile: result.pile != null ? result.pile : null, desc: desc };
 }
 function hostApplyOnlineMove(seat, move, moveId){
+  /* Dzika karta gościa działa dopiero po kliknięciu jej karty
+     na stole gospodarza: ruch czeka, efekt wchodzi po dotknięciu. */
+  if (move && move.type === "wildUse" && seat === 1 &&
+      !move._hostWildAck && G && wildCardInfo(move.wildType)){
+    move._hostWildAck = true;
+    wildPresentPromise = presentWildPresentation(
+      { kind: "opp", type: move.wildType, player: 1 });
+    wildPresentPromise.then(function(){
+      wildPresentPromise = null;
+      if (isOnline() && online.role === "host" && G)
+        hostApplyOnlineMove(seat, move, moveId);
+    });
+    return;
+  }
+  /* Gość dotknął plakietki sabotażu: u gospodarza karta też
+     najpierw drży w wachlarzu ofiary, podmiana dopiero potem. */
+  if (move && move.type === "sabotageAck" && seat === 1 &&
+      !move._hostShaken && G && G.fx && G.fx.sabotagePending &&
+      G.fx.sabotagePending.type === "hand-swap"){
+    var pendingShake = G.fx.sabotagePending;
+    if (Number.isInteger(move.handIdx) &&
+        G.players[pendingShake.player].hand[move.handIdx])
+      pendingShake.handIdx = move.handIdx;
+    var shakeMs = shakeSabotageCard(pendingShake);
+    if (shakeMs > 0){
+      move._hostShaken = true;
+      setTimeout(function(){
+        if (isOnline() && online.role === "host" && G)
+          hostApplyOnlineMove(seat, move, moveId);
+      }, shakeMs);
+      return;
+    }
+  }
   var before = { mine: handIdSet(0), oppCount: G.players[1].hand.length };
   var result = onlineApplyMove(G, seat, move);
   if (result.restoredState){
@@ -15162,6 +16130,10 @@ function onlineLocalMove(move, force){
    z zamianą stron przy rewanżu alternatywnym) i rozsyła gościowi
    jego zamaskowany widok stołu. Zaczyna na zmianę. */
 function dealOnline(starter, swap){
+  idleStart = false;
+  lastOppStockCount = null;
+  var idleBtn2 = $("btn-difficulty");
+  if (idleBtn2) idleBtn2.classList.remove("idle-pulse");
   gameToken++;
   gameMode = "online";
   online.started = true; online.waiting = false;
@@ -15194,14 +16166,13 @@ function dealOnline(starter, swap){
   G.turn = starter;
   ensureModeState(G);
   G.turnStartedFor = starter;
-  lastTurnSnapshot = null;
-  lastTurnSnapshotPlayer = null;
+  clearUndoSnapshots();
   shownFxSeq = 0;
   ownMoveSnapshots = [null, null];
   pendingGiftPresentation = null;
   presentedSabotageSeq = 0;
   G.turnInfo = { player: starter, batchSize: 5, handPlayedToCenter: 0,
-                 usedColumn: false, endingPlaced: false, endingCardId: null,
+                 usedColumn: false, endingPlaced: false, endingCount: 0, endingCardId: null,
                  endingPile: null, endingSerial: null };
   G.turnSerial = 1;
   G.phase = starter === online.seat ? "player" : "cpu";
@@ -15497,6 +16468,7 @@ function hostHandleOnline(msg){
     if (msg.progress) receivePeerProgress(msg.progress);
     online.lastPeerPing = Date.now(); online.peerOnline = true;
     if (msg.design) receiveOpponentBack(msg.design);
+    playJoinGong();
     if (rejoined){
       broadcastOnline({ kind: "restored", by: 0,
         desc: "Partia przywrócona - karty leżą tak jak przed wyjściem." });
@@ -15772,6 +16744,7 @@ function guestHandleOnline(msg){
 function initOnlineLobby(){
   $("btn-online-create").addEventListener("click", startOnlineCreate);
   $("btn-online-restore").addEventListener("click", function(){
+    ensureAudio(true);
     ensureMqttLib().then(function(){ restoreOnlineHostGame(); })
       .catch(function(){
         onlineLobbyError("Nie udało się wczytać połączenia. Sprawdź internet i spróbuj jeszcze raz.");
@@ -15784,11 +16757,12 @@ function initOnlineLobby(){
   $("btn-online-join").addEventListener("click", startOnlineJoin);
   $("btn-online-cancel").addEventListener("click", closeOnlineLobby);
   $("btn-online-stats").addEventListener("click", openOnlineStats);
-  $("lobby-mode-rules").addEventListener("click", function(e){
-    var btn = e.target.closest("[data-mode-rules]");
-    if (btn) openModeRules(btn.getAttribute("data-mode-rules"), "lobby");
-  });
   $("lobby-mode-row").addEventListener("click", function(e){
+    var rulesBtn = e.target.closest("[data-mode-rules]");
+    if (rulesBtn){
+      openModeRules(rulesBtn.getAttribute("data-mode-rules"), "lobby");
+      return;
+    }
     var btn = e.target.closest("[data-online-mode]");
     if (!btn) return;
     applyLobbyMode(btn.getAttribute("data-online-mode"));
@@ -15863,26 +16837,45 @@ function initOnlineLobby(){
   });
   $("btn-online-share").addEventListener("click", function(){
     var link = onlineRoomLink();
-    var text = "Zagraj ze mną w Stosy online: " + link;
+    var text = "Stosy online - link pokoju: " + link;
     if (navigator.share){
       navigator.share({ title: "Stosy online", text: text, url: link })
-        .catch(function(){ /* anulowane udostępnianie - nic nie robimy */ });
+        .catch(function(err){
+          /* Anulowanie przez użytkownika to nie błąd; przy innym
+             błędzie zapasem jest skopiowanie linku. */
+          if (!err || err.name !== "AbortError")
+            copyOnlineText(link,
+              "Link gry skopiowany - wyślij go drugiej osobie.");
+        });
     } else copyOnlineText(link, "Link gry skopiowany - wyślij go drugiej osobie.");
   });
   $("btn-online-whatsapp").addEventListener("click", function(){
-    var text = encodeURIComponent(
-      "Zagraj ze mną w Stosy online: " + onlineRoomLink());
-    window.open("https://wa.me/?text=" + text, "_blank", "noopener");
+    var link = onlineRoomLink();
+    var text = encodeURIComponent("Stosy online - link pokoju: " + link);
+    var opened = window.open("https://wa.me/?text=" + text,
+      "_blank", "noopener");
+    if (!opened)
+      copyOnlineText(link,
+        "Link gry skopiowany - wklej go w WhatsApp.");
   });
   $("btn-online-messenger").addEventListener("click", function(){
     var link = onlineRoomLink();
-    /* Messenger przyjmuje link przez schemat aplikacji na telefonie;
-       na komputerze kopiujemy link, żeby dało się go wkleić. */
-    if (/Android|iPhone|iPad/i.test(navigator.userAgent || ""))
-      window.open("fb-messenger://share/?link=" +
-        encodeURIComponent(link), "_self");
-    else copyOnlineText(link,
-      "Link gry skopiowany - wklej go w Messengerze.");
+    /* Bez schematu aplikacji Messengera w bieżącej stronie: w przeglądarce
+       w aplikacji kończyło się to czarnym ekranem i utratą pokoju.
+       Systemowe udostępnianie pokazuje Messengera na liście,
+       a zapasem zawsze jest skopiowanie linku. */
+    if (navigator.share){
+      navigator.share({ title: "Stosy online",
+        text: "Stosy online - link pokoju: " + link, url: link })
+        .catch(function(err){
+          if (!err || err.name !== "AbortError")
+            copyOnlineText(link,
+              "Link gry skopiowany - wklej go w Messengerze.");
+        });
+    } else {
+      copyOnlineText(link,
+        "Link gry skopiowany - wklej go w Messengerze.");
+    }
   });
   $("online-code-input").addEventListener("input", function(){
     this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
@@ -15922,18 +16915,20 @@ try {
 function renderLobbyMode(){
   var row = $("lobby-mode-row");
   if (!row) return;
+  /* Trzy moduliki w rzędzie, symetryczne i równe; w każdym
+     nazwa, krótki opis i przycisk „Zasady” na dole modulika. */
   row.innerHTML = GAME_MODES.map(function(m){
-    return '<button type="button" class="lobby-mode-btn" ' +
+    return '<div class="lobby-mode-card' +
+      (m.id === lobbyMode ? " mode-selected" : "") + '">' +
+      '<button type="button" class="lobby-mode-btn" ' +
       'data-online-mode="' + m.id + '" aria-pressed="' +
-      (m.id === lobbyMode) + '">' + esc(m.name) +
-      '<small>' + esc(m.short) + '</small></button>';
+      (m.id === lobbyMode) + '"><span class="lobby-mode-name">' +
+      esc(m.name) + '</span>' +
+      '<small>' + esc(m.short) + '</small></button>' +
+      '<button type="button" class="lobby-mode-rules-btn" ' +
+      'data-mode-rules="' + m.id + '" aria-label="' +
+      escAttr(m.name) + ' - poznaj zasady">Zasady</button></div>';
   }).join("");
-  var rules = $("lobby-mode-rules");
-  if (rules)
-    rules.innerHTML = GAME_MODES.map(function(m){
-      return '<button type="button" data-mode-rules="' + m.id +
-        '">' + esc(m.name) + ' - poznaj zasady</button>';
-    }).join("");
 }
 function applyLobbyMode(mode){
   lobbyMode = validGameMode(mode) ? mode : "normal";
@@ -16039,6 +17034,12 @@ function onPileClick(action, idx, el){
   var me = G.players[meIdx];
 
   if (action === "deck"){
+    ensureModeState(G);
+    if (selected && selected.source === "hand" &&
+        G.fx.noDiscardArmed === meIdx){
+      playerNoDiscardEnd(selected.sourceIdx);
+      return;
+    }
     if (canDrawMidTurn(G, meIdx)){ playerDraw(); return; }
     // Poza dobieraniem talia nie pokazuje żadnej plakietki - liczbę
     // kart pokazuje licznik obok niej. Dotknięcia nadal liczą się
@@ -16063,6 +17064,9 @@ function onPileClick(action, idx, el){
               ? "Karta kończąca już leży - połóż tę kartę na pustą kolumnę (" + emptyColsLabel(meIdx) + "), a tura skończy się sama."
               : (piles.length ? "Połóż ją na podświetlony stos środkowy, na pustą kolumnę, żeby ją uzupełnić, albo na inną kolumnę jako kartę kończącą - kolejność dowolna. " : "Na środek teraz nie pasuje - połóż ją na pustą kolumnę, żeby ją uzupełnić, albo na inną kolumnę jako kartę kończącą - kolejność dowolna. ") +
                 "Do uzupełnienia: " + emptyColsLabel(meIdx) + ". Tura skończy się, gdy karta kończąca będzie leżeć i wszystkie kolumny będą pełne.");
+        else if (G.fx && G.fx.noDiscardArmed === meIdx)
+          setStatus("Wybrana karta: " + cardName(c) + ".",
+            "Połóż ją na podświetlony stos środkowy albo przeciągnij na talię kart do pobierania na środku stołu, aby zakończyć turę bez zakładania karty na kolumnę.");
         else
           setStatus("Wybrana karta: " + cardName(c) + ".",
             piles.length ? "Połóż ją na podświetlony stos środkowy albo na dowolną kolumnę, by zakończyć turę - ruch na środek nie jest obowiązkowy."
@@ -16277,7 +17281,7 @@ function dragTargetAt(x, y, drag){
        ręki, żeby przeciągnięcie na kolumnę nie zamieniało się
        w przestawianie wachlarza. */
     if (row && underKind !== "discard" && underKind !== "opp-discard" &&
-        underKind !== "building"){
+        underKind !== "building" && underKind !== "deck"){
       var rr = row.getBoundingClientRect();
       if (x >= rr.left - 8 && x <= rr.right + 8 &&
           y >= rr.top - 14 && y <= rr.bottom + 14){
@@ -16313,6 +17317,17 @@ function dragTargetAt(x, y, drag){
     return { kind: legalBuild ? "valid-building" : "invalid",
              action: action, idx: idx };
   }
+  if (action === "deck"){
+    /* „Nie musisz zakładać”: karta z wachlarza na talię kart
+       do pobierania kończy turę zamiast karty kończącej. */
+    ensureModeState(G);
+    var legalDeck = drag.source === "hand" &&
+      G.fx.noDiscardArmed === drag.owner &&
+      pendingColumn(G, drag.owner) === null &&
+      !endingPlaced(G, drag.owner);
+    return { kind: legalDeck ? "valid-deck" : "invalid",
+             action: action, idx: idx };
+  }
   if (action === "discard"){
     /* Niedozwolony cel (zamrożona kolumna, karta kończąca
        figurą) ma czerwoną obwódkę i drży już w trakcie
@@ -16340,7 +17355,7 @@ function updateDragGhostState(drag, x, y){
   if (!drag.ghost) return;
   drag.ghost.classList.toggle("drag-valid",
     target.kind === "valid-building" || target.kind === "valid-discard" ||
-    target.kind === "valid-reorder");
+    target.kind === "valid-reorder" || target.kind === "valid-deck");
   if (target.kind === "valid-reorder")
     applyHandReorderPreview(drag, target.idx);
   else
@@ -16558,6 +17573,14 @@ function onBoardPointerUp(e){
                  sourceIdx: drag.sourceIdx };
     if (devMode) devPlayToCenter(target.idx);
     else playerPlay(target.idx);
+    return;
+  }
+  if (target.kind === "valid-deck"){
+    removeDragGhost(drag);
+    dragCandidate = null;
+    selected = { owner: drag.owner, source: drag.source,
+                 sourceIdx: drag.sourceIdx };
+    playerNoDiscardEnd(drag.sourceIdx);
     return;
   }
   if (target.kind === "valid-discard"){
@@ -17100,15 +18123,15 @@ function micPlip(){
     var osc = audioCtx.createOscillator();
     var gain = audioCtx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(620, t);
-    osc.frequency.exponentialRampToValueAtTime(880, t + 0.07);
+    osc.frequency.setValueAtTime(520, t);
+    osc.frequency.exponentialRampToValueAtTime(680, t + 0.09);
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.018, t + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.006, t + 0.035);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
     osc.connect(gain);
     gain.connect(masterGain);
     osc.start(t);
-    osc.stop(t + 0.11);
+    osc.stop(t + 0.15);
   } catch (e) { /* cisza też jest w porządku */ }
 }
 function micPress(){
@@ -17464,7 +18487,7 @@ function renderChangelog(startup){
     /* Najważniejsze zmiany bieżącej wersji - te same, co na górze
        jej wpisu w pełnej historii zmian w grze. */
     list.innerHTML = '<div class="changelog-entry changelog-latest"><h3>v' +
-      GAME_VERSION + ' <span class="changelog-date">· najważniejsze zmiany</span></h3><ul>' +
+      GAME_VERSION + ' - najważniejsze zmiany</h3><ul>' +
       changelogItemsHTML(VERSION_HIGHLIGHTS) + "</ul></div>";
     return;
   }
@@ -18560,7 +19583,7 @@ function renderModePanel(){
   var current = currentGameModeId();
   list.innerHTML = GAME_MODES.map(function(m){
     var checked = m.id === current;
-    return '<div class="mode-row">' +
+    return '<div class="mode-row' + (checked ? " mode-selected" : "") + '">' +
       '<button type="button" class="mode-main" role="menuitemradio" ' +
       'aria-checked="' + checked + '" data-game-mode="' + m.id + '">' +
       '<span class="mode-name">' + esc(m.name) +
@@ -18621,12 +19644,16 @@ function init(){
        rozsuwaniem kolumn i dwuklikiem. */
     if (wildPick){
       if (wildPick.type === "block" && action === "opp-discard"){
-        finishWildPick(idx);
+        var oppCol = G.players[1 - viewIdx()].discards[idx];
+        if (oppCol && oppCol.length) finishWildPick(idx);
+        else {
+          cardSound("invalid");
+          el.classList.add("shake");
+          setTimeout(function(){ el.classList.remove("shake"); }, 340);
+        }
       } else if (wildPick.type === "joker" && action === "hand"){
         var pickCard = G.players[activeIdx()].hand[idx];
         if (pickCard && !pickCard.joker) finishWildPick(idx);
-      } else if (wildPick.type === "no-discard" && action === "hand"){
-        if (G.players[activeIdx()].hand[idx]) finishWildPick(idx);
       }
       return;
     }
@@ -18735,6 +19762,8 @@ function init(){
     $("btn-new-cancel").focus();
   }
   $("btn-new").addEventListener("click", function(){
+    $("btn-back-to-result").hidden = true;
+    if (idleStart && !isOnline()){ startGame(); return; }
     pendingMode = null;
     if (isOnline() && online.started && !devMode){
       pendingMode = "online-fresh";
@@ -18985,7 +20014,7 @@ function init(){
     var useBtn = e.target.closest("[data-wild-use]");
     if (useBtn && !useBtn.disabled){
       var type = useBtn.getAttribute("data-wild-use");
-      if (type === "block" || type === "joker" || type === "no-discard"){
+      if (type === "block" || type === "joker"){
         beginWildPick(type);
       } else {
         useWildCardAnimated(type, null,
@@ -19012,7 +20041,9 @@ function init(){
       return;
     }
     if (e.target.closest("button")) return;
-    if (wildPresentation) return;
+    /* Własna wylosowana karta pokazuje się od razu jako karta
+       i znika po kliknięciu: zachowana trafia do zasobnika,
+       natychmiastowa po prostu schodzi ze stołu. */
     closeWildOverlay(true);
   });
   $("btn-mode-rules-close").addEventListener("click", function(e){
@@ -19311,6 +20342,7 @@ function init(){
     if (!input) return;
     var idx = parseInt(input.getAttribute("data-player-name"), 10);
     setPlayerName(idx, input.value.slice(0, 24));
+    if (idx === 1 && !isOnline()) saveLocalOptions();
     if (idx === ownProfileSeat()){
       var enteredOwnName = input.value.trim().slice(0, 24);
       if (enteredOwnName){
@@ -19356,6 +20388,7 @@ function init(){
   $("btn-difficulty").addEventListener("click", function(e){
     e.stopPropagation();
     closeColorMenu();
+    updateModeMenu();
     var menu = $("diff-menu"), open = menu.hidden;
     menu.hidden = !open;
     this.setAttribute("aria-expanded", String(open));
@@ -19373,6 +20406,15 @@ function init(){
       closeDiffMenu();
       if (isOnline() && online.started){
         if (chosenMode !== online.mode) proposeOnlineMode(chosenMode);
+        return;
+      }
+      if (idleStart && !isOnline()){
+        selectedGameMode = chosenMode;
+        try { window.localStorage.setItem("stosy-tryb-gry-v25", chosenMode); }
+        catch (e) { /* nic */ }
+        applyLobbyMode(chosenMode);
+        startGame();
+        updateModeMenu();
         return;
       }
       if (chosenMode === currentGameModeId() && !isOnline()){
@@ -19403,6 +20445,20 @@ function init(){
           ? " - partia u drugiej osoby też się zakończy."
           : ".") + " Karty zostaną rozdane od nowa" +
         (value === "pvp" ? " na jednym telefonie." : ". Poziom trudności: " + DIFF_LABEL[value] + "."));
+      return;
+    }
+    if (idleStart){
+      if (value === "pvp"){
+        gameMode = "pvp";
+        updateModeMenu();
+        startGame();
+      } else {
+        difficulty = value;
+        updateModeMenu();
+        setStatus("Poziom trudności: " + DIFF_LABEL[difficulty] +
+          ". Wybierz typ gry.");
+        render();
+      }
       return;
     }
     /* Zmiana między grą z komputerem a gracz na gracz zaczyna nową
@@ -19525,6 +20581,7 @@ function init(){
     if (e.target.closest("[data-add-custom]")){
       var note = $("custom-back-note");
       if (note) note.textContent = "";
+      pendingPhotoKind = "back";
       $("custom-back-file").click();
       return;
     }
@@ -19546,7 +20603,7 @@ function init(){
   $("custom-back-file").addEventListener("change", function(){
     var file = this.files && this.files[0];
     this.value = "";
-    if (file) loadCustomPhoto(file);
+    if (file) loadCustomPhoto(file, pendingPhotoKind);
   });
   $("btn-crop-close").addEventListener("click", closeCrop);
   $("btn-crop-cancel").addEventListener("click", closeCrop);
@@ -19647,6 +20704,28 @@ function init(){
     emitSettings();
   });
   $("bg-grid").addEventListener("click", function(e){
+    if (e.target.closest("[data-delete-custom-bg]")){
+      if (customBgDeleteArmed){
+        clearTimeout(customBgDeleteTimer);
+        deleteCustomBg();
+      } else {
+        customBgDeleteArmed = true;
+        renderBgGallery();
+        clearTimeout(customBgDeleteTimer);
+        customBgDeleteTimer = setTimeout(function(){
+          customBgDeleteArmed = false;
+          renderBgGallery();
+        }, 3500);
+      }
+      return;
+    }
+    if (e.target.closest("[data-add-custom-bg]")){
+      var bgNote = $("custom-bg-note");
+      if (bgNote) bgNote.textContent = "";
+      pendingPhotoKind = "bg";
+      $("custom-back-file").click();
+      return;
+    }
     var tile = e.target.closest("[data-bg-tile]");
     if (!tile) return;
     var id = tile.getAttribute("data-bg-tile");
@@ -19655,6 +20734,14 @@ function init(){
     cardSound("pick");
   });
   document.addEventListener("click", function(e){
+    /* „Wróć do wyniku” kasuje się po wyjściu z plakietki wygranej:
+       otwarcie dowolnego menu albo wybór nowej gry usuwa przycisk,
+       zamiast zostawiać go wiszącego nad innym ekranem. */
+    var clearBtn = e.target.closest(
+      "#btn-difficulty,#btn-options,#btn-rules,#btn-stats," +
+      "#btn-achievements,#btn-surrender,#score,[data-game-mode]," +
+      "[data-diff]");
+    if (clearBtn) $("btn-back-to-result").hidden = true;
     if (!$("diff-menu").hidden && !e.target.closest("#diff-menu")) closeDiffMenu();
     if (!$("color-menu").hidden && !e.target.closest("#color-menu") && !e.target.closest("#score-wrap")) closeColorMenu();
     if (!$("dev-anim-menu").hidden && !e.target.closest("#dev-anim-menu") && !e.target.closest("#btn-dev-animations")) closeDevAnimMenu();
@@ -19708,7 +20795,7 @@ function init(){
   var restoredOnline = restoreOnlineHostGame();
   var restored = restoredOnline || restoreSavedGame(initialSavedGame);
   updateModeMenu();
-  if (!restored) startGame();
+  if (!restored) showIdleStart();
   /* Pierwsze użycie na tym telefonie: śnieg włączony domyślnie
      i wykrzyknik przy śnieżynce. Później decyduje lokalny wybór
      tego gracza, niezależny od innych. */
