@@ -3647,7 +3647,7 @@ body {
     </ul>
     <h3>Gra z drugą osobą</h3>
     <p>W menu gry (ikona słupków u góry) jest <b>„Gracz + Gracz”</b> - dwie żywe osoby na <b>jednym telefonie</b>. Gracz, który ma ruch, widzi swoje karty na dole stołu, a ręka przeciwnika u góry jest zakryta. Po zakończeniu ruchu karty grającego zakrywają się, a karty przeciwnika <b>nie odkrywają się same</b> - dopiero gdy telefon trafi do drugiej osoby i <b>dotknie ona swoich zakrytych kart</b>, karty się pokazują i zaczyna się jej ruch. Dzięki temu kończący ruch nie zobaczy kart przeciwnika. Wspólna partia na dwóch telefonach to osobny tryb „Online we dwoje” opisany niżej.</p>
-    <p><b>„Online we dwoje”</b> to wspólna partia na <b>dwóch telefonach</b>. Jedna osoba wybiera ten tryb, wpisuje imię i dotyka <b>„Utwórz pokój”</b>, a potem wysyła drugiej osobie <b>jeden z dwóch linków</b> z okienka pokoju - <b>link na GitHubie</b> albo <b>link w przestrzeni Muse</b>, wyraźnie oznaczone. Kliknięcie linku wrzuca drugą osobę <b>prosto do tego pokoju</b>, bez przepisywania kodu; pięcioznakowy kod pokoju zostaje tylko jako zapasowa droga do skopiowania. Karty rozdają się same, a rozpoczynającego gracza gra wybiera <b>losowo</b> - w rewanżach zaczynacie na zmianę.</p>
+    <p><b>„Online we dwoje”</b> to wspólna partia na <b>dwóch telefonach</b>. Jedna osoba wybiera ten tryb, wpisuje imię i dotyka <b>„Utwórz pokój”</b>, a potem wysyła drugiej osobie <b>link do pokoju</b> z okienka pokoju - link ma już w sobie <b>krótki kod pokoju</b>. Kliknięcie linku wrzuca drugą osobę <b>prosto do tego pokoju</b>, bez przepisywania kodu; pięcioznakowy kod pokoju zostaje tylko jako zapasowa droga do skopiowania. Karty rozdają się same, a rozpoczynającego gracza gra wybiera <b>losowo</b> - w rewanżach zaczynacie na zmianę.</p>
     <p>Partię trzyma telefon <b>gospodarza</b> (osoby, która utworzyła pokój). Gospodarz nie musi już trzymać gry otwartej bez przerwy: po każdym ruchu partia <b>zapisuje się automatycznie na jego telefonie</b>. Po zamknięciu lub odświeżeniu strony i ponownym wejściu karty leżą na stole tak jak przed wyjściem, a pokój otwiera się ponownie <b>tym samym kodem</b> - gość dołącza jeszcze raz tym samym kodem i gracie dalej z tego samego układu. Zapis znika po zakończeniu partii albo gdy gospodarz świadomie wyjdzie z gry online, wybierając inny tryb. <b>Gość po odświeżeniu strony</b> też dołącza jeszcze raz tym samym kodem. Po partii przycisk <b>„Zagraj jeszcze raz”</b> (albo plus u góry) rozdaje karty od nowa tym samym dwóm osobom - zaczyna ten, kto nie zaczynał poprzedniej partii. Wyjście z gry online to wybór gry z komputerem albo gracz na gracz w menu słupków. Przy zakładaniu pokoju gospodarz wybiera <b>tryb startowy gry</b> spośród wszystkich trybów z panelu trybów; gość widzi go po dołączeniu do partii. W trakcie gry online <b>każdy z graczy może zaproponować zmianę trybu</b> w panelu trybów - drugiemu wyskakuje okienko z propozycją i przyciskami <b>Akceptuj</b> albo <b>Odrzuć</b>; po akceptacji karty rozdają się od nowa w nowym trybie, po odrzuceniu gracie dalej bez zmian. Rewanż gra się w tym samym trybie. Statystyki online liczą partie Turbo osobno.</p>
     <h3>Zapis partii</h3>
     <p>Gra <b>sama zapisuje stan rozgrywki po każdym ruchu</b> - nic nie trzeba klikać ani włączać. Możesz wyjść z gry w dowolnym momencie, także w trakcie tury komputera albo przy przekazaniu telefonu w grze gracz na gracz, a po ponownym otwarciu <b>partia wróci dokładnie w to samo miejsce</b>: ten sam układ kart, ta sama tura i ten sam czas partii (przerwa nie wlicza się do czasu gry). Zapis trzyma się lokalnie i na serwerze. <b>Plus u góry (nowa gra)</b> po potwierdzeniu kasuje zapis i zawsze pokazuje najpierw <b>stół z rozsypanymi kartami i wyborem gry</b> - karty rozdają się dopiero po dotknięciu <b>Rozpocznij grę</b>. Ukończona partia nie wraca. W grze gracz na gracz wznowiona partia pokazuje karty zakryte, dopóki gracz, który ma ruch, sam ich nie dotknie.</p>
@@ -3756,7 +3756,7 @@ body {
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="online-title"><button type="button" class="sheet-close-top" data-close-overlay="online-overlay" aria-label="Zamknij">×</button>
     <div id="online-lobby-main">
       <h2 id="online-title">Gra online we dwoje</h2>
-      <p>Każdy gra na swoim telefonie, przy wspólnym stole. Jedna osoba tworzy pokój i wysyła drugiej <b>jeden z dwóch linków</b> - link na GitHubie albo link w przestrzeni Muse. Kliknięcie linku wrzuca ją prosto do pokoju i karty rozdają się same. Kod pokoju zostaje jako zapasowa droga.</p>
+      <p>Każdy gra na swoim telefonie, przy wspólnym stole. Jedna osoba tworzy pokój i wysyła drugiej <b>link do pokoju</b> z krótkim kodem pokoju już w środku. Kliknięcie linku wrzuca ją prosto do pokoju i karty rozdają się same. Kod pokoju zostaje jako zapasowa droga.</p>
       <label class="online-field" for="online-name"><span>Twoje imię przy stole</span>
         <input id="online-name" aria-label="Twoje imię przy stole" placeholder="Niesporczak" autocomplete="name"></label>
       <div class="lobby-mode" role="group" aria-label="Tryb gry">
@@ -3791,20 +3791,15 @@ body {
     </div>
     <div id="online-wait" hidden>
       <h2 id="online-wait-title" style="text-align:center">Pokój utworzony</h2>
-      <p class="online-note" id="online-wait-note">Wyślij drugiej osobie jeden z dwóch linków poniżej - kliknięcie wrzuci ją prosto do tego pokoju. Kod pokoju to zapasowa droga.</p>
+      <p class="online-note" id="online-wait-note">Wyślij drugiej osobie link poniżej - ma już w sobie kod tego pokoju i kliknięcie wrzuci ją prosto do pokoju. Sam kod to tylko zapasowa droga.</p>
       <div class="online-code" id="online-code-big" aria-label="Kod pokoju"></div>
       <p class="online-note" id="online-wait-mode"></p>
       <div id="online-share">
         <div class="room-links">
           <div class="room-link-box">
-            <span class="room-link-label">Link na GitHubie</span>
-            <span class="room-link-text" id="room-link-github"></span>
-            <button type="button" class="ctl primary" id="btn-online-copy-github">Kopiuj link GitHub</button>
-          </div>
-          <div class="room-link-box">
-            <span class="room-link-label">Link w przestrzeni Muse</span>
-            <span class="room-link-text" id="room-link-muse"></span>
-            <button type="button" class="ctl primary" id="btn-online-copy-muse">Kopiuj link Muse</button>
+            <span class="room-link-label">Link do pokoju</span>
+            <span class="room-link-text" id="room-link"></span>
+            <button type="button" class="ctl primary" id="btn-online-copy-link">Kopiuj link do pokoju</button>
           </div>
         </div>
         <button type="button" class="ctl online-big" id="btn-online-copy">Kopiuj sam kod pokoju</button>
@@ -15756,17 +15751,12 @@ function onlineLobbyError(msg){
   el.textContent = msg || "";
   el.hidden = !msg;
 }
-/* Dwa linki pokoju z kodem, wyraznie oznaczone w okienku
-   pokoju: link na GitHubie i link w przestrzeni Muse.
-   Klikniecie wrzuca druga osobe prosto do pokoju, a kod
-   pokoju zostaje jako zapasowa droga. */
+/* Jeden link pokoju, od razu z krotkim kodem pokoju w srodku
+   (?pokoj=ABCDE). Klikniecie wrzuca druga osobe prosto do
+   pokoju online, a sam kod zostaje jako zapasowa droga. */
 var PUBLIC_GAME_URL = "https://niesporczak-travelingu.github.io/stosy-online/";
-var MUSE_GAME_URL = "https://muse.ai/s/stosy-we-dwoje-link-xoxi7nkxhsyxgfxg/Lq7hDYhA3QdmpXl7yHczO3yUGD7OQy2YQC2T5dRBjyU";
-function onlineRoomLink(kind){
-  var code = encodeURIComponent(online.code || "");
-  return kind === "muse"
-    ? MUSE_GAME_URL + "#pokoj=" + code
-    : PUBLIC_GAME_URL + "?pokoj=" + code;
+function onlineRoomLink(){
+  return PUBLIC_GAME_URL + "?pokoj=" + encodeURIComponent(online.code || "");
 }
 function copyTextRobust(text){
   function fallback(){
@@ -15801,12 +15791,22 @@ function copyOnlineText(text, doneText){
    „Gracz”, bez blokowania wejścia. Kod zostaje do skopiowania
    u gospodarza jako zapasowa droga, a rozpoczynającego gracza
    gra wybiera losowo przy rozdaniu. */
-function openRoomFromLink(){
-  var match = /[?&#](?:pokoj|kod)=([A-Za-z0-9]{5})/.exec(
+function roomCodeFromLink(){
+  var match = /(?:[?&#](?:pokoj|kod)=|^#)([A-Za-z0-9]{5})(?![A-Za-z0-9])/.exec(
     window.location.search + window.location.hash);
-  if (!match || isOnline()) return;
+  return match ? match[1].toUpperCase() : "";
+}
+function openRoomFromLink(code){
+  code = code || roomCodeFromLink();
+  if (!code || isOnline()) return;
+  /* Link pokoju otwiera pokoj online, a nie gre solo: menu trybow,
+     plansza "Co nowego" i inne nakladki startowe nie maja prawa
+     przykryc lobby dolaczania. */
+  $("diff-menu").hidden = true;
+  $("changelog-overlay").hidden = true;
+  $("color-menu").hidden = true;
   openOnlineLobby();
-  $("online-code-input").value = match[1].toUpperCase();
+  $("online-code-input").value = code;
   if (!$("online-name").value.trim())
     $("online-name").value = ownProfileNick();
   onlineLobbyError("");
@@ -15853,8 +15853,7 @@ function showOnlineWait(title, note, status, warn, showCopy){
   $("online-wait-warn").textContent = warn;
   $("online-share").hidden = !showCopy;
   if (showCopy){
-    $("room-link-github").textContent = onlineRoomLink("github");
-    $("room-link-muse").textContent = onlineRoomLink("muse");
+    $("room-link").textContent = onlineRoomLink();
   }
   setOnlineConn("Łączę…");
 }
@@ -16106,7 +16105,7 @@ function startOnlineCreate(){
     online.lastStateMsg = null; online.resendLeft = 0;
     online.brokerIdx = 0; online.peerOnline = false;
     showOnlineWait("Pokój utworzony",
-      "Wyślij drugiej osobie jeden z dwóch linków poniżej - link na GitHubie albo link w przestrzeni Muse. Kliknięcie wrzuci ją prosto do tego pokoju, bez przepisywania kodu. Kod pokoju to tylko zapasowa droga. Karty rozdają się same, a rozpoczynającego gracza gra wybierze losowo.",
+      "Wyślij drugiej osobie link poniżej - ma już w sobie kod tego pokoju, więc kliknięcie wrzuci ją prosto do pokoju, bez przepisywania kodu. Sam kod to tylko zapasowa droga. Karty rozdają się same, a rozpoczynającego gracza gra wybierze losowo.",
       "Czekam na drugą osobę…",
       "Partia zapisze się automatycznie na Twoim telefonie. Nawet po zamknięciu strony wrócisz do tego samego układu kart, a pokój otworzy się tym samym kodem.",
       true);
@@ -17204,13 +17203,9 @@ function initOnlineLobby(){
   $("btn-online-copy").addEventListener("click", function(){
     copyOnlineText(online.code, "Kod " + online.code + " skopiowany.");
   });
-  $("btn-online-copy-github").addEventListener("click", function(){
-    copyOnlineText(onlineRoomLink("github"),
-      "Link na GitHubie skopiowany - wyślij go drugiej osobie.");
-  });
-  $("btn-online-copy-muse").addEventListener("click", function(){
-    copyOnlineText(onlineRoomLink("muse"),
-      "Link w przestrzeni Muse skopiowany - wyślij go drugiej osobie.");
+  $("btn-online-copy-link").addEventListener("click", function(){
+    copyOnlineText(onlineRoomLink(),
+      "Link do pokoju skopiowany - wyślij go drugiej osobie.");
   });
   $("online-code-input").addEventListener("input", function(){
     this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
@@ -21304,10 +21299,12 @@ function init(){
      stronę; bez zapisu online wznawiamy zapisaną partię solo/pvp,
      a świeże rozdanie tylko, gdy nie ma żadnego zapisu. */
   ensureLocalProfileLoaded();
-  var restoredOnline = restoreOnlineHostGame();
-  var restored = restoredOnline || restoreSavedGame(initialSavedGame);
+  var linkRoomCode = roomCodeFromLink();
+  var restoredOnline = linkRoomCode ? false : restoreOnlineHostGame();
+  var restored = restoredOnline ||
+    (!linkRoomCode && restoreSavedGame(initialSavedGame));
   updateModeMenu();
-  if (!restored){
+  if (!restored && !linkRoomCode){
     showIdleStart();
     openModeMenu();
   }
@@ -21325,10 +21322,12 @@ function init(){
      w kolejności: rozsuwanie kolumn, potem przeciąganie kart
      (każda raz w tej wersji samouczka). Ta sama wersja już widziana
      - nic się nie pokazuje. */
-  if (changelogSeenVersion() !== GAME_VERSION) openChangelog(true);
+  if (linkRoomCode){
+    /* Wejście z linku pokoju: od razu dołączanie do pokoju online,
+       bez menu solo, planszy "Co nowego" i samouczka po drodze. */
+    openRoomFromLink(linkRoomCode);
+  } else if (changelogSeenVersion() !== GAME_VERSION) openChangelog(true);
   else maybeStartTutorial();
-  /* Link pokoju ma pierwszeństwo: lobby dołączania nad stołem. */
-  openRoomFromLink();
 }
 
 
